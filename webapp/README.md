@@ -1,51 +1,62 @@
-# 角色聊天（DeepSeek + 可查看长期记忆）
+# Web prototype
 
-一个能真实聊天的角色聊天界面：加载角色卡，调用 DeepSeek 生成回复，右侧可查看长期记忆。
+Streamlit interface for the Rolechatmemory long-term memory prototype.
 
-当前是实验基线：
+## Run
 
-- **全量写入**：每条用户消息都写入长期记忆；
-- **简单召回**：最近 8 条记忆注入 system prompt；
-- **不做写入门控**，**不做来源标识**。
-
-## 运行
+From the repository root:
 
 ```bash
-cd /Users/leoliu/501/GensokyoAI
-.venv/bin/streamlit run webapp/app.py
+pip install -r requirements.txt
+pip install streamlit openai
+streamlit run webapp/app.py
 ```
 
-API key 已放在 `.streamlit/secrets.toml`（已加入 `.gitignore`）：
+Create `.streamlit/secrets.toml` locally with the API key. This file is ignored
+by Git:
 
 ```toml
-GENSOKYOAI_API_KEY = "sk-..."
+GENSOKYOAI_API_KEY = "your-key-here"
 ```
 
-## 当前功能
+## Current behaviour
 
-- 角色卡加载（雾雨魔理沙 / 博丽灵梦）；
-- **上传角色卡 / 世界书**：侧栏「上传角色卡 / 世界书」按钮
-  - 角色卡：YAML / JSON，兼容 `name`、`system_prompt`、`description`、`personality`、`scenario`、`greeting`、`first_mes`、`mes_example`；
-  - 世界书：TXT / MD / JSON / YAML，JSON world info 的 `entries` 会自动拼接；
-  - 上传后默认使用上传的角色卡，世界书会拼进 system prompt；可一键移除；
-- DeepSeek `deepseek-chat` 流式回复，保留最近 16 条上下文；
-- 右侧长期记忆面板（只读）：显示轮次、时间、记忆内容；
-- 隐藏 / 显示记忆面板；
-- 清空对话（不影响记忆）、清空记忆（不可恢复）；
-- 记忆按角色分别存到 `webapp/data/memory_<角色>.json`（已 gitignore）；
-- 上传内容存在 `webapp/uploads/`（已 gitignore）。
+- Loads a character card and a worldbook in the sidebar;
+- streams replies from a DeepSeek/OpenAI-compatible model;
+- stores memories per character as JSON;
+- runs a rule-based write gate before storing a fact;
+- records provenance: original user wording, source category, decision and
+  scores, status and replacement history;
+- shows active, pending, conflict, discarded and rejected records in the memory
+  panel;
+- keeps each character's memories and worldbook isolated;
+- supports clearing the conversation without deleting memories, and clearing
+  memories separately.
 
-## 还没做
+The gate routes are:
 
-- 记忆写入门控（哪些该记、哪些不该记）；
-- 来源标识（轮次、说话人、原文引用）；
-- 确认 / 纠正 / 删除单条记忆；
-- 流式输出。
+```text
+write   merge   review   conflict   discard   reject
+```
 
-## 文件
+See `COURSE_GATE.md` and `PROVENANCE_MERGE.md` for the design notes.
 
-- `app.py`：当前聊天 + 记忆面板
-- `memory_store.py`：JSON 记忆存储（全量写入）
-- `app_memory_backup.py`：之前带门控/来源的审计界面备份
-- `style.css`：设计 token 与样式
-- `preview.png`：界面截图
+## Main files
+
+```text
+app.py             Streamlit chat UI and memory panel
+gate.py            rule-based write gate and merge/conflict logic
+memory_store.py    per-character JSON storage and provenance fields
+memory_view.py     memory-panel rendering
+style.css          UI tokens and styles
+```
+
+Runtime data is written under:
+
+```text
+webapp/data/memory_<character>.json
+webapp/uploads/
+```
+
+Both are ignored by Git. Do not commit API keys, chat histories or uploaded
+personal files.
