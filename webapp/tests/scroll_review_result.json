@@ -1,0 +1,27 @@
+{
+  "timestamp": "2026-11-18T14:55:58.451674+08:00",
+  "passed": true,
+  "unit_and_app_tests": 69,
+  "source_hashes_match_test_report": true,
+  "protected_data_and_uploads_unchanged_since_ui_fix": true,
+  "protected_data_unchanged_during_tests": true,
+  "peer_originals_unchanged": true,
+  "browser_viewports": [
+    {
+      "name": "desktop",
+      "chat_height": 560,
+      "memory_height": 560,
+      "horizontal_overflow": false
+    },
+    {
+      "name": "mobile",
+      "chat_height": 422,
+      "memory_height": 320,
+      "horizontal_overflow": false
+    }
+  ],
+  "browser_fixture": "DOM-only temporary history; auto-follow, preserve scrolled-up position, stationary composer; no API or stored changes",
+  "manual_review_ui": "AppTest against real storage in tempfile for keep, adopt and two-step delete; no live-data deletion tests",
+  "service_health": 200,
+  "limits": "No real DeepSeek calls. Existing Inter warning retained; final mobile height verified mechanically, not by another screenshot polish round."
+}

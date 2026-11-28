@@ -1,0 +1,65 @@
+Course integration: 25 checks; passed=True; rules unchanged=True; live memories unchanged=True
+/Users/leoliu/501/GensokyoAI/webapp/tests/course_gate_check_result.json
+
+test_age_correction (tests.test_course_gate.CourseGateTests.test_age_correction) ... ok
+test_ambiguous_idless_target_fails_closed (tests.test_course_gate.CourseGateTests.test_ambiguous_idless_target_fails_closed) ... ok
+test_exact_duplicate_merges (tests.test_course_gate.CourseGateTests.test_exact_duplicate_merges) ... ok
+test_exact_user_confirmation_updates_pending_source (tests.test_course_gate.CourseGateTests.test_exact_user_confirmation_updates_pending_source) ... ok
+test_filler_and_question_do_not_write (tests.test_course_gate.CourseGateTests.test_filler_and_question_do_not_write) ... ok
+test_friend_home_does_not_replace_self_home (tests.test_course_gate.CourseGateTests.test_friend_home_does_not_replace_self_home) ... ok
+test_gate_does_not_mutate_caller_book (tests.test_course_gate.CourseGateTests.test_gate_does_not_mutate_caller_book) ... ok
+test_home_correction (tests.test_course_gate.CourseGateTests.test_home_correction) ... ok
+test_hypothetical_comma_scope_does_not_activate (tests.test_course_gate.CourseGateTests.test_hypothetical_comma_scope_does_not_activate) ... ok
+test_machine_sources_never_activate (tests.test_course_gate.CourseGateTests.test_machine_sources_never_activate) ... ok
+test_meta_clarification_keeps_original_facts (tests.test_course_gate.CourseGateTests.test_meta_clarification_keeps_original_facts) ... ok
+test_name_correction_has_history (tests.test_course_gate.CourseGateTests.test_name_correction_has_history) ... ok
+test_one_coffee_episode_keeps_habit (tests.test_course_gate.CourseGateTests.test_one_coffee_episode_keeps_habit) ... ok
+test_partial_profile_update_keeps_name_and_age (tests.test_course_gate.CourseGateTests.test_partial_profile_update_keeps_name_and_age) ... ok
+test_same_turn_duplicate_resolves_temporary_target (tests.test_course_gate.CourseGateTests.test_same_turn_duplicate_resolves_temporary_target) ... ok
+test_user_fact_and_name_not_age (tests.test_course_gate.CourseGateTests.test_user_fact_and_name_not_age) ... ok
+test_ambiguous_storage_merge_downgrades (tests.test_memory_integration.StorageIntegrationTests.test_ambiguous_storage_merge_downgrades) ... ok
+test_character_isolation (tests.test_memory_integration.StorageIntegrationTests.test_character_isolation) ... ok
+test_corrupt_file_not_overwritten (tests.test_memory_integration.StorageIntegrationTests.test_corrupt_file_not_overwritten) ... ok
+test_discard_and_reject_do_not_write (tests.test_memory_integration.StorageIntegrationTests.test_discard_and_reject_do_not_write) ... ok
+test_legacy_isolated_without_migration (tests.test_memory_integration.StorageIntegrationTests.test_legacy_isolated_without_migration) ... ok
+test_pending_conflict_not_recalled_and_confirmation_source (tests.test_memory_integration.StorageIntegrationTests.test_pending_conflict_not_recalled_and_confirmation_source) ... ok
+test_same_turn_temporary_id_merge (tests.test_memory_integration.StorageIntegrationTests.test_same_turn_temporary_id_merge) ... ok
+test_write_merge_history_persist_and_recall (tests.test_memory_integration.StorageIntegrationTests.test_write_merge_history_persist_and_recall) ... ok
+test_offline_chat_flow_and_filtered_prompt (tests.test_memory_integration.StreamlitIntegrationTests.test_offline_chat_flow_and_filtered_prompt) ... 2026-11-18 02:56:14.033 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-18 02:56:14.033 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-18 02:56:14.144 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 02:56:14.158 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 02:56:14.160 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 02:56:14.162 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 02:56:14.174 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 02:56:14.176 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 02:56:14.178 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 02:56:14.206 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 02:56:14.209 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 02:56:14.210 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 0.602s
+
+OK

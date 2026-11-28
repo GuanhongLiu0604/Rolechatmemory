@@ -1,0 +1,14 @@
+{
+  "timestamp": "2026-11-18T01:40:57.833782+08:00",
+  "scope": "多轮独立验收前基线；不接主程序、不改原题答案",
+  "sha256": {
+    "gate.py": "4ef5f7c163f26916d70243bb368f9ba25c7ca83aa7668fafc4f0875196d52b0c",
+    "semantic_support.py": "eae0aa385eac692348d685ce29b2bb17f1dd4ac804bf2ecf088342921606351b",
+    "tests/run_cases.py": "d2ec826733f6850a76ab4aa9eedde7aeed26b8bb1f9a66bab5130f5686d135f0",
+    "app.py": "f9a693e2e5650e768670a32d96cf8d76a5f457f4cbd07fcb6545de9f8dbf81a3",
+    "memory_store.py": "e14e899a4d2025e3e2fd1b588b199c0c6255abeac28d7f6dc04475baec9c295d",
+    "tests/gate_cases_v4.json": "741a96f48e325affba33f9d2db8e6a66100856551b7bebf497a3b135d04c15dc",
+    "tests/gate_cases_v5.json": "290919af127c4ee61f6ef7d7179fa3283fcf7e0ed089b3e49d20257fe4d2ecce",
+    "tests/gate_cases_policy_v1_reviewed.json": "c521919a218c73fa5224d4a178e9e23f40049fae9b22779f1e32ac6632049690"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "total": 71,
+  "root_cause": "Legacy missing authority overwrote deleted/superseded read-view status to pending, despite successful stored deletion.",
+  "fix": "Terminal states take priority; no data migration or rewriting.",
+  "new_regressions": 2,
+  "before_fix": "Both reproduced failures retained in legacy_delete_before_fix.log",
+  "after_fix": "Full suite passed; temporary legacy record second-click delete removes buttons and archives record.",
+  "live_browser_readonly": "Already-deleted legacy record hidden in normal list and visible after expanding archive; no live delete or model request.",
+  "real_memory_bytes_unchanged": true,
+  "service_health": 200,
+  "source_hashes": {
+    "gate.py": "1a703daf9ac02e3f124427e23b387f92ef4dfb55ba91c1eabfd49812360188a4",
+    "memory_store.py": "95ec99a85bf4120d615dea3b0627d679240a95abffda36ac24dff6662fb26b49",
+    "memory_view.py": "8f5a3970cfa44c6ec79aef6b2a023f25e0a2a1441718be08e22ab4691dad3d57",
+    "app.py": "9a1e949013e319336a31002dab62b5862830c73a00c62e9138005187dbea7cc9",
+    "check_course_gate.py": "83c18e26d50c594ee3f314f828158538e294a72b3332126d95211a9d243ce118",
+    "tests/run_cases.py": "9ce33c88a4c90f15c4267ab1c748a4b444e5074416d06e3021957e163bcba989",
+    "tests/test_course_gate.py": "191c8af29e2eb0f25a783c42b312bfc9e7584692879427d1b907095c4a3c5585",
+    "tests/test_memory_integration.py": "b76df493006cd68ed1d2b697c41ac89597f620eaecccb9e95038f77e89530157",
+    "tests/test_provenance_merge.py": "eedc572d77ba92db72a0cae34c2c234e5177a41a8e12d258963334c699c0c713",
+    "tests/test_recall_regression.py": "34ef4158b02822b8f3f4a912f8221572df8b24b96dcb0ef6316d42d1f26beab1",
+    "chat_context.py": "14c57927202eab9b1b254994645f707c51233f065803a831ee2557f10a58c097",
+    "tests/test_chat_context.py": "29451a39cde0dd8a72596a4f028a9fe2bbcfc83b91be2f21dd99b1a109b45d09",
+    "tests/test_memory_review.py": "fb641dbc3975affab09a48ca29720b2c572a1c4833fedc6aea73dc0c00a14dcb",
+    "tests/test_scroll_review_ui.py": "677908ff9d9e024be481e4b7f42f32bc596de82818bed6a894e2baae74ad27de",
+    "style.css": "e5f2a8b700aab3ef3cf6775ad669b157c9d6032e61f53f2986256d24571d1f6f"
+  }
+}

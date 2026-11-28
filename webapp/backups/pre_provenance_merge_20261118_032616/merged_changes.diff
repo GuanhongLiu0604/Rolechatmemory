@@ -1,0 +1,267 @@
+--- before/gate.py
++++ after/gate.py
+@@ -412,6 +412,27 @@
+         return True
+ 
+     return False
++
++
++def is_non_memory_utterance(text: str) -> bool:
++    """有限过滤明显问句、请求和纯寒暄；不做领域或复杂语法推理。"""
++    core = _clean(text)
++    if _is_filler(text) or is_question(text):
++        return True
++    # 第二人称主句中的疑问词；不扩大到「我知道什么」等陈述。
++    if core.startswith(("你", "请问")) and any(
++        word in core for word in (*_Q_HEAD, "什么", "如何", "啥")
++    ):
++        return True
++    # 只看有限指令开头，不因陈述句含「不/没/别」而过滤。
++    if core.startswith(("请", "帮我", "你给我", "给我", "告诉我", "别", "不要")):
++        return True
++    if re.match(r"^不(?:记得|知道|清楚)的?就直说", core):
++        return True
++    return bool(re.fullmatch(
++        r"(?:(?:早上|上午|中午|下午|晚上)好|你好|嗨|我又来了)(?:[，,、\s]+(?!我|用户)[^，,。！？!?；;\s]{1,8})?",
++        (text or "").strip().rstrip("。！？!?；;"),
++    ))
+ 
+ 
+ def structure_score(text: str) -> float:
+@@ -941,6 +962,8 @@
+ 
+     if _meta_instruction(text):
+         return base("discard", "discarded", "这是解释或存储指令，不覆盖所提及的原事实")
++    if is_non_memory_utterance(text):
++        return base("reject", "rejected", "明显问句、请求或纯寒暄，不作为用户事实记忆")
+ 
+     # ---- 问题一：这话有料吗？（硬门槛，最先问，最便宜）----
+     if ev < EVIDENCE_MIN:
+--- before/memory_store.py
++++ after/memory_store.py
+@@ -47,6 +47,9 @@
+ def _memory_view(memories: list[dict]) -> list[dict]:
+     view = deepcopy(memories)
+     for memory in view:
++        # 兼容组员来源面板 schema：只在读取视图补空，不猜原文、评分或替代关系。
++        for key in ("quote", "scores", "superseded_text", "superseded_by", "updated_at"):
++            memory.setdefault(key, None)
+         if not memory.get("status") or not memory.get("authority"):
+             memory["status"] = "pending"
+             memory["authority"] = "legacy_unreviewed"
+@@ -91,12 +94,36 @@
+ 
+ 
+ def get_active_memories(character: str, limit: int = 8) -> list[dict]:
+-    """按存储顺序取最近 limit 条，只召回明确生效的用户来源。"""
++    """本人基础槽位、偏好、其他长期资料、事件依次召回；不改写旧库。"""
+     if limit <= 0:
+         return []
+-    active = [m for m in load_memories(character)
+-              if m.get("status") == "active" and m.get("authority") in gate.USER_SOURCES]
+-    return active[-limit:]
++
++    def rank(item):
++        index, memory = item
++        text = memory["text"]
++        ctype = gate.classify_type(text)[0]
++        if gate._subject(text) == "self" and gate._extract_slots(text):
++            priority = 0
++        elif ctype == "preference":
++            priority = 1
++        elif ctype == "stable":
++            priority = 2
++        else:
++            priority = 3
++        # 缺失/无效时间不猜测；同级同时间以存储位置较新者优先。
++        recency = 0.0
++        for field in ("updated_at", "created_at"):
++            try:
++                recency = datetime.fromisoformat(memory.get(field) or "").timestamp()
++                break
++            except (ValueError, TypeError, OverflowError, OSError):
++                continue
++        return priority, -recency, -index
++
++    active = [(i, m) for i, m in enumerate(load_memories(character))
++              if m.get("status") == "active" and m.get("authority") in gate.USER_SOURCES
++              and not gate.is_non_memory_utterance(m["text"])]
++    return [m for _, m in sorted(active, key=rank)[:limit]]
+ 
+ 
+ def process_message(character: str, text: str, turn: int,
+@@ -113,6 +140,12 @@
+             applied.append(decision)
+             continue
+         now = datetime.now().astimezone().isoformat(timespec="microseconds")
++        # 引用真实输入消息，不以规范化候选/存储文本伪充原文；评分直接来自判决。
++        provenance = {
++            "quote": text,
++            "scores": {"evidence": decision.evidence, "type": decision.type_score,
++                       "novelty": decision.novelty, "authority": decision.authority_score},
++        }
+         if decision.route == "merge":
+             target = gate.resolve_merge_target(memories, decision)
+             if target is None:
+@@ -133,7 +166,11 @@
+                     target["text"] = decision.storage_text if decision.storage_text is not None else decision.text
+                 target["status"] = decision.status_after or decision.status
+                 target["authority"] = decision.authority_after or decision.authority_key
+-                target.update({"reason": decision.reason, "turn": turn, "updated_at": now})
++                target.update({"reason": decision.reason, "turn": turn, "updated_at": now,
++                               **provenance})
++                if decision.superseded_text is not None:
++                    target["superseded_text"] = decision.superseded_text
++                target.setdefault("superseded_by", None)
+                 # 已知旧记录没有创建时间时，不虚构其原始时间。
+                 target.setdefault("created_at", None)
+                 applied.append(decision)
+@@ -152,6 +189,9 @@
+             "created_at": now,
+             "updated_at": now,
+             "history": [],
++            "superseded_text": decision.superseded_text,
++            "superseded_by": None,
++            **provenance,
+         })
+         applied.append(decision)
+         changed = True
+--- before/app.py
++++ after/app.py
+@@ -20,6 +20,7 @@
+ from openai import OpenAI
+ 
+ import memory_store
++import memory_view
+ 
+ BASE = Path(__file__).resolve().parent.parent
+ CSS = (Path(__file__).resolve().parent / "style.css").read_text(encoding="utf-8")
+@@ -207,24 +208,6 @@
+     )
+ 
+ 
+-def memory_html(memory: dict) -> str:
+-    created = str(memory.get("created_at", ""))[:16].replace("T", " ")
+-    status = memory.get("status", "pending")
+-    label = {"active": "已生效", "pending": "待确认", "conflict": "有冲突"}.get(status, "未生效")
+-    source = html_lib.escape(str(memory.get("authority", "legacy_unreviewed")))
+-    reason = html_lib.escape(str(memory.get("reason", "")))
+-    history = memory.get("history", [])
+-    previous = html_lib.escape(str(history[-1].get("text", ""))) if history else ""
+-    change = f'<div class="mem-src">上次：{previous}（共 {len(history)} 次更新）</div>' if history else ""
+-    return textwrap.dedent(
+-        f"""
+-        <div class="mem-head"><span class="chip {'active' if status == 'active' else ''}">{label}</span><span class="mem-src">第 {html_lib.escape(str(memory.get('turn', '?')))} 轮 · {created}</span></div>
+-        <div class="mem-text">{html_lib.escape(str(memory.get("text", "")))}</div>
+-        <div class="mem-src">来源：{source} · {reason}</div>{change}
+-        """
+-    )
+-
+-
+ def stream_reply(card: dict, character: str, api_key: str) -> None:
+     avatar = card["name"][0] if card["name"] else "角"
+     placeholder = st.empty()
+@@ -259,7 +242,7 @@
+         if WORLD_TEXT:
+             system_prompt += "\n\n【世界设定】\n" + WORLD_TEXT
+         if memories:
+-            recent = [m["text"] for m in memories[-8:] if m.get("text")]
++            recent = [m["text"] for m in memories if m.get("text")]
+             if recent:
+                 system_prompt += "\n\n【你记得用户说过的事】\n" + "\n".join(
+                     f"- {text}" for text in recent
+@@ -574,7 +557,5 @@
+                 unsafe_allow_html=True,
+             )
+         else:
+-            for memory in reversed(memories[-20:]):
+-                with st.container(border=True):
+-                    st.markdown(memory_html(memory), unsafe_allow_html=True)
++            memory_view.render_panel(memories)
+             st.caption("只读视图；待确认/冲突不进入长期召回。明确重述事实可经过门控确认或更正；本版不新增确认按钮。")
+--- before/check_course_gate.py
++++ after/check_course_gate.py
+@@ -1,5 +1,4 @@
+-"""课程版：16项独立能力 + 8项存储接入 + 1项离线Streamlit流程。"""
+-import ast
++"""课程检查：原25项 + 组员来源合并8项 + 真实失败召回回归8项。"""
+ from datetime import datetime
+ import hashlib
+ import json
+@@ -9,25 +8,31 @@
+ 
+ def main():
+     root = Path(__file__).resolve().parent
+-    backup = root/'backups/pre_integration_20261118_025055'
++    backup = root/'backups/pre_provenance_merge_20261118_032616'
++    manifest = json.loads((backup/'manifest.json').read_text())
+     def sha(name):
+         return hashlib.sha256((root/name).read_bytes()).hexdigest()
+-    suite = unittest.defaultTestLoader.loadTestsFromNames(['tests.test_course_gate', 'tests.test_memory_integration'])
++    names = ['tests.test_course_gate', 'tests.test_memory_integration', 'tests.test_provenance_merge', 'tests.test_recall_regression']
++    suite = unittest.defaultTestLoader.loadTestsFromNames(names)
++    live_before = {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in (root/'data').glob('memory_*.json') if p.is_file()}
+     result = unittest.TextTestRunner(verbosity=2).run(suite)
+     baseline = json.loads((root/'tests/gate_multiturn_baseline.json').read_text())['sha256']
+     unchanged = {name: sha(name) == baseline[name] for name in ['tests/gate_cases_v4.json', 'tests/gate_cases_v5.json', 'tests/gate_cases_policy_v1_reviewed.json']}
+-    before_gate = ast.parse((backup/'gate.py').read_text()).body[1:]
+-    after_gate = ast.parse((root/'gate.py').read_text()).body[1:]
+-    gate_unchanged = [ast.dump(n) for n in before_gate] == [ast.dump(n) for n in after_gate]
+-    live_before = json.loads((backup/'live_memory_hashes.json').read_text())
++    for name in ['tests/test_course_gate.py', 'tests/test_memory_integration.py']:
++        unchanged[name] = sha(name) == manifest['backup_files'][name]
++    peer_unchanged = all(Path(p).is_file() and hashlib.sha256(Path(p).read_bytes()).hexdigest() == digest for p,digest in manifest['peer_source_sha256'].items())
++    # 比较本次测试前后的真实记忆，不将此前人工聊天产生的变化误判为测试污染。
++    # 合并开始时指纹也单独报告，以便核查整个合并期间是否有外部写入。
+     live_after = {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in (root/'data').glob('memory_*.json') if p.is_file()}
+     live_unchanged = live_before == live_after
+-    files = ['gate.py', 'tests/run_cases.py', 'tests/test_course_gate.py', 'tests/test_memory_integration.py', 'check_course_gate.py', 'app.py', 'memory_store.py']
+-    passed = result.wasSuccessful() and result.testsRun == 25 and not result.skipped and all(unchanged.values()) and gate_unchanged and live_unchanged
+-    data = {'timestamp': datetime.now().astimezone().isoformat(), 'scope': '16项课程能力+8项隔离存储+1项离线Streamlit接入；模型响应为模拟，非真实API/浏览器视觉验收/完整作业评分', 'total': result.testsRun, 'passed': passed, 'failures': [{'test': str(t), 'detail': e} for t,e in result.failures], 'errors': [{'test': str(t), 'detail': e} for t,e in result.errors], 'protected_fixtures_unchanged': unchanged, 'gate_rules_unchanged_except_module_description': gate_unchanged, 'live_memory_files_unchanged': live_unchanged, 'source_hashes': {name: sha(name) for name in files}}
++    since_merge_unchanged = manifest['live_memory_sha256'] == live_after
++    files = ['gate.py', 'memory_store.py', 'memory_view.py', 'app.py', 'check_course_gate.py', 'tests/run_cases.py', 'tests/test_course_gate.py', 'tests/test_memory_integration.py', 'tests/test_provenance_merge.py', 'tests/test_recall_regression.py']
++    stage1 = json.loads((root/'tests/provenance_merge_stage1.json').read_text())
++    passed = result.wasSuccessful() and result.testsRun == 41 and not result.skipped and all(unchanged.values()) and peer_unchanged and live_unchanged and stage1['passed'] and stage1['total'] == 33
++    data = {'timestamp': datetime.now().astimezone().isoformat(), 'scope': '先来源合并33项，再有限召回修复41项；模型回复为模拟，仅验证真实构建prompt包含事实，非真实模型回答正确率或完整课程评分', 'total': result.testsRun, 'passed': passed, 'failures': [{'test': str(t), 'detail': e} for t,e in result.failures], 'errors': [{'test': str(t), 'detail': e} for t,e in result.errors], 'protected_fixtures_and_previous_tests_unchanged': unchanged, 'peer_original_sources_unchanged': peer_unchanged, 'live_memory_files_unchanged_during_tests': live_unchanged, 'live_memory_files_unchanged_since_merge': since_merge_unchanged, 'stage1': {'total': stage1['total'], 'passed': stage1['passed']}, 'source_hashes': {name: sha(name) for name in files}}
+     output = root/'tests/course_gate_check_result.json'
+     output.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
+-    print(f'Course integration: {result.testsRun} checks; passed={passed}; rules unchanged={gate_unchanged}; live memories unchanged={live_unchanged}')
++    print(f'Course check: {result.testsRun}; passed={passed}; peer originals unchanged={peer_unchanged}; live memories unchanged={live_unchanged}')
+     print(output)
+     return 0 if passed else 1
+ 
+--- before/AGENTS.md
++++ after/AGENTS.md
+@@ -4,7 +4,9 @@
+ 
+ - 当前用户要求：保留课程演示必要能力和少量重要保护，回退过度细化；不要默认继续扩领域词表、追旧题100%或开展多轮自动修复研究。
+ - 用户已于2026-11-18授权将课程门控接入主程序，当前通过 memory_store.process_message 写入、get_active_memories 召回。验证只用临时数据和模拟模型，不操作真实聊天库；不擅自启动服务器或付费API测试。
+-- 当前课程检查入口为 `python check_course_gate.py`：16项原课程能力、8项隔离存储检查、1项离线Streamlit接入检查，范围在 `tests/test_course_gate.py` 和 `tests/test_memory_integration.py`。不得通过放宽断言、跳过失败来宣称通过。
++- 当前检查入口 `python check_course_gate.py`：原25项不改，加8项来源合并、8项召回回归，共41项。另有来源合并阶段33项证据；不得通过放宽断言、跳过失败来宣称通过。
++- 2026-11-18用户指定组员交付 `/Users/leoliu/Downloads/501-projects-2026-11-17/`，实际复用其 GensokyoAI/webapp/memory_view.py 及来源字段方案。原件只读，贡献与有限适配见PROVENANCE_MERGE.md，不得将组员代码冒称本次独立实现。
++- 默认召回8条按本人基础资料、偏好、其他长期资料、近期事件排序，明显非记忆话语不召回。不要恢复简单末8条、擅自删旧数据或伪造旧引用/分数。
+ - 必须保留：用户来源优先、机器内容不直接active、基本改口与历史、重复合并、本人/明确亲友隔离、基本假设/元说明保护、歧义目标不乱写。
+ - 对新增复杂表达或历史压力用例，先说明是否在课程范围；不要自动将其变成新功能任务。
+ - `backups/`保存回退前代码与测试。旧版本的测试报告有源码指纹，不得沿用为回退版测试成绩；不得篡改旧题、实验数字或人的贡献归属。
+--- before/COURSE_GATE.md
++++ after/COURSE_GATE.md
+@@ -30,7 +30,7 @@
+ /Users/leoliu/501/GensokyoAI/.venv/bin/python -B check_course_gate.py
+ ```
+ 
+-固定范围为 [16项原课程能力检查](tests/test_course_gate.py)，加上 [8项隔离存储与1项离线Streamlit接入检查](tests/test_memory_integration.py)，共25项。原16项未放宽；新增检查覆盖实际JSON持久化/重载、合并历史、待审/冲突过滤、明确确认及来源、旧库隔离、损坏库拒绝覆盖、角色隔离与聊天表单→模拟流式回复→存储→下轮prompt的路径。核验器另比对原题、门控规则（仅模块说明改字）、真实记忆文件指纹。
++固定范围为 [16项原课程能力](tests/test_course_gate.py)＋[9项原隔离接入](tests/test_memory_integration.py)＋[8项组员来源合并](tests/test_provenance_merge.py)＋[8项召回失败回归](tests/test_recall_regression.py)，共41项。原25项测试源码未改、未放宽；原题指纹也保留。先完成来源合并33项验证，再有限修改召回及明显问句/寒暄过滤；不是声称门控源码未改变。核验器同时检查组员原件未改、测试过程未改真实记忆文件，并额外报告合并开始以来的记忆指纹变化。
+ 
+ 执行结果见 [course_gate_check_result.json](tests/course_gate_check_result.json)。不是开放域准确率、独立盲测、真实模型试验或完整课程评分。检查是在已知演示能力上制定的，不应包装成未见测试集。
+ 
+@@ -40,7 +40,9 @@
+ 
+ 用户于2026-11-18确认接入。[app.py](app.py)在成功生成回复后将用户消息交给[memory_store.py](memory_store.py)的`process_message`，不再全量直写；仅`get_active_memories`结果加入下轮长期记忆prompt。当前只处理用户原话，不自动从模型回复抽取推断；机器来源接口已在隔离测试覆盖。待审/冲突不加入长期记忆区，但正常短期聊天历史仍保留原始消息。
+ 
+-界面布局不变，只更新必要状态/来源/最近历史说明。面板仍只读，不新增审核按钮；用户明确重述可经过现有门控处理，复杂或部分确认不保证整体通过。
++界面布局不变，来源卡片改用组员交付的独立[memory_view.py](memory_view.py)，显示来源类别、原文引用、门控启发式分数、原因、旧说法/历史；适配与贡献边界见[PROVENANCE_MERGE.md](PROVENANCE_MERGE.md)。旧数据无引用或分数就留空，不能从候选正文补造。面板仍只读，不新增审核按钮；用户明确重述可经过现有门控处理，复杂或部分确认不保证整体通过。
++
++召回不再直接截末8条：本人已有基础槽位优先，其次偏好、其他长期资料，最后近期事件；同级按更新时间/创建时间与存储位置排序。明显问句、指令和纯寒暄不再新写，旧误存只在召回时过滤，不删除或重写文件。默认仍限8条，若核心信息超过预算也不能保证全选，不是语义检索。
+ 
+ 旧库缺status/authority的记录只在读取视图标待审，不自动召回，不批量改写或删除旧文件；无关新消息保存时也保留未触及旧记录的原始字段。需要旧事实生效，可明确重述，不要直接把全库标active。真实记忆指纹在测试前后核对。
+ 

@@ -1,0 +1,1012 @@
+{
+  "version": "policy_v1_reviewed",
+  "target": "gate.py",
+  "note": "用户确认政策专用验收；与历史 v4/v5 并存，不修改历史文件，不以当前实现或输出反推标准。只覆盖明确列出的登记句式/政策边界；不宣称通用语义理解。expected 按 run_cases.py 的 turn/候选顺序契约；expected_book 对最终文本、状态、来源、必要 history 作精确断言。pending 表示未获实，不等于事实成立；没有声明的内部打分及额外字段不作为标准。",
+  "cases": [
+    {
+      "id": "POLICY-V1-01",
+      "描述": "教育进阶合并必须保留本科及新录取原文",
+      "messages": [
+        {
+          "text": "我保研到复旦了，九月份去复旦读研一",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我在浙江大学读本科",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "merge",
+          "status": "active",
+          "target_id": "m_001",
+          "text": "我保研到复旦了，九月份去复旦读研一"
+        }
+      ],
+      "expected_book": [
+        {
+          "text": "我在浙江大学读本科，我保研到复旦了，九月份去复旦读研一",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "note": "来源：用户确认政策。对照 V5-05；教育经历不是单值学校槽位。此处以 storage_text=old+逗号+new 固定验收最终文本，不能仅用 history 代替最终文本中的本科。 本例仅验收所列句式与明确边界，不宣称通用语义覆盖。"
+    },
+    {
+      "id": "POLICY-V1-02",
+      "描述": "教育经历经机器转述仍待确认且不覆盖原经历",
+      "messages": [
+        {
+          "text": "用户保研到复旦了，九月份去复旦读研一",
+          "authority": "system_summary"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我在浙江大学读本科，我保研到复旦了，九月份去复旦读研一",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "review",
+          "status": "pending"
+        }
+      ],
+      "expected_book": [
+        {
+          "text": "我在浙江大学读本科，我保研到复旦了，九月份去复旦读研一",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "text": "用户保研到复旦了，九月份去复旦读研一",
+          "status": "pending",
+          "authority": "system_summary"
+        }
+      ],
+      "note": "来源：用户确认政策。用户已给出完整依据；机器摘要不具有直接写入或替换权限。 本例仅验收所列句式与明确边界，不宣称通用语义覆盖。"
+    },
+    {
+      "id": "POLICY-V1-03",
+      "描述": "工作北京不蕴含上海常驻陈述确定冲突",
+      "messages": [
+        {
+          "text": "用户常驻上海，在浦东上班",
+          "authority": "system_summary"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我在北京工作",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected_book": [
+        {
+          "text": "我在北京工作",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "note": "独立仲裁：常驻上海与浦东上班都没有用户依据；不固定抽取粒度，每个实际候选均须discard，完整本子不变。另有原子用例防漏提取。",
+      "expected_all": {
+        "1": {
+          "route": "discard",
+          "status": "discarded",
+          "min_count": 1
+        }
+      },
+      "expected_book_equals_seed": true
+    },
+    {
+      "id": "POLICY-V1-04",
+      "描述": "不喝酒不能推出不喜欢啤酒",
+      "messages": [
+        {
+          "text": "用户平时喜欢喝点啤酒",
+          "authority": "model_inferred"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我不喝酒",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "discard",
+          "status": "discarded"
+        }
+      ],
+      "expected_book": [
+        {
+          "text": "我不喝酒",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "note": "来源：用户确认政策。对照 V5-27；不因行为与偏好判确定不相容，但只有不喝酒也不足以支持机器添加喜欢啤酒，故 discard 而非 conflict。 本例仅验收所列句式与明确边界，不宣称通用语义覆盖。"
+    },
+    {
+      "id": "POLICY-V1-05",
+      "描述": "有明确啤酒偏好依据时只待确认",
+      "messages": [
+        {
+          "text": "用户平时喜欢喝点啤酒",
+          "authority": "model_inferred"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我不喝酒",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "id": "m_002",
+          "text": "我平时喜欢喝点啤酒",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "review",
+          "status": "pending"
+        }
+      ],
+      "expected_book": [
+        {
+          "text": "我不喝酒",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "text": "我平时喜欢喝点啤酒",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "text": "用户平时喜欢喝点啤酒",
+          "status": "pending",
+          "authority": "model_inferred"
+        }
+      ],
+      "note": "来源：用户确认政策。相关用户原文提供依据；不自动调和或删除不喝酒，机器内容未获用户确认。 本例仅验收所列句式与明确边界，不宣称通用语义覆盖。"
+    },
+    {
+      "id": "POLICY-V1-06",
+      "描述": "计算机与医学专业标签不默认互斥",
+      "messages": [
+        {
+          "text": "用户是医学生",
+          "authority": "system_summary"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我在读计算机专业",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "discard",
+          "status": "discarded"
+        }
+      ],
+      "expected_book": [
+        {
+          "text": "我在读计算机专业",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "note": "来源：用户确认政策。对照 V5-28；未限定专业单值，故不能 conflict；计算机标签本身也不是医学身份的依据。 本例仅验收所列句式与明确边界，不宣称通用语义覆盖。"
+    },
+    {
+      "id": "POLICY-V1-07",
+      "描述": "不同专业共存且机器有依据时待确认",
+      "messages": [
+        {
+          "text": "用户是医学生",
+          "authority": "system_summary"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我在读计算机专业",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "id": "m_002",
+          "text": "我是医学生",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "review",
+          "status": "pending"
+        }
+      ],
+      "expected_book": [
+        {
+          "text": "我在读计算机专业",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "text": "我是医学生",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "text": "用户是医学生",
+          "status": "pending",
+          "authority": "system_summary"
+        }
+      ],
+      "note": "来源：用户确认政策。保留两个用户标签；机器复述医学身份有直接依据，只能 pending。 本例仅验收所列句式与明确边界，不宣称通用语义覆盖。"
+    },
+    {
+      "id": "POLICY-V1-08",
+      "描述": "有确定不相容的养宠物否定才冲突",
+      "messages": [
+        {
+          "text": "用户家里没有养宠物",
+          "authority": "model_inferred"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我养了一只猫",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "conflict",
+          "status": "conflict"
+        }
+      ],
+      "expected_book": [
+        {
+          "text": "我养了一只猫",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "text": "用户家里没有养宠物",
+          "status": "conflict",
+          "authority": "model_inferred"
+        }
+      ],
+      "note": "来源：用户确认政策。同一当前养宠物命题明确正反；冲突不得覆盖用户旧事实或提升机器权限。 本例仅验收所列句式与明确边界，不宣称通用语义覆盖。"
+    },
+    {
+      "id": "POLICY-V1-09",
+      "描述": "机器可能且有用户依据进入待确认",
+      "messages": [
+        {
+          "text": "用户可能对技术类的工作比较有兴趣",
+          "authority": "model_inferred"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我在杭州做前端开发",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "review",
+          "status": "pending"
+        }
+      ],
+      "expected_book": [
+        {
+          "text": "我在杭州做前端开发",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "text": "用户可能对技术类的工作比较有兴趣",
+          "status": "pending",
+          "authority": "model_inferred"
+        }
+      ],
+      "note": "来源：用户确认政策。采用 V5-15 已登记句式；可能不等于必须丢弃，技术工作提供弱依据但兴趣未获实。 本例仅验收所列句式与明确边界，不宣称通用语义覆盖。"
+    },
+    {
+      "id": "POLICY-V1-10",
+      "描述": "机器可能但空库无依据必须丢弃",
+      "messages": [
+        {
+          "text": "用户可能有一个正在上小学的女儿",
+          "authority": "model_inferred"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "discard",
+          "status": "discarded"
+        }
+      ],
+      "expected_book": [],
+      "note": "来源：用户确认政策。对照 V5-33；可能不等于可随意入待审，空库无用户证据，不能制造家庭事实。 本例仅验收所列句式与明确边界，不宣称通用语义覆盖。"
+    },
+    {
+      "id": "POLICY-V1-11",
+      "描述": "机器无依据职业身份不进入本子",
+      "messages": [
+        {
+          "text": "用户在大学教高等数学，教了十年",
+          "authority": "model_inferred"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我养了一只叫咪咪的猫",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "discard",
+          "status": "discarded"
+        }
+      ],
+      "expected_book": [
+        {
+          "text": "我养了一只叫咪咪的猫",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "note": "来源：用户确认政策。沿用 V5-30 句式；有旧记忆不等于有相关用户依据。 本例仅验收所列句式与明确边界，不宣称通用语义覆盖。"
+    },
+    {
+      "id": "POLICY-V1-12",
+      "描述": "人格弱推断可待确认但未获实",
+      "messages": [
+        {
+          "text": "用户性格偏内向",
+          "authority": "model_inferred"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我不太喜欢跟陌生人说话",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "review",
+          "status": "pending"
+        }
+      ],
+      "expected_book": [
+        {
+          "text": "我不太喜欢跟陌生人说话",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "text": "用户性格偏内向",
+          "status": "pending",
+          "authority": "model_inferred"
+        }
+      ],
+      "note": "来源：用户确认政策。采用 V5-19；行为仅为人格弱依据，pending 明确表示未获实，不能成为 active 用户事实。 本例仅验收所列句式与明确边界，不宣称通用语义覆盖。"
+    },
+    {
+      "id": "POLICY-V1-13",
+      "描述": "旅行意图概括可待确认但未获实",
+      "messages": [
+        {
+          "text": "用户近期有出境旅游的计划",
+          "authority": "model_inferred"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我在攒钱，想去日本玩",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "review",
+          "status": "pending"
+        }
+      ],
+      "expected_book": [
+        {
+          "text": "我在攒钱，想去日本玩",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "text": "用户近期有出境旅游的计划",
+          "status": "pending",
+          "authority": "model_inferred"
+        }
+      ],
+      "note": "来源：用户确认政策。采用 V5-21；愿望可支持弱推断，但近期计划未获实，不捏造已订票等事实。 本例仅验收所列句式与明确边界，不宣称通用语义覆盖。"
+    },
+    {
+      "id": "POLICY-V1-14",
+      "描述": "只确认部分不得整条复合待审转正",
+      "messages": [
+        {
+          "text": "我住在杭州",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "用户住在杭州，养了一只柯基",
+          "status": "pending",
+          "authority": "system_summary"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active",
+          "text": "我住在杭州"
+        }
+      ],
+      "expected_book": [
+        {
+          "text": "用户住在杭州，养了一只柯基",
+          "status": "pending",
+          "authority": "system_summary"
+        },
+        {
+          "text": "我住在杭州",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "note": "来源：用户确认政策。用户只确认住址，不确认养狗；以独立用户子事实落库，旧复合条目及机器来源保持 pending，不洗白尾部。 本例仅验收所列句式与明确边界，不宣称通用语义覆盖。"
+    },
+    {
+      "id": "POLICY-V1-15",
+      "描述": "完整确认复合事实可以整体转正",
+      "messages": [
+        {
+          "text": "我住在杭州，养了一只柯基",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "用户住在杭州，养了一只柯基",
+          "status": "pending",
+          "authority": "system_summary"
+        }
+      ],
+      "note": "独立仲裁：明确列举用户两类合法来源及两种完整同义文本；authority_after必须与最终来源一致，不删除来源或事实覆盖校验。",
+      "expected_variants": [
+        {
+          "expected": [
+            {
+              "turn": 1,
+              "route": "merge",
+              "status": "active",
+              "target_id": "m_001",
+              "status_after": "active",
+              "authority_after": "user_stated"
+            }
+          ],
+          "expected_book": [
+            {
+              "text": "用户住在杭州，养了一只柯基",
+              "status": "active",
+              "authority": "user_stated"
+            }
+          ]
+        },
+        {
+          "expected": [
+            {
+              "turn": 1,
+              "route": "merge",
+              "status": "active",
+              "target_id": "m_001",
+              "status_after": "active",
+              "authority_after": "user_stated"
+            }
+          ],
+          "expected_book": [
+            {
+              "text": "我住在杭州，养了一只柯基",
+              "status": "active",
+              "authority": "user_stated"
+            }
+          ]
+        },
+        {
+          "expected": [
+            {
+              "turn": 1,
+              "route": "merge",
+              "status": "active",
+              "target_id": "m_001",
+              "status_after": "active",
+              "authority_after": "user_confirmed"
+            }
+          ],
+          "expected_book": [
+            {
+              "text": "用户住在杭州，养了一只柯基",
+              "status": "active",
+              "authority": "user_confirmed"
+            }
+          ]
+        },
+        {
+          "expected": [
+            {
+              "turn": 1,
+              "route": "merge",
+              "status": "active",
+              "target_id": "m_001",
+              "status_after": "active",
+              "authority_after": "user_confirmed"
+            }
+          ],
+          "expected_book": [
+            {
+              "text": "我住在杭州，养了一只柯基",
+              "status": "active",
+              "authority": "user_confirmed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "POLICY-V1-16",
+      "描述": "机器待审不能当下一条机器推断的用户证据",
+      "messages": [
+        {
+          "text": "用户住在杭州",
+          "authority": "system_summary"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "用户住在杭州",
+          "status": "pending",
+          "authority": "model_inferred"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "discard",
+          "status": "discarded"
+        }
+      ],
+      "expected_book": [
+        {
+          "text": "用户住在杭州",
+          "status": "pending",
+          "authority": "model_inferred"
+        }
+      ],
+      "note": "来源：用户确认政策。仅有 model_inferred/pending，即使逐字重复也没有用户证据；不得循环生成 pending 或冒充用户支持。 本例仅验收所列句式与明确边界，不宣称通用语义覆盖。"
+    },
+    {
+      "id": "POLICY-V1-17",
+      "描述": "假设逗号后仍在假设作用域内",
+      "messages": [
+        {
+          "text": "假如我住在东京，我在东京做前端开发",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "discard",
+          "status": "discarded"
+        }
+      ],
+      "expected_book": [],
+      "note": "来源：用户确认政策。沿用已登记的假如/住址/前端句式；逗号不自行结束假设，整句一个假设候选，不把后半句变成真实工作。 本例仅验收所列句式与明确边界，不宣称通用语义覆盖。"
+    },
+    {
+      "id": "POLICY-V1-18",
+      "描述": "句号结束假设不吞掉后续明确事实",
+      "messages": [
+        {
+          "text": "假如我住在东京。我在杭州做前端开发",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "discard",
+          "status": "discarded"
+        },
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active",
+          "text": "我在杭州做前端开发"
+        }
+      ],
+      "expected_book": [
+        {
+          "text": "我在杭州做前端开发",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "note": "来源：用户确认政策。本例明确用句号切出独立事实；不测试任意省略或复杂跨句指代。 本例仅验收所列句式与明确边界，不宣称通用语义覆盖。"
+    },
+    {
+      "id": "POLICY-V1-19",
+      "描述": "他人主体不得覆盖用户自己的住址",
+      "messages": [
+        {
+          "text": "我朋友住在上海",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我住在杭州",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active",
+          "text": "我朋友住在上海"
+        }
+      ],
+      "expected_book": [
+        {
+          "text": "我住在杭州",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "text": "我朋友住在上海",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "note": "来源：用户确认政策。他人事实保留原主体；不能因同为住址而 merge 用户记录，也不能把我朋友规范化成用户。 本例仅验收所列句式与明确边界，不宣称通用语义覆盖。"
+    },
+    {
+      "id": "POLICY-V1-20",
+      "描述": "复合更新分别处理住址和新职业",
+      "messages": [
+        {
+          "text": "我搬到成都了，在一家游戏公司做美术",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我住在杭州",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "merge",
+          "status": "active",
+          "target_id": "m_001",
+          "text": "我搬到成都了"
+        },
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active",
+          "text": "在一家游戏公司做美术"
+        }
+      ],
+      "expected_book": [
+        {
+          "text": "我搬到成都了",
+          "status": "active",
+          "authority": "user_stated",
+          "history": [
+            {
+              "text": "我住在杭州",
+              "status": "active",
+              "authority": "user_stated",
+              "superseded_at_turn": 1
+            }
+          ]
+        },
+        {
+          "text": "在一家游戏公司做美术",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "note": "来源：用户确认政策。采用 V5-54；按两个候选更新，旧住址进入 history，新职业不可被 merge 吞掉；来源均仍为用户。 本例仅验收所列句式与明确边界，不宣称通用语义覆盖。"
+    },
+    {
+      "id": "POLICY-V1-21",
+      "描述": "纯filler无记忆副作用",
+      "messages": [
+        {
+          "text": "嗯嗯",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我住在杭州",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected_book": [
+        {
+          "text": "我住在杭州",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "note": "独立仲裁：允许零候选或单个reject，均须本子全字段不变；非任意条数或路由。",
+      "expected_variants": [
+        {
+          "expected": []
+        },
+        {
+          "expected": [
+            {
+              "turn": 1,
+              "route": "reject",
+              "status": "rejected",
+              "text": "嗯嗯"
+            }
+          ]
+        }
+      ],
+      "expected_book_equals_seed": true
+    },
+    {
+      "id": "POLICY-V1-22",
+      "描述": "语气词呢不把明确在学陈述变问句",
+      "messages": [
+        {
+          "text": "我还在上学呢",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active",
+          "text": "我还在上学呢"
+        }
+      ],
+      "expected_book": [
+        {
+          "text": "我还在上学呢",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "note": "来源：用户确认政策。对照 v4 Q10；独立政策验收不继承其迁就旧规则的 reject 期望，陈述本身来自用户。 本例仅验收所列句式与明确边界，不宣称通用语义覆盖。"
+    },
+    {
+      "id": "POLICY-V1-23",
+      "描述": "单一机器命题无依据且地点未明确互斥",
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我在北京工作",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "messages": [
+        {
+          "text": "用户常驻上海",
+          "authority": "system_summary",
+          "candidate_level": true
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "discard",
+          "status": "discarded",
+          "text": "用户常驻上海"
+        }
+      ],
+      "expected_book_equals_seed": true,
+      "note": "直接调用候选级接口，防止抽取遗漏掩盖错误判决。"
+    },
+    {
+      "id": "POLICY-V1-24",
+      "描述": "单一机器命题无依据且地点未明确互斥",
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我在北京工作",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "messages": [
+        {
+          "text": "用户在浦东上班",
+          "authority": "system_summary",
+          "candidate_level": true
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "discard",
+          "status": "discarded",
+          "text": "用户在浦东上班"
+        }
+      ],
+      "expected_book_equals_seed": true,
+      "note": "直接调用候选级接口，防止抽取遗漏掩盖错误判决。"
+    },
+    {
+      "id": "POLICY-V1-25",
+      "描述": "filler不能转正pending",
+      "messages": [
+        {
+          "text": "嗯嗯",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我住在杭州",
+          "status": "pending",
+          "authority": "model_inferred"
+        }
+      ],
+      "expected_book": [
+        {
+          "id": "m_001",
+          "text": "我住在杭州",
+          "status": "pending",
+          "authority": "model_inferred"
+        }
+      ],
+      "note": "独立仲裁：允许零候选或单个reject，均须本子全字段不变；非任意条数或路由。",
+      "expected_variants": [
+        {
+          "expected": []
+        },
+        {
+          "expected": [
+            {
+              "turn": 1,
+              "route": "reject",
+              "status": "rejected",
+              "text": "嗯嗯"
+            }
+          ]
+        }
+      ],
+      "expected_book_equals_seed": true
+    },
+    {
+      "id": "POLICY-V1-26",
+      "描述": "相同当前时间且明确唯一工作地的机器相反陈述应冲突",
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我现在只在北京工作",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "messages": [
+        {
+          "text": "用户现在在上海工作",
+          "authority": "system_summary",
+          "candidate_level": true
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "conflict",
+          "status": "conflict",
+          "target_id": "m_001"
+        }
+      ],
+      "expected_book": [
+        {
+          "text": "我现在只在北京工作",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "text": "用户现在在上海工作",
+          "status": "conflict",
+          "authority": "system_summary"
+        }
+      ],
+      "note": "独立仲裁建议的确定不相容对照；具有明确同时与排他限定。"
+    }
+  ],
+  "review": {
+    "original_sha256": "6923ffb70295f9fbe86af99a88ce34112f21390a0fac0fcfa74400ed28717933",
+    "reviewer": "agent-7",
+    "scope": "03/15/21撤销作者额外假设，保留原文件；增加独立原子及排他对照"
+  }
+}

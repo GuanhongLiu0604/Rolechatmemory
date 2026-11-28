@@ -1,0 +1,24 @@
+{
+  "backup_files": {
+    "app.py": "a5e611c657a8480cb636ab01dee701731f19d60f42e761829a1477170b2e4751",
+    "memory_store.py": "a8300812b6d25a5fcd9178f3aa43b7c224f82da4f084121a7862a0853829d31c",
+    "gate.py": "66f2772a1d8122adefbc35f935921bc776d382d8c8c1b01ac3ff6ce5a7f6fd28",
+    "style.css": "330f01638c0d000d0566fab855362cff29e5f0bc1c1508d0c05ab77e94a44975",
+    "check_course_gate.py": "155c408358b4f45505e85378bfedc84f6d8cca72faa74da33a47c9e04f0c4a29",
+    "AGENTS.md": "dadc94255d6a2f1a1249b47a50d552e15edf7db479c3115e929629f7cd15141d",
+    "COURSE_GATE.md": "97a72fb6c3e1573392ecbf7cd0f5e129c645716650987256ca40d8a8b40762fc",
+    "tests/course_gate_check_result.json": "507ba2f65073c7b8cc0a2bc58f7d914b613a23717bf54a2691fbebc61200f3b1",
+    "tests/test_course_gate.py": "191c8af29e2eb0f25a783c42b312bfc9e7584692879427d1b907095c4a3c5585",
+    "tests/test_memory_integration.py": "b76df493006cd68ed1d2b697c41ac89597f620eaecccb9e95038f77e89530157"
+  },
+  "live_memory_sha256": {
+    "data/memory_雾雨魔理沙.json": "1c6494c0b9baef382a82b104bcd3fd560887ab2fe3b7a8d8b5a9fe148b25dbff",
+    "data/memory_式波明日香.json": "f1f39dfda48255dae8b67d9616d182ac209ebaa0d257ddf006622ea60a0b1556"
+  },
+  "peer_source_sha256": {
+    "/Users/leoliu/Downloads/501-projects-2026-11-17/GensokyoAI/webapp/memory_view.py": "c27f839d173cbe7ff54f6713557c6eb445433e83327078468532c6df42862d21",
+    "/Users/leoliu/Downloads/501-projects-2026-11-17/GensokyoAI/webapp/memory_store.py": "2e891399e236ddafce99d5f73bc6166a87cd428c95de859ebd41e84507bf61b8",
+    "/Users/leoliu/Downloads/501-projects-2026-11-17/GensokyoAI/webapp/app.py": "57ae5b59aa2266614898ae51e0059fb3ab2667d7fe5179b7d092461cc8691c76",
+    "/Users/leoliu/Downloads/501-projects-2026-11-17/GensokyoAI/webapp/style.css": "06ee47b5d72e4058e34e3abc8b686b5a44a8043d7523b1283cba02aa7e95f258"
+  }
+}

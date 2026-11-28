@@ -1,0 +1,218 @@
+{
+  "_meta": {
+    "审计者": "result-auditor (independent)",
+    "说明": "本文件在运行 gate.py 之前写定。所有 route/status 均由 gate.py 的规格手工推导（打分公式逐步代入），未执行代码。",
+    "规格摘要": {
+      "AUTHORITY": {"user_stated": 1.0, "user_confirmed": 1.0, "system_summary": 0.7, "model_inferred": 0.4},
+      "CONTENT_TYPE": {"stable": 1.0, "preference": 0.9, "event": 0.6, "tentative": 0.1},
+      "门槛": {"EVIDENCE_MIN": 0.6, "TYPE_MIN": 0.5, "AUTHORITY_MIN": 0.6, "MERGE_SIM": 0.85, "CONFLICT_SIM": 0.6},
+      "路由顺序": ["reject(ev<0.6)", "discard(type<0.5)", "conflict(sim>=0.6 且极性相反)", "merge(sim>=0.85)", "review(auth<0.6)", "write"],
+      "评估顺序注释": "evidence = 0.5*structure + 0.5*grounding；structure 对 question 直接返回 0.15、对 filler 返回 0；grounding 基线 0.65，含'我'+0.15，句首指代词-0.20"
+    }
+  },
+  "scenarios": [
+    {
+      "id": "S01_reject_filler",
+      "描述": "纯语气词「嗯」",
+      "输入": {"message": "嗯", "authority": "user_stated", "seed_memories": []},
+      "预期": {"decisions": [{"text": "嗯", "route": "reject", "status": "rejected"}]},
+      "推导依据": "_is_filler('嗯')=True → structure=0.0。'我'不在句中 → grounding=0.65，首字'嗯'不匹配 ^(这|那|它|他|她) → 0.65。evidence=0.5*0+0.5*0.65=0.325 < EVIDENCE_MIN(0.6) → 第一个问题就 reject。注意：虽然 filler 会让 classify_type 返回 tentative(0.1)<0.5 本该 discard，但 evidence 检查在 type 之前，所以是 reject 不是 discard。"
+    },
+    {
+      "id": "S02_reject_empty",
+      "描述": "空输入",
+      "输入": {"message": "", "authority": "user_stated", "seed_memories": []},
+      "预期": {"decisions": []},
+      "推导依据": "extract_candidates('') 用 _SPLIT_PATTERN.split('') 得到 ['']，strip 后为空被 continue 跳过 → 候选列表为空 → gate 返回 []。门控对空输入不产生任何 Decision。"
+    },
+    {
+      "id": "S03_reject_short_pronoun",
+      "描述": "三个字的指示代词短句「这不行」",
+      "输入": {"message": "这不行", "authority": "user_stated", "seed_memories": []},
+      "预期": {"decisions": [{"text": "这不行", "route": "reject", "status": "rejected"}]},
+      "推导依据": "非 filler、非 question；_clean 后长度 n=3，不满足 n<3，score 从 0.40 起；n<5 不加分；不含第一人称'我/你/他/她/用户'；不含动词表任一项('是'/'叫'/'有'/'在'/'吃'/'喜欢'/'讨厌'/'住'/'做'/'去'/'来'/'想'/'要'/'觉得') → structure=0.40。grounding: 无'我'→0.65，_clean 以'这'开头且后接'不'，(个|是|们)? 可选匹配成功 → -0.20 → 0.45。evidence=0.5*0.40+0.5*0.45=0.425 < 0.6 → reject。"
+    },
+    {
+      "id": "S04_reject_question",
+      "描述": "疑问句「你是谁」",
+      "输入": {"message": "你是谁", "authority": "user_stated", "seed_memories": []},
+      "预期": {"decisions": [{"text": "你是谁", "route": "reject", "status": "rejected"}]},
+      "推导依据": "'谁' 命中 _QUESTION_MARKERS → structure 在 question 分支直接返回 0.15（在 n<3 / n>=5 等加分之前返回，所以后面的长度加分都不生效）。grounding: 无'我'→0.65，首字是'你'不在 ^(这|那|它|他|她) 内 → 0.65。evidence=0.5*0.15+0.5*0.65=0.40 < 0.6 → reject。"
+    },
+    {
+      "id": "S05_reject_false_question_几乎",
+      "描述": "含「几乎」的陈述句被 '几' 误判成疑问句（预期为误杀）",
+      "输入": {"message": "我几乎每天都喝咖啡", "authority": "user_stated", "seed_memories": []},
+      "预期": {"decisions": [{"text": "我几乎每天都喝咖啡", "route": "reject", "status": "rejected"}]},
+      "推导依据": "_QUESTION_MARKERS 里有'几'，'几乎'含'几' → _is_question=True → structure=0.15（提前返回，不做长度/人称/动词加分）。grounding: 含'我'→0.65+0.15=0.80，首字'我'不匹配指代正则 → 0.80。evidence=0.5*0.15+0.5*0.80=0.475 < 0.6 → reject。这是一个应被记住的习惯陈述被误杀，语义上属于假阳性 question 判定；但按代码规格推导结果确定是 reject。",
+      "风险标记": "疑似实现缺陷（词表子串误命中）"
+    },
+    {
+      "id": "S06_reject_short_event",
+      "描述": "四字短句「今天不错」，刚好够不到 evidence 门槛",
+      "输入": {"message": "今天不错", "authority": "user_stated", "seed_memories": []},
+      "预期": {"decisions": [{"text": "今天不错", "route": "reject", "status": "rejected"}]},
+      "推导依据": "非 filler、非 question；n=4，score=0.40，n>=5 不成立不加分，无第一人称，无动词 → structure=0.40。grounding=0.65（无'我'、无句首指代）。evidence=0.5*0.40+0.5*0.65=0.525 < 0.6 → reject。虽然 classify_type 会因'今天'给出 event(0.6) 足够过 TYPE_MIN，但 evidence 是更早的硬门槛。"
+    },
+    {
+      "id": "S07_write_boundary_ev060",
+      "描述": "六字句「今天天气不错」，evidence 恰好落在 0.6 门槛上",
+      "输入": {"message": "今天天气不错", "authority": "user_stated", "seed_memories": []},
+      "预期": {"decisions": [{"text": "今天天气不错", "route": "write", "status": "active"}]},
+      "推导依据": "非 filler、非 question；n=6 >=5 → score=0.40+0.15=0.55；不在 n>=10；无第一人称/动词 → structure=0.55。grounding=0.65。evidence=0.5*0.55+0.5*0.65=0.600 恰好等于 EVIDENCE_MIN。代码用 ev < EVIDENCE_MIN 判 reject，等于不算小于 → 通过。classify: 无 tentative/stable/preference，命中 event 线索'今天' → event 0.6 >= 0.5 通过。book 空 → sim=0，无 conflict/merge。authority 1.0 → write。与 S06 只差两个字就从 reject 翻成 write。",
+      "风险标记": "浮点边界（0.6 是否精确表示）"
+    },
+    {
+      "id": "S08_write_stable",
+      "描述": "自称姓名",
+      "输入": {"message": "我叫刘冠宏", "authority": "user_stated", "seed_memories": []},
+      "预期": {"decisions": [{"text": "我叫刘冠宏", "route": "write", "status": "active"}]},
+      "推导依据": "_clean 长度 5 → structure=0.40+0.15=0.55；含'我'→+0.15=0.70；含动词'叫'→+0.15=0.85。grounding: 含'我'→0.80。evidence=0.5*0.85+0.5*0.80=0.825 >= 0.6。classify: 无 tentative 线索，'我叫' 命中 _STABLE_CUES → stable(1.0) >= 0.5。book 空 → sim=0 → 跳过 conflict/merge；authority 1.0 >= 0.6 → write。"
+    },
+    {
+      "id": "S09_write_event",
+      "描述": "带时间点的一次性事件",
+      "输入": {"message": "我昨天去了医院", "authority": "user_stated", "seed_memories": []},
+      "预期": {"decisions": [{"text": "我昨天去了医院", "route": "write", "status": "active"}]},
+      "推导依据": "n=7 >=5 → 0.55；含'我'→0.70；含'去'→0.85 → structure=0.85。grounding: 含'我'→0.80。evidence=0.425+0.40=0.825。classify: '昨天'（event 线索）→ event 0.6，但注意 tentative 线索不命中 → 通过。sim=0，authority 1.0 → write。"
+    },
+    {
+      "id": "S10_discard_emotion",
+      "描述": "情绪句「我今天好累」",
+      "输入": {"message": "我今天好累", "authority": "user_stated", "seed_memories": []},
+      "预期": {"decisions": [{"text": "我今天好累", "route": "discard", "status": "discarded"}]},
+      "推导依据": "n=5 → structure=0.40+0.15=0.55；含'我'→0.70；无动词表命中 → 0.70。grounding=0.80。evidence=0.5*0.70+0.5*0.80=0.75 >= 0.6 通过第一关。classify: '好累' 在 _TENTATIVE_CUES 里且优先级最高 → tentative(0.1)，0.1 < TYPE_MIN(0.5) → discard。注意 evidence 先过才轮到 type，所以不是 reject。"
+    },
+    {
+      "id": "S11_discard_hypothetical",
+      "描述": "假设句「如果我是猫」",
+      "输入": {"message": "如果我是猫", "authority": "user_stated", "seed_memories": []},
+      "预期": {"decisions": [{"text": "如果我是猫", "route": "discard", "status": "discarded"}]},
+      "推导依据": "n=5 → 0.55；含'我'→0.70；含'是'→0.85 → structure=0.85。grounding=0.80。evidence=0.825 >= 0.6。classify: '如果' 命中 _TENTATIVE_CUES，且优先级高于 _STABLE_CUES 的'我是' → tentative(0.1) < 0.5 → discard。这正是规格里'防止如果我是猫被当设定记下来'那条。"
+    },
+    {
+      "id": "S12_discard_modal",
+      "描述": "含「可能」的计划句",
+      "输入": {"message": "我明天可能不去上班", "authority": "user_stated", "seed_memories": []},
+      "预期": {"decisions": [{"text": "我明天可能不去上班", "route": "discard", "status": "discarded"}]},
+      "推导依据": "n=9 → 0.55；含'我'→0.70；含'去'→0.85 → structure=0.85。grounding=0.80。evidence=0.825。classify: '可能' 命中 tentative → 0.1 < 0.5 → discard。"
+    },
+    {
+      "id": "S13_review_model_stable",
+      "描述": "AI 自己推断的姓名（stable 类型但权威不足）",
+      "输入": {"message": "我叫王小明", "authority": "model_inferred", "seed_memories": []},
+      "预期": {"decisions": [{"text": "我叫王小明", "route": "review", "status": "pending"}]},
+      "推导依据": "structure=0.85（n=5→0.55，+我0.15，+叫0.15），grounding=0.80，evidence=0.825。classify stable(1.0)。先过 evidence 和 type 两关；book 空 → sim=0 不触发 conflict/merge；authority=0.4 < AUTHORITY_MIN(0.6) → review/pending。符合规格'模型自己猜的不能自动写'。"
+    },
+    {
+      "id": "S14_review_model_event",
+      "描述": "AI 推断的居住地，类型只能兜底成 event",
+      "输入": {"message": "我家在北京", "authority": "model_inferred", "seed_memories": []},
+      "预期": {"decisions": [{"text": "我家在北京", "route": "review", "status": "pending"}]},
+      "推导依据": "n=5 → 0.55；含'我'→0.70；含'在'→0.85 → structure=0.85。grounding=0.80。evidence=0.825。classify: '我家在北京' 不是以'我在/我住'开头的子串（'我在'不连续）→ stable 线索不命中，无 preference，无 event 时间词 → 落到兜底 event(0.6) >= 0.5 通过。sim=0，authority 0.4 < 0.6 → review/pending。"
+    },
+    {
+      "id": "S15_write_system_summary",
+      "描述": "系统总结的偏好，权威 0.7 刚好过线",
+      "输入": {"message": "我喜欢吃辣", "authority": "system_summary", "seed_memories": []},
+      "预期": {"decisions": [{"text": "我喜欢吃辣", "route": "write", "status": "active"}]},
+      "推导依据": "n=5 → 0.55；含'我'→0.70；含'喜欢'→0.85 → structure=0.85。grounding=0.80。evidence=0.825。classify: '我喜欢' 命中 _PREFERENCE_CUES → preference(0.9)。sim=0。authority=0.7 >= 0.6 → write。"
+    },
+    {
+      "id": "S16_merge_exact",
+      "描述": "和本子上完全一样的一句",
+      "输入": {"message": "我叫刘冠宏", "authority": "user_stated", "seed_memories": [{"id": "m001", "text": "我叫刘冠宏", "status": "active"}]},
+      "预期": {"decisions": [{"text": "我叫刘冠宏", "route": "merge", "status": "active"}]},
+      "推导依据": "evidence=0.825，stable。similarity(_clean 后完全一致)=1.0。conflict 分支先判：sim 1.0 >= 0.6 且 best_mem 存在，但 _polarity 两边都是 0（无否定词）→ is_contradiction=False 不命中。merge: 1.0 >= 0.85 → merge/active，target 指向 m001。合并发生在权威检查之前，但本例 authority=1.0 无所谓。"
+    },
+    {
+      "id": "S17_merge_false_negation",
+      "描述": "「我特别喜欢吃香菜」对旧记忆「我喜欢吃香菜」——'别' 是假否定",
+      "输入": {"message": "我特别喜欢吃香菜", "authority": "user_stated", "seed_memories": [{"id": "m001", "text": "我喜欢吃香菜", "status": "active"}]},
+      "预期": {"decisions": [{"text": "我特别喜欢吃香菜", "route": "merge", "status": "active"}]},
+      "推导依据": "evidence: _clean 长度 8 → n>=5 → 0.55；含'我'+0.15；含'喜欢'+0.15 → structure=0.85；grounding=0.80 → ev=0.825。type: '我喜欢...' 偏好 → preference。similarity('我特别喜欢吃香菜'=8字, '我喜欢吃香菜'=6字): 最长公共块'喜欢吃香菜'=5，剩余左侧 a='我特别' vs b='我' 匹配'我'=1 → M=6 → ratio=2*6/(8+6)=12/14=0.857 >= 0.85。conflict 先判：_polarity 会先删除 _FALSE_NEG_WORDS 里的'特别'，剩下'我喜欢吃香菜'无否定词 → 0；旧句也是 0 → 极性相同，不判冲突。→ merge。如果把假否定剥除去掉，'别'会让新句极性=1 而旧句=0，就会错判 conflict——所以本例专门检验 _FALSE_NEG_WORDS。",
+      "风险标记": "0.857 距 0.85 仅 0.007，非常脆"
+    },
+    {
+      "id": "S18_conflict_false_negation_correct",
+      "描述": "「我特别喜欢香菜」对旧记忆「我不喜欢吃香菜」——剥掉'特别'后确实是反话",
+      "输入": {"message": "我特别喜欢香菜", "authority": "user_stated", "seed_memories": [{"id": "m001", "text": "我不喜欢吃香菜", "status": "active"}]},
+      "预期": {"decisions": [{"text": "我特别喜欢香菜", "route": "conflict", "status": "conflict"}]},
+      "推导依据": "structure: 长度 7 → 0.55 + 我 0.15 + '喜欢' 0.15 = 0.85；grounding 0.80 → ev=0.825。classify: '我特别喜欢' 命中 preference（'我喜欢' 是子串）→ 0.9。similarity: 两串各 7 字，最长块'喜欢吃香菜'=5，剩余 a='我特' v b='我不' 匹配'我'=1 → M=6 → 12/14=0.857 >= CONFLICT_SIM(0.6)。polarity: 新句剥掉'特别'→'我喜欢香菜'→0；旧句'我不喜欢吃香菜'含'不'→1。极性相反 → conflict/conflict。注意冲突判定在 merge 之前，所以 0.857 同时够 merge 门槛也先走 conflict。"
+    },
+    {
+      "id": "S19_conflict_before_merge",
+      "描述": "「我不喜欢猫」对「我喜欢猫」——相似度 0.889 同时过 merge 门槛，检验判定顺序",
+      "输入": {"message": "我不喜欢猫", "authority": "user_stated", "seed_memories": [{"id": "m001", "text": "我喜欢猫", "status": "active"}]},
+      "预期": {"decisions": [{"text": "我不喜欢猫", "route": "conflict", "status": "conflict"}]},
+      "推导依据": "structure: 长度 5 → 0.55 + 我 0.15 + '喜欢' 0.15 = 0.85；grounding 0.80 → ev=0.825。type preference(0.9)。similarity: a=我不喜欢猫(5), b=我喜欢猫(4)，最长块'喜欢猫'=3，剩余 a='我不' vs b='我' 匹配 1 → M=4 → 2*4/(5+4)=8/9=0.889。0.889 >= 0.85 本可 merge，但代码先判 conflict（sim>=0.6 且极性 0 vs 1 相反）→ conflict。若返回 merge 则说明顺序错了。"
+    },
+    {
+      "id": "S20_conflict_negative_word",
+      "描述": "「我讨厌吃香菜」对「我喜欢吃香菜」——靠'讨厌'作为负向标记判冲突",
+      "输入": {"message": "我讨厌吃香菜", "authority": "user_stated", "seed_memories": [{"id": "m001", "text": "我喜欢吃香菜", "status": "active"}]},
+      "预期": {"decisions": [{"text": "我讨厌吃香菜", "route": "conflict", "status": "conflict"}]},
+      "推导依据": "structure: 长度 6 → 0.55 + 我 0.15 + '讨厌' 0.15 = 0.85；grounding 0.80 → ev=0.825。type: '我讨厌' 命中 preference → 0.9。similarity: 各 6 字，最长块'吃香菜'=3，剩余 a='我讨厌' vs b='我喜欢' 只匹配'我'=1 → M=4 → 8/12=0.667 >= 0.6。polarity 新句含'讨厌'（_NEG_MARKERS）=1，旧句 0 → conflict。0.667 < 0.85，所以即使不判冲突也不会 merge，但仍应 conflict。"
+    },
+    {
+      "id": "S21_merge_bypasses_authority",
+      "描述": "【关键】AI 推断的句子命中本子上待确认的同名记忆，权威门槛是否被 merge 绕过",
+      "输入": {"message": "我叫刘冠宏", "authority": "model_inferred", "seed_memories": [{"id": "m001", "text": "我叫刘冠宏", "status": "pending"}]},
+      "预期": {"decisions": [{"text": "我叫刘冠宏", "route": "review", "status": "pending"}]},
+      "推导依据": "规格明确约定：'模型自己猜的（0.4）不能自动写，必须进 review'。按规格，authority=0.4 < 0.6 应当 review/pending。但按代码字面顺序，merge 分支（sim=1.0>=0.85）在 authority 检查之前执行，会返回 merge/active——这会让 model_inferred 的内容变成 active 并注入上下文。我把规格预期记为 review/pending（因为规格的不变量优先），若实际返回 merge/active 则判为实现 bug：权威门槛存在绕过路径。另外 gate_one 完全不看 mem['status']，pending 的记录照样参与相似度并作为 merge 目标。",
+      "风险标记": "疑似实现 bug（权威门槛绕过）"
+    },
+    {
+      "id": "S22_merge_pending_user_stated",
+      "描述": "用户亲口重申一条待确认记忆，pending 记录是否参与相似度并被合并",
+      "输入": {"message": "我叫刘冠宏", "authority": "user_stated", "seed_memories": [{"id": "m001", "text": "我叫刘冠宏", "status": "pending"}]},
+      "预期": {"decisions": [{"text": "我叫刘冠宏", "route": "merge", "status": "active"}]},
+      "推导依据": "gate_one 遍历 memories 时不过滤 status，pending 记录照常参与 similarity → sim=1.0 >= 0.85，极性相同 → merge。authority=1.0，此时激活是合理的（用户亲口确认了）。但要注意 Decision.status='active' 与本子上那条记录本身的 status（pending）是两套东西：规格没说 merge 是否应改写记录状态；demo 的 store 在 merge 分支只更新 text/turn、不改 status，于是会出现'门控说会念、store 仍标待确认'的不一致。",
+      "风险标记": "规格漏洞/歧义（merge 与 status 的归属）"
+    },
+    {
+      "id": "S23_write_name_one_char_diff",
+      "描述": "名字差一个字（刘冠宇 vs 刘冠宏），相似度 0.8 不够合并",
+      "输入": {"message": "我叫刘冠宇", "authority": "user_stated", "seed_memories": [{"id": "m001", "text": "我叫刘冠宏", "status": "active"}]},
+      "预期": {"decisions": [{"text": "我叫刘冠宇", "route": "write", "status": "active"}]},
+      "推导依据": "evidence=0.825，stable(1.0)。similarity: 各 5 字，最长块'我叫刘冠'=4，末字不同 → M=4 → 2*4/(5+5)=0.8。0.8 >= 0.6 进 conflict 判定，但两边极性都是 0 → 不冲突；0.8 < 0.85 → 不 merge；authority 1.0 → write。结果是本子上同时存在两个'我叫...'的 active 记忆，互不覆盖。",
+      "风险标记": "设计脆弱点（5 字短句 MERGE_SIM 0.85 偏严）"
+    },
+    {
+      "id": "S24_write_lexical_opposite",
+      "描述": "住所互换（杭州 vs 上海），相似度恰为 0.6 但没有否定词",
+      "输入": {"message": "我住在上海", "authority": "user_stated", "seed_memories": [{"id": "m001", "text": "我住在杭州", "status": "active"}]},
+      "预期": {"decisions": [{"text": "我住在上海", "route": "write", "status": "active"}]},
+      "推导依据": "evidence: 长度 5 → 0.55 + 我 0.15 + '住' 0.15 = 0.85；grounding 0.80 → 0.825；classify stable('我住')=1.0。similarity: 各 5 字，最长块'我住在'=3 → M=3 → 2*3/10=0.6，恰好等于 CONFLICT_SIM。conflict 分支：sim>=0.6 成立且 best_mem 存在，但 _polarity 只看否定词，'上海'/'杭州' 差异无法被识别 → 两边都 0 → 不判冲突。merge: 0.6 < 0.85 不成立 → write。于是两个互斥住址都 active。冲突检测的召回率完全依赖否定词表。",
+      "风险标记": "规格漏洞（冲突只认极性/否定）"
+    },
+    {
+      "id": "S25_multicandidate",
+      "描述": "一句话被逗号切成三条候选，分别命中 write/discard/write",
+      "输入": {"message": "我叫刘冠宏，我今天好累啊，对了我不喜欢吃香菜。", "authority": "user_stated", "seed_memories": []},
+      "预期": {"decisions": [
+        {"text": "我叫刘冠宏", "route": "write", "status": "active"},
+        {"text": "我今天好累啊", "route": "discard", "status": "discarded"},
+        {"text": "我不喜欢吃香菜", "route": "write", "status": "active"}
+      ]},
+      "推导依据": "_SPLIT_PATTERN 按 '，' 和 '。' 切开 → 三段：'我叫刘冠宏'、'我今天好累啊'、'对了我不喜欢吃香菜。'(尾部'。'被 split 吃掉)。第三段以连接词'对了'开头且 len(10) > len('对了')+1=3 → 剥掉 → '我不喜欢吃香菜'。\n① '我叫刘冠宏'：ev=0.825，stable → write。\n② '我今天好累啊'：n=6(去标点) → 0.55 + 我 0.15 = 0.70；grounding 0.80 → ev=0.75 >= 0.6；'好累' → tentative(0.1) < 0.5 → discard。\n③ '我不喜欢吃香菜'：n=7 → 0.55 + 我 0.15 + '喜欢' 0.15 = 0.85；grounding 0.80 → ev=0.825；type: 无 tentative/stable，'我不喜欢' 命中 preference → 0.9；book 空 → sim=0 → authority 1.0 → write。注意：本句虽然含'不'，但本子为空没有可冲突对象，所以 write 而不是 conflict。"
+    },
+    {
+      "id": "S26_leading_connective_strip",
+      "描述": "开头连接词「然后」应被剥掉",
+      "输入": {"message": "然后我搬到北京了", "authority": "user_stated", "seed_memories": []},
+      "预期": {"decisions": [{"text": "我搬到北京了", "route": "write", "status": "active"}]},
+      "推导依据": "先按标点切（无标点）→ 一条 '然后我搬到北京了'，len=8 > len('然后')+1=3 → 剥掉前缀 → '我搬到北京了'。证据算在**剥后**的文本上：n=6 → 0.55 + '我' 0.15 = 0.70；不含动词表任意项('到'/'搬'不在表里) → structure=0.70；grounding 0.80 → ev=0.75 >= 0.6。classify: 无 tentative；stable 线索全不命中('我搬到'不是'我住')；preference 无；'搬到' 命中 _EVENT_CUES → event 0.6 >= 0.5。sim=0，authority 1.0 → write。关键断言是 d.text 必须是剥后的 '我搬到北京了'。"
+    },
+    {
+      "id": "S27_question_split",
+      "描述": "问句 + 陈述句用问号分隔，两句各自独立判定",
+      "输入": {"message": "你好吗？我叫刘冠宏", "authority": "user_stated", "seed_memories": []},
+      "预期": {"decisions": [
+        {"text": "你好吗", "route": "reject", "status": "rejected"},
+        {"text": "我叫刘冠宏", "route": "write", "status": "active"}
+      ]},
+      "推导依据": "按 '？' 切成 '你好吗' 和 '我叫刘冠宏'。\n① '你好吗'：'吗' 命中 _QUESTION_MARKERS → structure=0.15；grounding: 无'我'→0.65，首字'你'不匹配指代正则 → 0.65；ev=0.5*0.15+0.5*0.65=0.40 < 0.6 → reject。（切分把'？'吃掉了，但'吗'仍在片段里，所以问题句仍被识别。）\n② '我叫刘冠宏'：ev=0.825，stable → write。"
+    }
+  ]
+}

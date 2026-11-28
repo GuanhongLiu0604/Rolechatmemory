@@ -1,0 +1,33 @@
+test_delete_legacy_without_authority_disappears_after_second_click (tests.test_scroll_review_ui.RealReviewIntegrationTests.test_delete_legacy_without_authority_disappears_after_second_click) ... 2026-11-18 15:00:50.374 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+FAIL
+test_legacy_deleted_and_superseded_states_survive_read_view (tests.test_scroll_review_ui.RealReviewIntegrationTests.test_legacy_deleted_and_superseded_states_survive_read_view) ... FAIL
+
+======================================================================
+FAIL: test_delete_legacy_without_authority_disappears_after_second_click (tests.test_scroll_review_ui.RealReviewIntegrationTests.test_delete_legacy_without_authority_disappears_after_second_click)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/leoliu/501/GensokyoAI/webapp/tests/test_scroll_review_ui.py", line 93, in test_delete_legacy_without_authority_disappears_after_second_click
+    self.assertNotIn('确认删除候选', [b.label for b in app.button])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '确认删除候选' unexpectedly found in ['保留待审', '确认采用', '删除候选', '确认删除候选', '取消删除']
+
+======================================================================
+FAIL: test_legacy_deleted_and_superseded_states_survive_read_view (tests.test_scroll_review_ui.RealReviewIntegrationTests.test_legacy_deleted_and_superseded_states_survive_read_view)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/leoliu/501/GensokyoAI/webapp/tests/test_scroll_review_ui.py", line 80, in test_legacy_deleted_and_superseded_states_survive_read_view
+    self.assertEqual([m['status'] for m in memory_store.load_memories('旧状态')], ['deleted','superseded'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['pending', 'pending'] != ['deleted', 'superseded']
+
+First differing element 0:
+'pending'
+'deleted'
+
+- ['pending', 'pending']
++ ['deleted', 'superseded']
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.124s
+
+FAILED (failures=2)

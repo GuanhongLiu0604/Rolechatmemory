@@ -1,0 +1,61 @@
+--- teammate/memory_view.py
++++ integrated/memory_view.py
+@@ -1,4 +1,11 @@
+-"""来源可追溯的长期记忆面板。"""
++"""来源可追溯的长期记忆面板。
++
++主要实现复用自：
++/Users/leoliu/Downloads/501-projects-2026-11-17/GensokyoAI/webapp/memory_view.py
++组员贡献依据用户陈述；无法确认作者姓名或上游归属，不据此臆测。
++有限适配：缺字段安全默认、legacy_unreviewed 中文标签、既有 history 最新摘要。
++原文与分数仅显示已有字段，不从记忆正文推造；分数是门控启发式评分，不是概率。
++"""
+ 
+ from __future__ import annotations
+ 
+@@ -19,6 +26,7 @@
+     "user_confirmed": "用户确认过的",
+     "system_summary": "系统总结的",
+     "model_inferred": "AI 自己猜的",
++    "legacy_unreviewed": "旧记录来源待确认",
+ }
+ 
+ SCORE_LABEL = (
+@@ -44,10 +52,10 @@
+ 
+ def memory_card(memory: dict) -> str:
+     """把一条记忆渲染成经过 HTML 转义的卡片。"""
+-    raw_status = str(memory.get("status") or "active")
++    raw_status = str(memory.get("status") or "pending")
+     status_class = raw_status if raw_status in STATUS_LABEL else "unknown"
+     status_label = STATUS_LABEL.get(raw_status, "未知状态")
+-    raw_authority = str(memory.get("authority") or "user_stated")
++    raw_authority = str(memory.get("authority") or "unknown")
+     authority_label = AUTHORITY_LABEL.get(raw_authority, "来源未知")
+ 
+     source_parts = []
+@@ -96,6 +104,16 @@
+         else ""
+     )
+ 
++    history = memory.get("history")
++    history_html = ""
++    if isinstance(history, list) and history:
++        latest = history[-1]
++        previous = latest.get("text", "") if isinstance(latest, dict) else ""
++        history_html = (
++            f'<div class="mem-src">上次：{html.escape(str(previous))}'
++            f'（共 {len(history)} 次更新）</div>'
++        )
++
+     return textwrap.dedent(
+         f"""
+         <div class="mem-head"><span class="chip {status_class}">{status_label}</span><span class="mem-src">{source_html}</span></div>
+@@ -104,6 +122,7 @@
+         {scores_html}
+         {reason_html}
+         {old_text_html}
++        {history_html}
+         """
+     )
+ 

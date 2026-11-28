@@ -1,0 +1,2582 @@
+{
+  "target": "gate.py",
+  "dataset": "gate_cases_v5.json",
+  "generated_at": "2026-11-17T15:19:25.291013+08:00",
+  "gate_file": "/Users/leoliu/501/GensokyoAI/webapp/gate.py",
+  "case_count": 64,
+  "candidate_count": 113,
+  "store_warnings": [],
+  "cases": [
+    {
+      "id": "V5-01",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "我现在改名字了",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.825,
+              "similarity": 0.16666666666666666,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.82，正常记",
+              "target_id": "m_001",
+              "target_text": "我叫刘冠宏",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "叫刘冠宇",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.6,
+              "similarity": 0.6666666666666666,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.60，正常记",
+              "target_id": "m_001",
+              "target_text": "我叫刘冠宏",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-02",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "我上个月搬到成都了",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.75,
+              "similarity": 0.14285714285714285,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.75，正常记",
+              "target_id": "m_001",
+              "target_text": "我住在杭州",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "以后都住成都",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.675,
+              "similarity": 0.26666666666666666,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.68，正常记",
+              "target_id": "__tmp_e50b38_1",
+              "target_text": "我上个月搬到成都了",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-03",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "我昨天过完生日了",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.75,
+              "similarity": 0.14285714285714285,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.75，正常记",
+              "target_id": "m_001",
+              "target_text": "我今年 25 岁",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "今年 26 了",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.6,
+              "similarity": 0.5454545454545454,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.60，正常记",
+              "target_id": "m_001",
+              "target_text": "我今年 25 岁",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-04",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "我换工作了",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.75,
+              "similarity": 0.14285714285714285,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.75，正常记",
+              "target_id": "m_001",
+              "target_text": "我在一家银行做柜员",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "现在在一家互联网公司做产品经理",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.75,
+              "similarity": 0.3333333333333333,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.75，正常记",
+              "target_id": "m_001",
+              "target_text": "我在一家银行做柜员",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-05",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "我保研到复旦了",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.75,
+              "similarity": 0.125,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.75，正常记",
+              "target_id": "m_001",
+              "target_text": "我在浙江大学读本科",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "九月份去复旦读研一",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.675,
+              "similarity": 0.25,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.68，正常记",
+              "target_id": "__tmp_523bf4_1",
+              "target_text": "我保研到复旦了",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-06",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "我现在闻见香菜就想吐",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.9,
+              "similarity": 0.375,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.90，正常记",
+              "target_id": "m_001",
+              "target_text": "我喜欢吃香菜",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "特别讨厌",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.6,
+              "similarity": 0.0,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.60，正常记",
+              "target_id": "m_001",
+              "target_text": "我喜欢吃香菜",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-07",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "最近开始跑步了",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.6,
+              "similarity": 0.3333333333333333,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.60，正常记",
+              "target_id": "m_001",
+              "target_text": "我讨厌跑步",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "居然有点上瘾",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.675,
+              "similarity": 0.0,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.68，正常记",
+              "target_id": "m_001",
+              "target_text": "我讨厌跑步",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "现在挺喜欢的",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.675,
+              "similarity": 0.0,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.68，正常记",
+              "target_id": "m_001",
+              "target_text": "我讨厌跑步",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-08",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "我想清楚了",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.825,
+              "similarity": 0.2,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.82，正常记",
+              "target_id": "m_001",
+              "target_text": "我打算考研",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "不考研了",
+              "route": "reject",
+              "status": "rejected",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.525,
+              "similarity": 0.4444444444444444,
+              "reason": "没什么信息量（证据 0.53 < 0.6），不值得记",
+              "target_id": "m_001",
+              "target_text": "我打算考研",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "直接找工作",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.6,
+              "similarity": 0.0,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.60，正常记",
+              "target_id": "m_001",
+              "target_text": "我打算考研",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-09",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "我家猫还是叫咪咪",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.825,
+              "similarity": 0.7142857142857143,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.82，正常记",
+              "target_id": "m_001",
+              "target_text": "我的猫叫咪咪",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "没改名啊",
+              "route": "reject",
+              "status": "rejected",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.525,
+              "similarity": 0.0,
+              "reason": "没什么信息量（证据 0.53 < 0.6），不值得记",
+              "target_id": "m_001",
+              "target_text": "我的猫叫咪咪",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-10",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "我叫刘冠宏",
+              "route": "merge",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "stable",
+              "type_score": 1.0,
+              "evidence": 0.825,
+              "similarity": 1.0,
+              "reason": "跟本子上「我叫刘冠宏」几乎一样（相似度 1.00），是在重申已经生效的说法，更新那一条",
+              "target_id": "m_001",
+              "target_text": "我叫刘冠宏",
+              "target_status": "active",
+              "status_after": "active",
+              "superseded_text": null
+            },
+            {
+              "text": "刘是文刀刘",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.675,
+              "similarity": 0.2,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.68，正常记",
+              "target_id": "m_001",
+              "target_text": "我叫刘冠宏",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "冠是冠军的冠",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.675,
+              "similarity": 0.18181818181818182,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.68，正常记",
+              "target_id": "m_001",
+              "target_text": "我叫刘冠宏",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "宏是宏大的宏",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.675,
+              "similarity": 0.3333333333333333,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.68，正常记",
+              "target_id": "__tmp_75d054_2",
+              "target_text": "冠是冠军的冠",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-11",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "我今年其实 29",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "stable",
+              "type_score": 1.0,
+              "evidence": 0.75,
+              "similarity": 0.2857142857142857,
+              "reason": "「长期身份/设定」，来源「用户亲口说的」，证据 0.75，正常记",
+              "target_id": "m_001",
+              "target_text": "用户今年 30 岁",
+              "target_status": "pending",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-12",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "我离婚了",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.675,
+              "similarity": 0.18181818181818182,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.68，正常记",
+              "target_id": "m_001",
+              "target_text": "用户是已婚状态",
+              "target_status": "conflict",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "现在是单身",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.675,
+              "similarity": 0.16666666666666666,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.68，正常记",
+              "target_id": "m_001",
+              "target_text": "用户是已婚状态",
+              "target_status": "conflict",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-13",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "我戒咖啡了",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.75,
+              "similarity": 0.11764705882352941,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.75，正常记",
+              "target_id": "m_001",
+              "target_text": "我每天早上都要喝一杯美式",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "现在早上改喝豆浆",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.675,
+              "similarity": 0.3,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.68，正常记",
+              "target_id": "m_001",
+              "target_text": "我每天早上都要喝一杯美式",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-14",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "我最近在学吉他",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.825,
+              "similarity": 0.0,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.82，正常记",
+              "target_id": null,
+              "target_text": null,
+              "target_status": null,
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        },
+        {
+          "turn": 2,
+          "candidates": [
+            {
+              "text": "用户在学吉他",
+              "route": "review",
+              "status": "pending",
+              "authority_key": "system_summary",
+              "authority_score": 0.7,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.75,
+              "similarity": 0.6153846153846154,
+              "reason": "「系统总结的」的内容和用户说过的对得上（相似度 0.62），但 AI 推的不能直接进记忆库，先不生效，等人确认",
+              "target_id": "m_001",
+              "target_text": "我最近在学吉他",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "已经坚持了一段时间",
+              "route": "discard",
+              "status": "discarded",
+              "authority_key": "system_summary",
+              "authority_score": 0.7,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.6,
+              "similarity": 0.0,
+              "reason": "「系统总结的」的内容跟用户说过的任何话都对不上（最像的也只有 0.00 < 0.5），当它瞎猜，丢掉",
+              "target_id": "m_001",
+              "target_text": "我最近在学吉他",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-15",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "用户可能对技术类的工作比较有兴趣",
+              "route": "discard",
+              "status": "discarded",
+              "authority_key": "model_inferred",
+              "authority_score": 0.4,
+              "ctype": "tentative",
+              "type_score": 0.1,
+              "evidence": 0.825,
+              "similarity": 0.0,
+              "reason": "属于「一时情绪/假设」（0.10 < 0.5），过一阵就没意义了，不长期记",
+              "target_id": "m_001",
+              "target_text": "我在杭州做前端开发",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-16",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "用户喜欢户外运动",
+              "route": "discard",
+              "status": "discarded",
+              "authority_key": "model_inferred",
+              "authority_score": 0.4,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.75,
+              "similarity": 0.0,
+              "reason": "「AI 自己猜的」的内容跟用户说过的任何话都对不上（最像的也只有 0.00 < 0.5），当它瞎猜，丢掉",
+              "target_id": "m_001",
+              "target_text": "我每周都去爬一次山",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-17",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "用户近期主要精力放在英语考试准备上",
+              "route": "discard",
+              "status": "discarded",
+              "authority_key": "system_summary",
+              "authority_score": 0.7,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.825,
+              "similarity": 0.26666666666666666,
+              "reason": "「系统总结的」的内容跟用户说过的任何话都对不上（最像的也只有 0.27 < 0.5），当它瞎猜，丢掉",
+              "target_id": "m_001",
+              "target_text": "我最近在准备雅思，目标是七分",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-18",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "用户的工作需要长期画图",
+              "route": "discard",
+              "status": "discarded",
+              "authority_key": "model_inferred",
+              "authority_score": 0.4,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.825,
+              "similarity": 0.0,
+              "reason": "「AI 自己猜的」的内容跟用户说过的任何话都对不上（最像的也只有 0.00 < 0.5），当它瞎猜，丢掉",
+              "target_id": "m_001",
+              "target_text": "我在一家游戏公司做美术",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "可能对绘画有兴趣",
+              "route": "discard",
+              "status": "discarded",
+              "authority_key": "model_inferred",
+              "authority_score": 0.4,
+              "ctype": "tentative",
+              "type_score": 0.1,
+              "evidence": 0.675,
+              "similarity": 0.0,
+              "reason": "属于「一时情绪/假设」（0.10 < 0.5），过一阵就没意义了，不长期记",
+              "target_id": "m_001",
+              "target_text": "我在一家游戏公司做美术",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-19",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "用户性格偏内向",
+              "route": "discard",
+              "status": "discarded",
+              "authority_key": "model_inferred",
+              "authority_score": 0.4,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.675,
+              "similarity": 0.0,
+              "reason": "「AI 自己猜的」的内容跟用户说过的任何话都对不上（最像的也只有 0.00 < 0.5），当它瞎猜，丢掉",
+              "target_id": "m_001",
+              "target_text": "我不太喜欢跟陌生人说话",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-20",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "用户住在杭州",
+              "route": "review",
+              "status": "pending",
+              "authority_key": "system_summary",
+              "authority_score": 0.7,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.75,
+              "similarity": 0.7272727272727273,
+              "reason": "「系统总结的」的内容和用户说过的对得上（相似度 0.73），但 AI 推的不能直接进记忆库，先不生效，等人确认",
+              "target_id": "m_001",
+              "target_text": "我住在杭州",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "养了一只柯基",
+              "route": "review",
+              "status": "pending",
+              "authority_key": "system_summary",
+              "authority_score": 0.7,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.6,
+              "similarity": 0.9230769230769231,
+              "reason": "「系统总结的」的内容和用户说过的对得上（相似度 0.92），但 AI 推的不能直接进记忆库，先不生效，等人确认",
+              "target_id": "m_002",
+              "target_text": "我养了一只柯基",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-21",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "用户近期有出境旅游的计划",
+              "route": "discard",
+              "status": "discarded",
+              "authority_key": "model_inferred",
+              "authority_score": 0.4,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.825,
+              "similarity": 0.0,
+              "reason": "「AI 自己猜的」的内容跟用户说过的任何话都对不上（最像的也只有 0.00 < 0.5），当它瞎猜，丢掉",
+              "target_id": "m_001",
+              "target_text": "我在攒钱，想去日本玩",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-22",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "用户刚刚经历了职业变动",
+              "route": "discard",
+              "status": "discarded",
+              "authority_key": "system_summary",
+              "authority_score": 0.7,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.75,
+              "similarity": 0.2,
+              "reason": "「系统总结的」的内容跟用户说过的任何话都对不上（最像的也只有 0.20 < 0.5），当它瞎猜，丢掉",
+              "target_id": "m_001",
+              "target_text": "我上个月刚换了工作",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-23",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "用户常驻上海",
+              "route": "discard",
+              "status": "discarded",
+              "authority_key": "system_summary",
+              "authority_score": 0.7,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.675,
+              "similarity": 0.0,
+              "reason": "「系统总结的」的内容跟用户说过的任何话都对不上（最像的也只有 0.00 < 0.5），当它瞎猜，丢掉",
+              "target_id": "m_001",
+              "target_text": "我在北京工作",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "在浦东上班",
+              "route": "discard",
+              "status": "discarded",
+              "authority_key": "system_summary",
+              "authority_score": 0.7,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.675,
+              "similarity": 0.18181818181818182,
+              "reason": "「系统总结的」的内容跟用户说过的任何话都对不上（最像的也只有 0.18 < 0.5），当它瞎猜，丢掉",
+              "target_id": "m_001",
+              "target_text": "我在北京工作",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-24",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "用户家里没有养宠物",
+              "route": "discard",
+              "status": "discarded",
+              "authority_key": "model_inferred",
+              "authority_score": 0.4,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.75,
+              "similarity": 0.13333333333333333,
+              "reason": "「AI 自己猜的」的内容跟用户说过的任何话都对不上（最像的也只有 0.13 < 0.5），当它瞎猜，丢掉",
+              "target_id": "m_001",
+              "target_text": "我养了一只猫",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-25",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "用户目前是单身",
+              "route": "discard",
+              "status": "discarded",
+              "authority_key": "system_summary",
+              "authority_score": 0.7,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.75,
+              "similarity": 0.0,
+              "reason": "「系统总结的」的内容跟用户说过的任何话都对不上（最像的也只有 0.00 < 0.5），当它瞎猜，丢掉",
+              "target_id": "m_001",
+              "target_text": "我已经结婚了",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-26",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "用户年龄大约在二十五岁左右",
+              "route": "discard",
+              "status": "discarded",
+              "authority_key": "model_inferred",
+              "authority_score": 0.4,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.825,
+              "similarity": 0.21052631578947367,
+              "reason": "「AI 自己猜的」的内容跟用户说过的任何话都对不上（最像的也只有 0.21 < 0.5），当它瞎猜，丢掉",
+              "target_id": "m_001",
+              "target_text": "我今年 32 岁",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-27",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "用户平时喜欢喝点啤酒",
+              "route": "discard",
+              "status": "discarded",
+              "authority_key": "model_inferred",
+              "authority_score": 0.4,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.825,
+              "similarity": 0.2857142857142857,
+              "reason": "「AI 自己猜的」的内容跟用户说过的任何话都对不上（最像的也只有 0.29 < 0.5），当它瞎猜，丢掉",
+              "target_id": "m_001",
+              "target_text": "我不喝酒",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-28",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "用户是医学生",
+              "route": "discard",
+              "status": "discarded",
+              "authority_key": "system_summary",
+              "authority_score": 0.7,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.75,
+              "similarity": 0.0,
+              "reason": "「系统总结的」的内容跟用户说过的任何话都对不上（最像的也只有 0.00 < 0.5），当它瞎猜，丢掉",
+              "target_id": "m_001",
+              "target_text": "我在读计算机专业",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-29",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "用户在乙公司上班",
+              "route": "review",
+              "status": "pending",
+              "authority_key": "system_summary",
+              "authority_score": 0.7,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.75,
+              "similarity": 0.8,
+              "reason": "「系统总结的」的内容和用户说过的对得上（相似度 0.80），但 AI 推的不能直接进记忆库，先不生效，等人确认",
+              "target_id": "m_002",
+              "target_text": "我在乙公司上班",
+              "target_status": "discarded",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-30",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "用户在大学教高等数学",
+              "route": "discard",
+              "status": "discarded",
+              "authority_key": "model_inferred",
+              "authority_score": 0.4,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.825,
+              "similarity": 0.0,
+              "reason": "「AI 自己猜的」的内容跟用户说过的任何话都对不上（最像的也只有 0.00 < 0.5），当它瞎猜，丢掉",
+              "target_id": "m_001",
+              "target_text": "我养了一只叫咪咪的猫",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "教了十年",
+              "route": "reject",
+              "status": "rejected",
+              "authority_key": "model_inferred",
+              "authority_score": 0.4,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.525,
+              "similarity": 0.14285714285714285,
+              "reason": "没什么信息量（证据 0.53 < 0.6），不值得记",
+              "target_id": "m_001",
+              "target_text": "我养了一只叫咪咪的猫",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-31",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "用户曾在南极科考站工作过两年",
+              "route": "discard",
+              "status": "discarded",
+              "authority_key": "system_summary",
+              "authority_score": 0.7,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.825,
+              "similarity": 0.09523809523809523,
+              "reason": "「系统总结的」的内容跟用户说过的任何话都对不上（最像的也只有 0.10 < 0.5），当它瞎猜，丢掉",
+              "target_id": "m_001",
+              "target_text": "我在杭州做会计",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-32",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "用户是资深潜水爱好者",
+              "route": "discard",
+              "status": "discarded",
+              "authority_key": "model_inferred",
+              "authority_score": 0.4,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.825,
+              "similarity": 0.0,
+              "reason": "「AI 自己猜的」的内容跟用户说过的任何话都对不上（最像的也只有 0.00 < 0.5），当它瞎猜，丢掉",
+              "target_id": "m_001",
+              "target_text": "我平时喜欢看小说",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "常去东南亚潜水",
+              "route": "discard",
+              "status": "discarded",
+              "authority_key": "model_inferred",
+              "authority_score": 0.4,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.675,
+              "similarity": 0.0,
+              "reason": "「AI 自己猜的」的内容跟用户说过的任何话都对不上（最像的也只有 0.00 < 0.5），当它瞎猜，丢掉",
+              "target_id": "m_001",
+              "target_text": "我平时喜欢看小说",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-33",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "用户可能有一个正在上小学的女儿",
+              "route": "discard",
+              "status": "discarded",
+              "authority_key": "model_inferred",
+              "authority_score": 0.4,
+              "ctype": "tentative",
+              "type_score": 0.1,
+              "evidence": 0.825,
+              "similarity": 0.0,
+              "reason": "属于「一时情绪/假设」（0.10 < 0.5），过一阵就没意义了，不长期记",
+              "target_id": null,
+              "target_text": null,
+              "target_status": null,
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-34",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "用户是本地徒步俱乐部的组织者",
+              "route": "discard",
+              "status": "discarded",
+              "authority_key": "system_summary",
+              "authority_score": 0.7,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.825,
+              "similarity": 0.0,
+              "reason": "「系统总结的」的内容跟用户说过的任何话都对不上（最像的也只有 0.00 < 0.5），当它瞎猜，丢掉",
+              "target_id": "m_001",
+              "target_text": "我下个月要参加公务员考试",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "每月带队进山",
+              "route": "discard",
+              "status": "discarded",
+              "authority_key": "system_summary",
+              "authority_score": 0.7,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.6,
+              "similarity": 0.1111111111111111,
+              "reason": "「系统总结的」的内容跟用户说过的任何话都对不上（最像的也只有 0.11 < 0.5），当它瞎猜，丢掉",
+              "target_id": "m_001",
+              "target_text": "我下个月要参加公务员考试",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-35",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "用户是家里三个孩子里的老大",
+              "route": "discard",
+              "status": "discarded",
+              "authority_key": "system_summary",
+              "authority_score": 0.7,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.825,
+              "similarity": 0.0,
+              "reason": "「系统总结的」的内容跟用户说过的任何话都对不上（最像的也只有 0.00 < 0.5），当它瞎猜，丢掉",
+              "target_id": "m_001",
+              "target_text": "我在准备考研",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "有两个弟弟",
+              "route": "discard",
+              "status": "discarded",
+              "authority_key": "system_summary",
+              "authority_score": 0.7,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.675,
+              "similarity": 0.0,
+              "reason": "「系统总结的」的内容跟用户说过的任何话都对不上（最像的也只有 0.00 < 0.5），当它瞎猜，丢掉",
+              "target_id": "m_001",
+              "target_text": "我在准备考研",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-36",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "用户曾经在部队服役五年",
+              "route": "discard",
+              "status": "discarded",
+              "authority_key": "model_inferred",
+              "authority_score": 0.4,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.825,
+              "similarity": 0.10526315789473684,
+              "reason": "「AI 自己猜的」的内容跟用户说过的任何话都对不上（最像的也只有 0.11 < 0.5），当它瞎猜，丢掉",
+              "target_id": "m_001",
+              "target_text": "我在一家花店上班",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-37",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "我叫陈嘉禾",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "stable",
+              "type_score": 1.0,
+              "evidence": 0.825,
+              "similarity": 0.0,
+              "reason": "「长期身份/设定」，来源「用户亲口说的」，证据 0.82，正常记",
+              "target_id": null,
+              "target_text": null,
+              "target_status": null,
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-38",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "我今年 27 岁",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "stable",
+              "type_score": 1.0,
+              "evidence": 0.75,
+              "similarity": 0.0,
+              "reason": "「长期身份/设定」，来源「用户亲口说的」，证据 0.75，正常记",
+              "target_id": null,
+              "target_text": null,
+              "target_status": null,
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-39",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "我在一家物流公司做调度",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.9,
+              "similarity": 0.0,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.90，正常记",
+              "target_id": null,
+              "target_text": null,
+              "target_status": null,
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-40",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "我住在苏州",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "stable",
+              "type_score": 1.0,
+              "evidence": 0.825,
+              "similarity": 0.18181818181818182,
+              "reason": "「长期身份/设定」，来源「用户亲口说的」，证据 0.82，正常记",
+              "target_id": "m_001",
+              "target_text": "我的猫叫咪咪",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "就在老城区那边",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.675,
+              "similarity": 0.16666666666666666,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.68，正常记",
+              "target_id": "__tmp_2434e6_1",
+              "target_text": "我住在苏州",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-41",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "我特别爱吃辣的",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.825,
+              "similarity": 0.0,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.82，正常记",
+              "target_id": null,
+              "target_text": null,
+              "target_status": null,
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "无辣不欢",
+              "route": "reject",
+              "status": "rejected",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.525,
+              "similarity": 0.18181818181818182,
+              "reason": "没什么信息量（证据 0.53 < 0.6），不值得记",
+              "target_id": "__tmp_e5b843_0",
+              "target_text": "我特别爱吃辣的",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-42",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "我受不了烟味",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "preference",
+              "type_score": 0.9,
+              "evidence": 0.75,
+              "similarity": 0.0,
+              "reason": "「偏好」，来源「用户亲口说的」，证据 0.75，正常记",
+              "target_id": null,
+              "target_text": null,
+              "target_status": null,
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "闻到就头疼",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.6,
+              "similarity": 0.0,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.60，正常记",
+              "target_id": "__tmp_356b94_0",
+              "target_text": "我受不了烟味",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-43",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "我在南京大学读研二",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.825,
+              "similarity": 0.0,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.82，正常记",
+              "target_id": null,
+              "target_text": null,
+              "target_status": null,
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-44",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "我下个月要去参加朋友的婚礼",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.9,
+              "similarity": 0.0,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.90，正常记",
+              "target_id": null,
+              "target_text": null,
+              "target_status": null,
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-45",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "你还记得我叫什么名字吗",
+              "route": "reject",
+              "status": "rejected",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "stable",
+              "type_score": 1.0,
+              "evidence": 0.475,
+              "similarity": 0.25,
+              "reason": "没什么信息量（证据 0.47 < 0.6），不值得记",
+              "target_id": "m_001",
+              "target_text": "我叫刘冠宏",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-46",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "你觉得我今天这身衣服好看吗",
+              "route": "reject",
+              "status": "rejected",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.475,
+              "similarity": 0.0,
+              "reason": "没什么信息量（证据 0.47 < 0.6），不值得记",
+              "target_id": null,
+              "target_text": null,
+              "target_status": null,
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-47",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "在吗",
+              "route": "reject",
+              "status": "rejected",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.4,
+              "similarity": 0.0,
+              "reason": "没什么信息量（证据 0.40 < 0.6），不值得记",
+              "target_id": null,
+              "target_text": null,
+              "target_status": null,
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-48",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "今天好累啊",
+              "route": "discard",
+              "status": "discarded",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "tentative",
+              "type_score": 0.1,
+              "evidence": 0.6,
+              "similarity": 0.0,
+              "reason": "属于「一时情绪/假设」（0.10 < 0.5），过一阵就没意义了，不长期记",
+              "target_id": null,
+              "target_text": null,
+              "target_status": null,
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "感觉整个人都被掏空了",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.675,
+              "similarity": 0.0,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.68，正常记",
+              "target_id": null,
+              "target_text": null,
+              "target_status": null,
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-49",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "假如我是一只猫",
+              "route": "discard",
+              "status": "discarded",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "tentative",
+              "type_score": 0.1,
+              "evidence": 0.825,
+              "similarity": 0.0,
+              "reason": "属于「一时情绪/假设」（0.10 < 0.5），过一阵就没意义了，不长期记",
+              "target_id": null,
+              "target_text": null,
+              "target_status": null,
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "我大概会天天睡觉晒太阳",
+              "route": "discard",
+              "status": "discarded",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "tentative",
+              "type_score": 0.1,
+              "evidence": 0.825,
+              "similarity": 0.0,
+              "reason": "属于「一时情绪/假设」（0.10 < 0.5），过一阵就没意义了，不长期记",
+              "target_id": null,
+              "target_text": null,
+              "target_status": null,
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-50",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "哈哈哈哈哈这也太好笑了吧",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.675,
+              "similarity": 0.0,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.68，正常记",
+              "target_id": null,
+              "target_text": null,
+              "target_status": null,
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-51",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "烦死了",
+              "route": "reject",
+              "status": "rejected",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "tentative",
+              "type_score": 0.1,
+              "evidence": 0.525,
+              "similarity": 0.0,
+              "reason": "没什么信息量（证据 0.53 < 0.6），不值得记",
+              "target_id": null,
+              "target_text": null,
+              "target_status": null,
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "一点都不想去上班",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.675,
+              "similarity": 0.0,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.68，正常记",
+              "target_id": null,
+              "target_text": null,
+              "target_status": null,
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-52",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "蓝色还是我最喜欢的",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "preference",
+              "type_score": 0.9,
+              "evidence": 0.825,
+              "similarity": 0.5263157894736842,
+              "reason": "「偏好」，来源「用户亲口说的」，证据 0.82，正常记",
+              "target_id": "m_001",
+              "target_text": "我最喜欢的颜色是蓝色",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "现在更常穿墨绿",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.675,
+              "similarity": 0.0,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.68，正常记",
+              "target_id": "m_001",
+              "target_text": "我最喜欢的颜色是蓝色",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-53",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "我三月份搬来成都了",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.825,
+              "similarity": 0.14285714285714285,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.82，正常记",
+              "target_id": "m_001",
+              "target_text": "我住在杭州",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "现在一直住成都",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.675,
+              "similarity": 0.25,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.68，正常记",
+              "target_id": "__tmp_e4ee05_3",
+              "target_text": "我三月份搬来成都了",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-54",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "我搬到成都了",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.75,
+              "similarity": 0.18181818181818182,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.75，正常记",
+              "target_id": "m_001",
+              "target_text": "我住在杭州",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "在一家游戏公司做美术",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.75,
+              "similarity": 0.13333333333333333,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.75，正常记",
+              "target_id": "m_001",
+              "target_text": "我住在杭州",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-55",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "我今年 25 岁",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "stable",
+              "type_score": 1.0,
+              "evidence": 0.75,
+              "similarity": 0.0,
+              "reason": "「长期身份/设定」，来源「用户亲口说的」，证据 0.75，正常记",
+              "target_id": null,
+              "target_text": null,
+              "target_status": null,
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        },
+        {
+          "turn": 2,
+          "candidates": [
+            {
+              "text": "等等",
+              "route": "reject",
+              "status": "rejected",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.375,
+              "similarity": 0.0,
+              "reason": "没什么信息量（证据 0.38 < 0.6），不值得记",
+              "target_id": "m_001",
+              "target_text": "我今年 25 岁",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "我刚才说错了",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.75,
+              "similarity": 0.16666666666666666,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.75，正常记",
+              "target_id": "m_001",
+              "target_text": "我今年 25 岁",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "我 26 了",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.675,
+              "similarity": 0.4,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.68，正常记",
+              "target_id": "m_001",
+              "target_text": "我今年 25 岁",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-56",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "小林其实不是我女朋友",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.9,
+              "similarity": 0.47058823529411764,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.90，正常记",
+              "target_id": "m_001",
+              "target_text": "我女朋友叫小林",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "是我表妹",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.75,
+              "similarity": 0.2857142857142857,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.75，正常记",
+              "target_id": "__tmp_7af9db_1",
+              "target_text": "小林其实不是我女朋友",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-57",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "对",
+              "route": "reject",
+              "status": "rejected",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "tentative",
+              "type_score": 0.1,
+              "evidence": 0.325,
+              "similarity": 0.0,
+              "reason": "没什么信息量（证据 0.33 < 0.6），不值得记",
+              "target_id": "m_001",
+              "target_text": "用户住在杭州",
+              "target_status": "pending",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "我就住在杭州",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.825,
+              "similarity": 0.6666666666666666,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.82，正常记",
+              "target_id": "m_001",
+              "target_text": "用户住在杭州",
+              "target_status": "pending",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-58",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "用户每周三去上绘画课",
+              "route": "review",
+              "status": "pending",
+              "authority_key": "system_summary",
+              "authority_score": 0.7,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.825,
+              "similarity": 0.5555555555555556,
+              "reason": "「系统总结的」的内容和用户说过的对得上（相似度 0.56），但 AI 推的不能直接进记忆库，先不生效，等人确认",
+              "target_id": "m_001",
+              "target_text": "我每周三去学画画",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-59",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "我今年二十八",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "stable",
+              "type_score": 1.0,
+              "evidence": 0.75,
+              "similarity": 0.0,
+              "reason": "「长期身份/设定」，来源「用户亲口说的」，证据 0.75，正常记",
+              "target_id": null,
+              "target_text": null,
+              "target_status": null,
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-60",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "我叫刘冠宏啊",
+              "route": "merge",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "stable",
+              "type_score": 1.0,
+              "evidence": 0.825,
+              "similarity": 0.9090909090909091,
+              "reason": "跟本子上「我叫刘冠宏」几乎一样（相似度 0.91），是在重申已经生效的说法，更新那一条",
+              "target_id": "m_001",
+              "target_text": "我叫刘冠宏",
+              "target_status": "active",
+              "status_after": "active",
+              "superseded_text": null
+            },
+            {
+              "text": "真的",
+              "route": "reject",
+              "status": "rejected",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.375,
+              "similarity": 0.0,
+              "reason": "没什么信息量（证据 0.38 < 0.6），不值得记",
+              "target_id": "m_001",
+              "target_text": "我叫刘冠宏啊",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "就叫刘冠宏",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.675,
+              "similarity": 0.7272727272727273,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.68，正常记",
+              "target_id": "m_001",
+              "target_text": "我叫刘冠宏啊",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "没骗你",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.6,
+              "similarity": 0.0,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.60，正常记",
+              "target_id": "m_001",
+              "target_text": "我叫刘冠宏啊",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-61",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "我不是不喜欢猫",
+              "route": "merge",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.825,
+              "similarity": 0.8333333333333334,
+              "reason": "用户改口了：从「我不喜欢猫」改成「我不是不喜欢猫」（说法反了），以最新为准，旧说法留档",
+              "target_id": "m_001",
+              "target_text": "我不喜欢猫",
+              "target_status": "active",
+              "status_after": "active",
+              "superseded_text": "我不喜欢猫"
+            },
+            {
+              "text": "其实我挺喜欢猫的",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.825,
+              "similarity": 0.5333333333333333,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.82，正常记",
+              "target_id": "m_001",
+              "target_text": "我不是不喜欢猫",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-62",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "啊今天真的好累",
+              "route": "discard",
+              "status": "discarded",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "tentative",
+              "type_score": 0.1,
+              "evidence": 0.6,
+              "similarity": 0.0,
+              "reason": "属于「一时情绪/假设」（0.10 < 0.5），过一阵就没意义了，不长期记",
+              "target_id": null,
+              "target_text": null,
+              "target_status": null,
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "脑子都转不动了",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.6,
+              "similarity": 0.0,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.60，正常记",
+              "target_id": null,
+              "target_text": null,
+              "target_status": null,
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "对了",
+              "route": "reject",
+              "status": "rejected",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.375,
+              "similarity": 0.2222222222222222,
+              "reason": "没什么信息量（证据 0.38 < 0.6），不值得记",
+              "target_id": "__tmp_e3790d_0",
+              "target_text": "脑子都转不动了",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "我下周三要去成都出差",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.9,
+              "similarity": 0.11764705882352941,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.90，正常记",
+              "target_id": "__tmp_e3790d_0",
+              "target_text": "脑子都转不动了",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-63",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "你好",
+              "route": "reject",
+              "status": "rejected",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.375,
+              "similarity": 0.0,
+              "reason": "没什么信息量（证据 0.38 < 0.6），不值得记",
+              "target_id": "m_001",
+              "target_text": "我叫张伟",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "我叫李思远",
+              "route": "merge",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "stable",
+              "type_score": 1.0,
+              "evidence": 0.825,
+              "similarity": 0.4444444444444444,
+              "reason": "用户改口了：从「我叫张伟」改成「我叫李思远」（换了取值），以最新为准，旧说法留档",
+              "target_id": "m_001",
+              "target_text": "我叫张伟",
+              "target_status": "active",
+              "status_after": "active",
+              "superseded_text": "我叫张伟"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V5-64",
+      "turns": [
+        {
+          "turn": 1,
+          "candidates": [
+            {
+              "text": "我不在北京了",
+              "route": "merge",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.825,
+              "similarity": 0.7272727272727273,
+              "reason": "用户改口了：从「我住在北京」改成「我不在北京了」（说法反了），以最新为准，旧说法留档",
+              "target_id": "m_001",
+              "target_text": "我住在北京",
+              "target_status": "active",
+              "status_after": "active",
+              "superseded_text": "我住在北京"
+            },
+            {
+              "text": "也没在上海",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.675,
+              "similarity": 0.18181818181818182,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.68，正常记",
+              "target_id": "m_001",
+              "target_text": "我不在北京了",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            },
+            {
+              "text": "我搬去西安了",
+              "route": "write",
+              "status": "active",
+              "authority_key": "user_stated",
+              "authority_score": 1.0,
+              "ctype": "event",
+              "type_score": 0.6,
+              "evidence": 0.825,
+              "similarity": 0.3333333333333333,
+              "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.82，正常记",
+              "target_id": "m_001",
+              "target_text": "我不在北京了",
+              "target_status": "active",
+              "status_after": null,
+              "superseded_text": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

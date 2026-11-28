@@ -1,0 +1,15 @@
+--- before/memory_store.py
++++ after/memory_store.py
+@@ -51,6 +51,12 @@
+         # 兼容组员来源面板 schema：只在读取视图补空，不猜原文、评分或替代关系。
+         for key in ("quote", "scores", "superseded_text", "superseded_by", "updated_at"):
+             memory.setdefault(key, None)
++        # 终态优先：旧数据缺来源不能把已删除/已替代记录重新显示为待审。
++        # 只补读取视图的来源标签，绝不改写用户原始文件或恢复召回资格。
++        if memory.get("status") in {"deleted", "superseded"}:
++            if not memory.get("authority"):
++                memory["authority"] = "legacy_unreviewed"
++            continue
+         if not memory.get("status") or not memory.get("authority"):
+             memory["status"] = "pending"
+             memory["authority"] = "legacy_unreviewed"

@@ -1,0 +1,4 @@
+﻿split,queries,exact_any_rate,exact_all_rate,mean_exact_rate,max_containment_mean,containment_ge_0.8,tfidf_hit8,tfidf_mrr
+train,1937,0.0,0.0,0.0,0.0286,0.0,0.3727,0.2123
+dev,255,0.0039,0.0039,0.0039,0.0644,0.0039,0.5059,0.3263
+test,276,0.0,0.0,0.0,0.0266,0.0,0.442,0.2705

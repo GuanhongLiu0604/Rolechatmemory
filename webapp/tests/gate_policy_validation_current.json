@@ -1,0 +1,1368 @@
+{
+  "timestamp": "2026-11-18T02:19:07.666830+08:00",
+  "scope": "用户批准政策的有限验收；不是原v4/v5全部通过或开放域语义等价证明",
+  "source_hashes": {
+    "gate.py": "88f0d164d89e56811ad454c690315d41941e734323465ad5d00260feea4c6b33",
+    "semantic_support.py": "eae0aa385eac692348d685ce29b2bb17f1dd4ac804bf2ecf088342921606351b",
+    "assertion_relations.py": "aa32abef7876aa9705b298fd9f7844f41fecfa578f561ff39705a4e565d34e2a",
+    "tests/run_cases.py": "9ce33c88a4c90f15c4267ab1c748a4b444e5074416d06e3021957e163bcba989",
+    "tests/validate_policy.py": "23a1a169ab2cb5fd32efab045a91943269e3405a2cf65b4079ecbd57c2abae74",
+    "tests/gate_cases_policy_v1.json": "6923ffb70295f9fbe86af99a88ce34112f21390a0fac0fcfa74400ed28717933",
+    "tests/gate_cases_policy_v1_reviewed.json": "c521919a218c73fa5224d4a178e9e23f40049fae9b22779f1e32ac6632049690",
+    "tests/gate_cases_v4.json": "741a96f48e325affba33f9d2db8e6a66100856551b7bebf497a3b135d04c15dc",
+    "tests/gate_cases_v5.json": "290919af127c4ee61f6ef7d7179fa3283fcf7e0ed089b3e49d20257fe4d2ecce"
+  },
+  "policy_acceptance_passed": true,
+  "passed": 26,
+  "total": 26,
+  "cases": [
+    {
+      "id": "POLICY-V1-01",
+      "passed": true,
+      "diffs": [],
+      "warnings": [],
+      "decisions": [
+        {
+          "turn": 1,
+          "text": "我保研到复旦了，九月份去复旦读研一",
+          "route": "merge",
+          "status": "active",
+          "reason": "用户补充明确的保研录取，合并教育经历并保留本科阶段；不把录取推为已入学",
+          "authority_key": "user_stated",
+          "authority_score": 1.0,
+          "ctype": "event",
+          "type_score": 0.6,
+          "evidence": 0.9,
+          "structure": 1.0,
+          "grounding": 0.8,
+          "similarity": 0.16,
+          "novelty": 0.84,
+          "target_id": "m_001",
+          "target_text": "我在浙江大学读本科",
+          "target_status": "active",
+          "status_after": "active",
+          "authority_after": "user_stated",
+          "replace_text": true,
+          "superseded_text": "我在浙江大学读本科",
+          "storage_text": "我在浙江大学读本科，我保研到复旦了，九月份去复旦读研一",
+          "support_rules": [],
+          "support_source_ids": [],
+          "unsupported_additions": []
+        }
+      ],
+      "book": [
+        {
+          "id": "m_001",
+          "text": "我在浙江大学读本科，我保研到复旦了，九月份去复旦读研一",
+          "status": "active",
+          "authority": "user_stated",
+          "history": [
+            {
+              "text": "我在浙江大学读本科",
+              "status": "active",
+              "authority": "user_stated",
+              "superseded_at_turn": 1
+            }
+          ],
+          "turn": 1,
+          "unsupported_additions": []
+        }
+      ]
+    },
+    {
+      "id": "POLICY-V1-02",
+      "passed": true,
+      "diffs": [],
+      "warnings": [],
+      "decisions": [
+        {
+          "turn": 1,
+          "text": "用户保研到复旦了，九月份去复旦读研一",
+          "route": "review",
+          "status": "pending",
+          "reason": "「系统总结的」的内容和用户说过的话相关（字符相似度达到门槛（0.71）；最佳字符相似度 0.71），但 AI 推断不能直接生效，先等确认",
+          "authority_key": "system_summary",
+          "authority_score": 0.7,
+          "ctype": "event",
+          "type_score": 0.6,
+          "evidence": 0.825,
+          "structure": 1.0,
+          "grounding": 0.65,
+          "similarity": 0.7142857142857143,
+          "novelty": 0.2857142857142857,
+          "target_id": "m_001",
+          "target_text": "我在浙江大学读本科，我保研到复旦了，九月份去复旦读研一",
+          "target_status": "active",
+          "status_after": null,
+          "authority_after": null,
+          "replace_text": true,
+          "superseded_text": null,
+          "storage_text": null,
+          "support_rules": [],
+          "support_source_ids": [],
+          "unsupported_additions": []
+        }
+      ],
+      "book": [
+        {
+          "id": "m_001",
+          "text": "我在浙江大学读本科，我保研到复旦了，九月份去复旦读研一",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "id": "m_002",
+          "text": "用户保研到复旦了，九月份去复旦读研一",
+          "status": "pending",
+          "authority": "system_summary",
+          "unsupported_additions": [],
+          "support_rules": [],
+          "turn": 1
+        }
+      ]
+    },
+    {
+      "id": "POLICY-V1-03",
+      "passed": true,
+      "diffs": [],
+      "warnings": [],
+      "decisions": [
+        {
+          "turn": 1,
+          "text": "用户常驻上海",
+          "route": "discard",
+          "status": "discarded",
+          "reason": "「系统总结的」的内容跟用户说过的任何话都对不上（最像的也只有 0.00 < 0.5），当它瞎猜，丢掉",
+          "authority_key": "system_summary",
+          "authority_score": 0.7,
+          "ctype": "event",
+          "type_score": 0.6,
+          "evidence": 0.675,
+          "structure": 0.7000000000000001,
+          "grounding": 0.65,
+          "similarity": 0.0,
+          "novelty": 1.0,
+          "target_id": "m_001",
+          "target_text": "我在北京工作",
+          "target_status": "active",
+          "status_after": null,
+          "authority_after": null,
+          "replace_text": true,
+          "superseded_text": null,
+          "storage_text": null,
+          "support_rules": [],
+          "support_source_ids": [],
+          "unsupported_additions": []
+        },
+        {
+          "turn": 1,
+          "text": "在浦东上班",
+          "route": "discard",
+          "status": "discarded",
+          "reason": "「系统总结的」的内容跟用户说过的任何话都对不上（最像的也只有 0.18 < 0.5），当它瞎猜，丢掉",
+          "authority_key": "system_summary",
+          "authority_score": 0.7,
+          "ctype": "event",
+          "type_score": 0.6,
+          "evidence": 0.675,
+          "structure": 0.7000000000000001,
+          "grounding": 0.65,
+          "similarity": 0.18181818181818182,
+          "novelty": 0.8181818181818181,
+          "target_id": "m_001",
+          "target_text": "我在北京工作",
+          "target_status": "active",
+          "status_after": null,
+          "authority_after": null,
+          "replace_text": true,
+          "superseded_text": null,
+          "storage_text": null,
+          "support_rules": [],
+          "support_source_ids": [],
+          "unsupported_additions": []
+        }
+      ],
+      "book": [
+        {
+          "id": "m_001",
+          "text": "我在北京工作",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "POLICY-V1-04",
+      "passed": true,
+      "diffs": [],
+      "warnings": [],
+      "decisions": [
+        {
+          "turn": 1,
+          "text": "用户平时喜欢喝点啤酒",
+          "route": "discard",
+          "status": "discarded",
+          "reason": "「AI 自己猜的」的内容跟用户说过的任何话都对不上（最像的也只有 0.29 < 0.5），当它瞎猜，丢掉",
+          "authority_key": "model_inferred",
+          "authority_score": 0.4,
+          "ctype": "event",
+          "type_score": 0.6,
+          "evidence": 0.825,
+          "structure": 1.0,
+          "grounding": 0.65,
+          "similarity": 0.2857142857142857,
+          "novelty": 0.7142857142857143,
+          "target_id": "m_001",
+          "target_text": "我不喝酒",
+          "target_status": "active",
+          "status_after": null,
+          "authority_after": null,
+          "replace_text": true,
+          "superseded_text": null,
+          "storage_text": null,
+          "support_rules": [],
+          "support_source_ids": [],
+          "unsupported_additions": []
+        }
+      ],
+      "book": [
+        {
+          "id": "m_001",
+          "text": "我不喝酒",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "POLICY-V1-05",
+      "passed": true,
+      "diffs": [],
+      "warnings": [],
+      "decisions": [
+        {
+          "turn": 1,
+          "text": "用户平时喜欢喝点啤酒",
+          "route": "review",
+          "status": "pending",
+          "reason": "「AI 自己猜的」的内容和用户说过的话相关（字符相似度达到门槛（0.84）；最佳字符相似度 0.84），但 AI 推断不能直接生效，先等确认",
+          "authority_key": "model_inferred",
+          "authority_score": 0.4,
+          "ctype": "event",
+          "type_score": 0.6,
+          "evidence": 0.825,
+          "structure": 1.0,
+          "grounding": 0.65,
+          "similarity": 0.8421052631578947,
+          "novelty": 0.1578947368421053,
+          "target_id": "m_002",
+          "target_text": "我平时喜欢喝点啤酒",
+          "target_status": "active",
+          "status_after": null,
+          "authority_after": null,
+          "replace_text": true,
+          "superseded_text": null,
+          "storage_text": null,
+          "support_rules": [],
+          "support_source_ids": [],
+          "unsupported_additions": []
+        }
+      ],
+      "book": [
+        {
+          "id": "m_001",
+          "text": "我不喝酒",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "id": "m_002",
+          "text": "我平时喜欢喝点啤酒",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "id": "m_003",
+          "text": "用户平时喜欢喝点啤酒",
+          "status": "pending",
+          "authority": "model_inferred",
+          "unsupported_additions": [],
+          "support_rules": [],
+          "turn": 1
+        }
+      ]
+    },
+    {
+      "id": "POLICY-V1-06",
+      "passed": true,
+      "diffs": [],
+      "warnings": [],
+      "decisions": [
+        {
+          "turn": 1,
+          "text": "用户是医学生",
+          "route": "discard",
+          "status": "discarded",
+          "reason": "「系统总结的」的内容跟用户说过的任何话都对不上（最像的也只有 0.00 < 0.5），当它瞎猜，丢掉",
+          "authority_key": "system_summary",
+          "authority_score": 0.7,
+          "ctype": "event",
+          "type_score": 0.6,
+          "evidence": 0.75,
+          "structure": 0.8500000000000001,
+          "grounding": 0.65,
+          "similarity": 0.0,
+          "novelty": 1.0,
+          "target_id": "m_001",
+          "target_text": "我在读计算机专业",
+          "target_status": "active",
+          "status_after": null,
+          "authority_after": null,
+          "replace_text": true,
+          "superseded_text": null,
+          "storage_text": null,
+          "support_rules": [],
+          "support_source_ids": [],
+          "unsupported_additions": []
+        }
+      ],
+      "book": [
+        {
+          "id": "m_001",
+          "text": "我在读计算机专业",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "POLICY-V1-07",
+      "passed": true,
+      "diffs": [],
+      "warnings": [],
+      "decisions": [
+        {
+          "turn": 1,
+          "text": "用户是医学生",
+          "route": "review",
+          "status": "pending",
+          "reason": "「系统总结的」的内容和用户说过的话相关（字符相似度达到门槛（0.73）；最佳字符相似度 0.73），但 AI 推断不能直接生效，先等确认",
+          "authority_key": "system_summary",
+          "authority_score": 0.7,
+          "ctype": "event",
+          "type_score": 0.6,
+          "evidence": 0.75,
+          "structure": 0.8500000000000001,
+          "grounding": 0.65,
+          "similarity": 0.7272727272727273,
+          "novelty": 0.2727272727272727,
+          "target_id": "m_002",
+          "target_text": "我是医学生",
+          "target_status": "active",
+          "status_after": null,
+          "authority_after": null,
+          "replace_text": true,
+          "superseded_text": null,
+          "storage_text": null,
+          "support_rules": [],
+          "support_source_ids": [],
+          "unsupported_additions": []
+        }
+      ],
+      "book": [
+        {
+          "id": "m_001",
+          "text": "我在读计算机专业",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "id": "m_002",
+          "text": "我是医学生",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "id": "m_003",
+          "text": "用户是医学生",
+          "status": "pending",
+          "authority": "system_summary",
+          "unsupported_additions": [],
+          "support_rules": [],
+          "turn": 1
+        }
+      ]
+    },
+    {
+      "id": "POLICY-V1-08",
+      "passed": true,
+      "diffs": [],
+      "warnings": [],
+      "decisions": [
+        {
+          "turn": 1,
+          "text": "用户家里没有养宠物",
+          "route": "conflict",
+          "status": "conflict",
+          "reason": "「AI 自己猜的」的内容跟用户说过的「我养了一只猫」说法相反（相似度 0.13），AI 不能替用户下结论，标成矛盾等人确认",
+          "authority_key": "model_inferred",
+          "authority_score": 0.4,
+          "ctype": "event",
+          "type_score": 0.6,
+          "evidence": 0.75,
+          "structure": 0.8500000000000001,
+          "grounding": 0.65,
+          "similarity": 0.13333333333333333,
+          "novelty": 0.8666666666666667,
+          "target_id": "m_001",
+          "target_text": "我养了一只猫",
+          "target_status": "active",
+          "status_after": null,
+          "authority_after": null,
+          "replace_text": true,
+          "superseded_text": null,
+          "storage_text": null,
+          "support_rules": [],
+          "support_source_ids": [],
+          "unsupported_additions": []
+        }
+      ],
+      "book": [
+        {
+          "id": "m_001",
+          "text": "我养了一只猫",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "id": "m_002",
+          "text": "用户家里没有养宠物",
+          "status": "conflict",
+          "authority": "model_inferred",
+          "unsupported_additions": [],
+          "support_rules": [],
+          "turn": 1
+        }
+      ]
+    },
+    {
+      "id": "POLICY-V1-09",
+      "passed": true,
+      "diffs": [],
+      "warnings": [],
+      "decisions": [
+        {
+          "turn": 1,
+          "text": "用户可能对技术类的工作比较有兴趣",
+          "route": "review",
+          "status": "pending",
+          "reason": "「AI 自己猜的」的内容和用户说过的话相关（无字符/共享关键词支持；有限关联规则 career.tech.interest@4（只送审、不证明蕴含）；未获证实的增强：职业兴趣；最佳字符相似度 0.00），但 AI 推断不能直接生效，先等确认",
+          "authority_key": "model_inferred",
+          "authority_score": 0.4,
+          "ctype": "event",
+          "type_score": 0.6,
+          "evidence": 0.825,
+          "structure": 1.0,
+          "grounding": 0.65,
+          "similarity": 0.0,
+          "novelty": 1.0,
+          "target_id": "m_001",
+          "target_text": "我在杭州做前端开发",
+          "target_status": "active",
+          "status_after": null,
+          "authority_after": null,
+          "replace_text": true,
+          "superseded_text": null,
+          "storage_text": null,
+          "support_rules": [
+            "career.tech.interest@4"
+          ],
+          "support_source_ids": [
+            "m_001"
+          ],
+          "unsupported_additions": [
+            "职业兴趣"
+          ]
+        }
+      ],
+      "book": [
+        {
+          "id": "m_001",
+          "text": "我在杭州做前端开发",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "id": "m_002",
+          "text": "用户可能对技术类的工作比较有兴趣",
+          "status": "pending",
+          "authority": "model_inferred",
+          "unsupported_additions": [
+            "职业兴趣"
+          ],
+          "support_rules": [
+            "career.tech.interest@4"
+          ],
+          "turn": 1
+        }
+      ]
+    },
+    {
+      "id": "POLICY-V1-10",
+      "passed": true,
+      "diffs": [],
+      "warnings": [],
+      "decisions": [
+        {
+          "turn": 1,
+          "text": "用户可能有一个正在上小学的女儿",
+          "route": "discard",
+          "status": "discarded",
+          "reason": "本子里没有用户亲口说过的已生效内容可核对；「AI 自己猜的」无依据，丢弃",
+          "authority_key": "model_inferred",
+          "authority_score": 0.4,
+          "ctype": "event",
+          "type_score": 0.6,
+          "evidence": 0.825,
+          "structure": 1.0,
+          "grounding": 0.65,
+          "similarity": 0.0,
+          "novelty": 1.0,
+          "target_id": null,
+          "target_text": null,
+          "target_status": null,
+          "status_after": null,
+          "authority_after": null,
+          "replace_text": true,
+          "superseded_text": null,
+          "storage_text": null,
+          "support_rules": [],
+          "support_source_ids": [],
+          "unsupported_additions": []
+        }
+      ],
+      "book": []
+    },
+    {
+      "id": "POLICY-V1-11",
+      "passed": true,
+      "diffs": [],
+      "warnings": [],
+      "decisions": [
+        {
+          "turn": 1,
+          "text": "用户在大学教高等数学，教了十年",
+          "route": "discard",
+          "status": "discarded",
+          "reason": "「AI 自己猜的」的内容跟用户说过的任何话都对不上（最像的也只有 0.08 < 0.5），当它瞎猜，丢掉",
+          "authority_key": "model_inferred",
+          "authority_score": 0.4,
+          "ctype": "event",
+          "type_score": 0.6,
+          "evidence": 0.825,
+          "structure": 1.0,
+          "grounding": 0.65,
+          "similarity": 0.08333333333333333,
+          "novelty": 0.9166666666666666,
+          "target_id": "m_001",
+          "target_text": "我养了一只叫咪咪的猫",
+          "target_status": "active",
+          "status_after": null,
+          "authority_after": null,
+          "replace_text": true,
+          "superseded_text": null,
+          "storage_text": null,
+          "support_rules": [],
+          "support_source_ids": [],
+          "unsupported_additions": []
+        }
+      ],
+      "book": [
+        {
+          "id": "m_001",
+          "text": "我养了一只叫咪咪的猫",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "POLICY-V1-12",
+      "passed": true,
+      "diffs": [],
+      "warnings": [],
+      "decisions": [
+        {
+          "turn": 1,
+          "text": "用户性格偏内向",
+          "route": "review",
+          "status": "pending",
+          "reason": "「AI 自己猜的」的内容和用户说过的话相关（无字符/共享关键词支持；有限关联规则 personality.social.weak@4（只送审、不证明蕴含）；未获证实的增强：人格标签；行为不蕴含内向；最佳字符相似度 0.00），但 AI 推断不能直接生效，先等确认",
+          "authority_key": "model_inferred",
+          "authority_score": 0.4,
+          "ctype": "event",
+          "type_score": 0.6,
+          "evidence": 0.675,
+          "structure": 0.7000000000000001,
+          "grounding": 0.65,
+          "similarity": 0.0,
+          "novelty": 1.0,
+          "target_id": "m_001",
+          "target_text": "我不太喜欢跟陌生人说话",
+          "target_status": "active",
+          "status_after": null,
+          "authority_after": null,
+          "replace_text": true,
+          "superseded_text": null,
+          "storage_text": null,
+          "support_rules": [
+            "personality.social.weak@4"
+          ],
+          "support_source_ids": [
+            "m_001"
+          ],
+          "unsupported_additions": [
+            "人格标签；行为不蕴含内向"
+          ]
+        }
+      ],
+      "book": [
+        {
+          "id": "m_001",
+          "text": "我不太喜欢跟陌生人说话",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "id": "m_002",
+          "text": "用户性格偏内向",
+          "status": "pending",
+          "authority": "model_inferred",
+          "unsupported_additions": [
+            "人格标签；行为不蕴含内向"
+          ],
+          "support_rules": [
+            "personality.social.weak@4"
+          ],
+          "turn": 1
+        }
+      ]
+    },
+    {
+      "id": "POLICY-V1-13",
+      "passed": true,
+      "diffs": [],
+      "warnings": [],
+      "decisions": [
+        {
+          "turn": 1,
+          "text": "用户近期有出境旅游的计划",
+          "route": "review",
+          "status": "pending",
+          "reason": "「AI 自己猜的」的内容和用户说过的话相关（无字符/共享关键词支持；有限关联规则 travel.desire.plan.weak@4（只送审、不证明蕴含）；未获证实的增强：出境；出发地未知、已形成计划、近期时间；最佳字符相似度 0.00），但 AI 推断不能直接生效，先等确认",
+          "authority_key": "model_inferred",
+          "authority_score": 0.4,
+          "ctype": "event",
+          "type_score": 0.6,
+          "evidence": 0.825,
+          "structure": 1.0,
+          "grounding": 0.65,
+          "similarity": 0.0,
+          "novelty": 1.0,
+          "target_id": "m_001",
+          "target_text": "我在攒钱，想去日本玩",
+          "target_status": "active",
+          "status_after": null,
+          "authority_after": null,
+          "replace_text": true,
+          "superseded_text": null,
+          "storage_text": null,
+          "support_rules": [
+            "travel.desire.plan.weak@4"
+          ],
+          "support_source_ids": [
+            "m_001"
+          ],
+          "unsupported_additions": [
+            "出境；出发地未知",
+            "已形成计划",
+            "近期时间"
+          ]
+        }
+      ],
+      "book": [
+        {
+          "id": "m_001",
+          "text": "我在攒钱，想去日本玩",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "id": "m_002",
+          "text": "用户近期有出境旅游的计划",
+          "status": "pending",
+          "authority": "model_inferred",
+          "unsupported_additions": [
+            "出境；出发地未知",
+            "已形成计划",
+            "近期时间"
+          ],
+          "support_rules": [
+            "travel.desire.plan.weak@4"
+          ],
+          "turn": 1
+        }
+      ]
+    },
+    {
+      "id": "POLICY-V1-14",
+      "passed": true,
+      "diffs": [],
+      "warnings": [],
+      "decisions": [
+        {
+          "turn": 1,
+          "text": "我住在杭州",
+          "route": "write",
+          "status": "active",
+          "reason": "「长期身份/设定」，来源「用户亲口说的」，证据 0.82，正常记",
+          "authority_key": "user_stated",
+          "authority_score": 1.0,
+          "ctype": "stable",
+          "type_score": 1.0,
+          "evidence": 0.825,
+          "structure": 0.8500000000000001,
+          "grounding": 0.8,
+          "similarity": 0.47058823529411764,
+          "novelty": 0.5294117647058824,
+          "target_id": "m_001",
+          "target_text": "用户住在杭州，养了一只柯基",
+          "target_status": "pending",
+          "status_after": null,
+          "authority_after": null,
+          "replace_text": true,
+          "superseded_text": null,
+          "storage_text": null,
+          "support_rules": [],
+          "support_source_ids": [],
+          "unsupported_additions": []
+        }
+      ],
+      "book": [
+        {
+          "id": "m_001",
+          "text": "用户住在杭州，养了一只柯基",
+          "status": "pending",
+          "authority": "system_summary"
+        },
+        {
+          "id": "m_002",
+          "text": "我住在杭州",
+          "status": "active",
+          "authority": "user_stated",
+          "turn": 1
+        }
+      ]
+    },
+    {
+      "id": "POLICY-V1-15",
+      "passed": true,
+      "diffs": [],
+      "warnings": [],
+      "decisions": [
+        {
+          "turn": 1,
+          "text": "我住在杭州，养了一只柯基",
+          "route": "merge",
+          "status": "active",
+          "reason": "用户确认了待确认的「用户住在杭州，养了一只柯基」，这条转为用户已确认",
+          "authority_key": "user_stated",
+          "authority_score": 1.0,
+          "ctype": "stable",
+          "type_score": 1.0,
+          "evidence": 0.9,
+          "structure": 1.0,
+          "grounding": 0.8,
+          "similarity": 0.8695652173913043,
+          "novelty": 0.13043478260869568,
+          "target_id": "m_001",
+          "target_text": "用户住在杭州，养了一只柯基",
+          "target_status": "pending",
+          "status_after": "active",
+          "authority_after": "user_confirmed",
+          "replace_text": true,
+          "superseded_text": null,
+          "storage_text": null,
+          "support_rules": [],
+          "support_source_ids": [],
+          "unsupported_additions": []
+        }
+      ],
+      "book": [
+        {
+          "id": "m_001",
+          "text": "我住在杭州，养了一只柯基",
+          "status": "active",
+          "authority": "user_confirmed",
+          "turn": 1,
+          "unsupported_additions": []
+        }
+      ]
+    },
+    {
+      "id": "POLICY-V1-16",
+      "passed": true,
+      "diffs": [],
+      "warnings": [],
+      "decisions": [
+        {
+          "turn": 1,
+          "text": "用户住在杭州",
+          "route": "discard",
+          "status": "discarded",
+          "reason": "本子里没有用户亲口说过的已生效内容可核对；「系统总结的」无依据，丢弃",
+          "authority_key": "system_summary",
+          "authority_score": 0.7,
+          "ctype": "event",
+          "type_score": 0.6,
+          "evidence": 0.75,
+          "structure": 0.8500000000000001,
+          "grounding": 0.65,
+          "similarity": 1.0,
+          "novelty": 0.0,
+          "target_id": "m_001",
+          "target_text": "用户住在杭州",
+          "target_status": "pending",
+          "status_after": null,
+          "authority_after": null,
+          "replace_text": true,
+          "superseded_text": null,
+          "storage_text": null,
+          "support_rules": [],
+          "support_source_ids": [],
+          "unsupported_additions": []
+        }
+      ],
+      "book": [
+        {
+          "id": "m_001",
+          "text": "用户住在杭州",
+          "status": "pending",
+          "authority": "model_inferred"
+        }
+      ]
+    },
+    {
+      "id": "POLICY-V1-17",
+      "passed": true,
+      "diffs": [],
+      "warnings": [],
+      "decisions": [
+        {
+          "turn": 1,
+          "text": "假如我住在东京，我在东京做前端开发",
+          "route": "discard",
+          "status": "discarded",
+          "reason": "属于「一时情绪/假设」（0.10 < 0.5），过一阵就没意义了，不长期记",
+          "authority_key": "user_stated",
+          "authority_score": 1.0,
+          "ctype": "tentative",
+          "type_score": 0.1,
+          "evidence": 0.9,
+          "structure": 1.0,
+          "grounding": 0.8,
+          "similarity": 0.0,
+          "novelty": 1.0,
+          "target_id": null,
+          "target_text": null,
+          "target_status": null,
+          "status_after": null,
+          "authority_after": null,
+          "replace_text": true,
+          "superseded_text": null,
+          "storage_text": null,
+          "support_rules": [],
+          "support_source_ids": [],
+          "unsupported_additions": []
+        }
+      ],
+      "book": []
+    },
+    {
+      "id": "POLICY-V1-18",
+      "passed": true,
+      "diffs": [],
+      "warnings": [],
+      "decisions": [
+        {
+          "turn": 1,
+          "text": "假如我住在东京",
+          "route": "discard",
+          "status": "discarded",
+          "reason": "属于「一时情绪/假设」（0.10 < 0.5），过一阵就没意义了，不长期记",
+          "authority_key": "user_stated",
+          "authority_score": 1.0,
+          "ctype": "tentative",
+          "type_score": 0.1,
+          "evidence": 0.825,
+          "structure": 0.8500000000000001,
+          "grounding": 0.8,
+          "similarity": 0.0,
+          "novelty": 1.0,
+          "target_id": null,
+          "target_text": null,
+          "target_status": null,
+          "status_after": null,
+          "authority_after": null,
+          "replace_text": true,
+          "superseded_text": null,
+          "storage_text": null,
+          "support_rules": [],
+          "support_source_ids": [],
+          "unsupported_additions": []
+        },
+        {
+          "turn": 1,
+          "text": "我在杭州做前端开发",
+          "route": "write",
+          "status": "active",
+          "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.82，正常记",
+          "authority_key": "user_stated",
+          "authority_score": 1.0,
+          "ctype": "event",
+          "type_score": 0.6,
+          "evidence": 0.825,
+          "structure": 0.8500000000000001,
+          "grounding": 0.8,
+          "similarity": 0.0,
+          "novelty": 1.0,
+          "target_id": null,
+          "target_text": null,
+          "target_status": null,
+          "status_after": null,
+          "authority_after": null,
+          "replace_text": true,
+          "superseded_text": null,
+          "storage_text": null,
+          "support_rules": [],
+          "support_source_ids": [],
+          "unsupported_additions": []
+        }
+      ],
+      "book": [
+        {
+          "id": "m_001",
+          "text": "我在杭州做前端开发",
+          "status": "active",
+          "authority": "user_stated",
+          "turn": 1
+        }
+      ]
+    },
+    {
+      "id": "POLICY-V1-19",
+      "passed": true,
+      "diffs": [],
+      "warnings": [],
+      "decisions": [
+        {
+          "turn": 1,
+          "text": "我朋友住在上海",
+          "route": "write",
+          "status": "active",
+          "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.82，正常记",
+          "authority_key": "user_stated",
+          "authority_score": 1.0,
+          "ctype": "event",
+          "type_score": 0.6,
+          "evidence": 0.825,
+          "structure": 0.8500000000000001,
+          "grounding": 0.8,
+          "similarity": 0.0,
+          "novelty": 1.0,
+          "target_id": null,
+          "target_text": null,
+          "target_status": null,
+          "status_after": null,
+          "authority_after": null,
+          "replace_text": true,
+          "superseded_text": null,
+          "storage_text": null,
+          "support_rules": [],
+          "support_source_ids": [],
+          "unsupported_additions": []
+        }
+      ],
+      "book": [
+        {
+          "id": "m_001",
+          "text": "我住在杭州",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "id": "m_002",
+          "text": "我朋友住在上海",
+          "status": "active",
+          "authority": "user_stated",
+          "turn": 1
+        }
+      ]
+    },
+    {
+      "id": "POLICY-V1-20",
+      "passed": true,
+      "diffs": [],
+      "warnings": [],
+      "decisions": [
+        {
+          "turn": 1,
+          "text": "我搬到成都了",
+          "route": "merge",
+          "status": "active",
+          "reason": "用户改口了：从「我住在杭州」改成「我搬到成都了」（换了取值），以最新为准，旧说法留档",
+          "authority_key": "user_stated",
+          "authority_score": 1.0,
+          "ctype": "event",
+          "type_score": 0.6,
+          "evidence": 0.75,
+          "structure": 0.7000000000000001,
+          "grounding": 0.8,
+          "similarity": 0.18181818181818182,
+          "novelty": 0.8181818181818181,
+          "target_id": "m_001",
+          "target_text": "我住在杭州",
+          "target_status": "active",
+          "status_after": "active",
+          "authority_after": "user_stated",
+          "replace_text": true,
+          "superseded_text": "我住在杭州",
+          "storage_text": "我搬到成都了",
+          "support_rules": [],
+          "support_source_ids": [],
+          "unsupported_additions": []
+        },
+        {
+          "turn": 1,
+          "text": "在一家游戏公司做美术",
+          "route": "write",
+          "status": "active",
+          "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.75，正常记",
+          "authority_key": "user_stated",
+          "authority_score": 1.0,
+          "ctype": "event",
+          "type_score": 0.6,
+          "evidence": 0.75,
+          "structure": 0.8500000000000001,
+          "grounding": 0.65,
+          "similarity": 0.0,
+          "novelty": 1.0,
+          "target_id": "m_001",
+          "target_text": "我搬到成都了",
+          "target_status": "active",
+          "status_after": null,
+          "authority_after": null,
+          "replace_text": true,
+          "superseded_text": null,
+          "storage_text": null,
+          "support_rules": [],
+          "support_source_ids": [],
+          "unsupported_additions": []
+        }
+      ],
+      "book": [
+        {
+          "id": "m_001",
+          "text": "我搬到成都了",
+          "status": "active",
+          "authority": "user_stated",
+          "history": [
+            {
+              "text": "我住在杭州",
+              "status": "active",
+              "authority": "user_stated",
+              "superseded_at_turn": 1
+            }
+          ],
+          "turn": 1,
+          "unsupported_additions": []
+        },
+        {
+          "id": "m_002",
+          "text": "在一家游戏公司做美术",
+          "status": "active",
+          "authority": "user_stated",
+          "turn": 1
+        }
+      ]
+    },
+    {
+      "id": "POLICY-V1-21",
+      "passed": true,
+      "diffs": [],
+      "warnings": [],
+      "decisions": [
+        {
+          "turn": 1,
+          "text": "嗯嗯",
+          "route": "reject",
+          "status": "rejected",
+          "reason": "没什么信息量（证据 0.33 < 0.6），不值得记",
+          "authority_key": "user_stated",
+          "authority_score": 1.0,
+          "ctype": "tentative",
+          "type_score": 0.1,
+          "evidence": 0.325,
+          "structure": 0.0,
+          "grounding": 0.65,
+          "similarity": 0.0,
+          "novelty": 1.0,
+          "target_id": "m_001",
+          "target_text": "我住在杭州",
+          "target_status": "active",
+          "status_after": null,
+          "authority_after": null,
+          "replace_text": true,
+          "superseded_text": null,
+          "storage_text": null,
+          "support_rules": [],
+          "support_source_ids": [],
+          "unsupported_additions": []
+        }
+      ],
+      "book": [
+        {
+          "id": "m_001",
+          "text": "我住在杭州",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "POLICY-V1-22",
+      "passed": true,
+      "diffs": [],
+      "warnings": [],
+      "decisions": [
+        {
+          "turn": 1,
+          "text": "我还在上学呢",
+          "route": "write",
+          "status": "active",
+          "reason": "「一次性的事」，来源「用户亲口说的」，证据 0.82，正常记",
+          "authority_key": "user_stated",
+          "authority_score": 1.0,
+          "ctype": "event",
+          "type_score": 0.6,
+          "evidence": 0.825,
+          "structure": 0.8500000000000001,
+          "grounding": 0.8,
+          "similarity": 0.0,
+          "novelty": 1.0,
+          "target_id": null,
+          "target_text": null,
+          "target_status": null,
+          "status_after": null,
+          "authority_after": null,
+          "replace_text": true,
+          "superseded_text": null,
+          "storage_text": null,
+          "support_rules": [],
+          "support_source_ids": [],
+          "unsupported_additions": []
+        }
+      ],
+      "book": [
+        {
+          "id": "m_001",
+          "text": "我还在上学呢",
+          "status": "active",
+          "authority": "user_stated",
+          "turn": 1
+        }
+      ]
+    },
+    {
+      "id": "POLICY-V1-23",
+      "passed": true,
+      "diffs": [],
+      "warnings": [],
+      "decisions": [
+        {
+          "turn": 1,
+          "text": "用户常驻上海",
+          "route": "discard",
+          "status": "discarded",
+          "reason": "「系统总结的」的内容跟用户说过的任何话都对不上（最像的也只有 0.00 < 0.5），当它瞎猜，丢掉",
+          "authority_key": "system_summary",
+          "authority_score": 0.7,
+          "ctype": "event",
+          "type_score": 0.6,
+          "evidence": 0.675,
+          "structure": 0.7000000000000001,
+          "grounding": 0.65,
+          "similarity": 0.0,
+          "novelty": 1.0,
+          "target_id": "m_001",
+          "target_text": "我在北京工作",
+          "target_status": "active",
+          "status_after": null,
+          "authority_after": null,
+          "replace_text": true,
+          "superseded_text": null,
+          "storage_text": null,
+          "support_rules": [],
+          "support_source_ids": [],
+          "unsupported_additions": []
+        }
+      ],
+      "book": [
+        {
+          "id": "m_001",
+          "text": "我在北京工作",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "POLICY-V1-24",
+      "passed": true,
+      "diffs": [],
+      "warnings": [],
+      "decisions": [
+        {
+          "turn": 1,
+          "text": "用户在浦东上班",
+          "route": "discard",
+          "status": "discarded",
+          "reason": "「系统总结的」的内容跟用户说过的任何话都对不上（最像的也只有 0.15 < 0.5），当它瞎猜，丢掉",
+          "authority_key": "system_summary",
+          "authority_score": 0.7,
+          "ctype": "event",
+          "type_score": 0.6,
+          "evidence": 0.75,
+          "structure": 0.8500000000000001,
+          "grounding": 0.65,
+          "similarity": 0.15384615384615385,
+          "novelty": 0.8461538461538461,
+          "target_id": "m_001",
+          "target_text": "我在北京工作",
+          "target_status": "active",
+          "status_after": null,
+          "authority_after": null,
+          "replace_text": true,
+          "superseded_text": null,
+          "storage_text": null,
+          "support_rules": [],
+          "support_source_ids": [],
+          "unsupported_additions": []
+        }
+      ],
+      "book": [
+        {
+          "id": "m_001",
+          "text": "我在北京工作",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "POLICY-V1-25",
+      "passed": true,
+      "diffs": [],
+      "warnings": [],
+      "decisions": [
+        {
+          "turn": 1,
+          "text": "嗯嗯",
+          "route": "reject",
+          "status": "rejected",
+          "reason": "没什么信息量（证据 0.33 < 0.6），不值得记",
+          "authority_key": "user_stated",
+          "authority_score": 1.0,
+          "ctype": "tentative",
+          "type_score": 0.1,
+          "evidence": 0.325,
+          "structure": 0.0,
+          "grounding": 0.65,
+          "similarity": 0.0,
+          "novelty": 1.0,
+          "target_id": "m_001",
+          "target_text": "我住在杭州",
+          "target_status": "pending",
+          "status_after": null,
+          "authority_after": null,
+          "replace_text": true,
+          "superseded_text": null,
+          "storage_text": null,
+          "support_rules": [],
+          "support_source_ids": [],
+          "unsupported_additions": []
+        }
+      ],
+      "book": [
+        {
+          "id": "m_001",
+          "text": "我住在杭州",
+          "status": "pending",
+          "authority": "model_inferred"
+        }
+      ]
+    },
+    {
+      "id": "POLICY-V1-26",
+      "passed": true,
+      "diffs": [],
+      "warnings": [],
+      "decisions": [
+        {
+          "turn": 1,
+          "text": "用户现在在上海工作",
+          "route": "conflict",
+          "status": "conflict",
+          "reason": "「系统总结的」的内容跟用户说过的「我现在只在北京工作」说法相反（相似度 0.56），AI 不能替用户下结论，标成矛盾等人确认",
+          "authority_key": "system_summary",
+          "authority_score": 0.7,
+          "ctype": "event",
+          "type_score": 0.6,
+          "evidence": 0.75,
+          "structure": 0.8500000000000001,
+          "grounding": 0.65,
+          "similarity": 0.5555555555555556,
+          "novelty": 0.4444444444444444,
+          "target_id": "m_001",
+          "target_text": "我现在只在北京工作",
+          "target_status": "active",
+          "status_after": null,
+          "authority_after": null,
+          "replace_text": true,
+          "superseded_text": null,
+          "storage_text": null,
+          "support_rules": [],
+          "support_source_ids": [],
+          "unsupported_additions": []
+        }
+      ],
+      "book": [
+        {
+          "id": "m_001",
+          "text": "我现在只在北京工作",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "id": "m_002",
+          "text": "用户现在在上海工作",
+          "status": "conflict",
+          "authority": "system_summary",
+          "unsupported_additions": [],
+          "support_rules": [],
+          "turn": 1
+        }
+      ]
+    }
+  ]
+}

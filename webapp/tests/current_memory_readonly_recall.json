@@ -1,0 +1,22 @@
+{
+  "scope": "只读检查现有角色记忆选择，不是历史API捕获或新的真实模型回复",
+  "selected_ids": [
+    "m_17345724ffe64227be1f0be1e9205623",
+    "m_acb3d221ed8047eead801c8b9d5c3443",
+    "m_9385231b99f94b9a9ef878798adf3450",
+    "m_37691329cc544a0c9a54c244d334ddb2",
+    "m_a85ac07d00e34f919f4e45c06272b942",
+    "m_2544cfe840f748c08eb3b1432b1d9979",
+    "m_14ac8ee9ce994655813f71972a09e6a8",
+    "m_a98eda482d7f467899f9c78fb4778d51"
+  ],
+  "required_facts_selected": [
+    "我叫林舟",
+    "我今年25岁",
+    "我现在住在深圳",
+    "我喜欢喝咖啡",
+    "我喜欢徒步"
+  ],
+  "selected_count": 8,
+  "memory_sha256_unchanged": "1c6494c0b9baef382a82b104bcd3fd560887ab2fe3b7a8d8b5a9fe148b25dbff"
+}

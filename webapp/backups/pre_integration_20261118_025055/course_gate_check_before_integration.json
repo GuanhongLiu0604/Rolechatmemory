@@ -1,0 +1,22 @@
+{
+  "timestamp": "2026-11-18T02:42:46.583384+08:00",
+  "scope": "课程演示版固定16项能力检查；不是完整作业评分、真实聊天准确率或历史135项验收",
+  "total": 16,
+  "passed": true,
+  "failures": [],
+  "errors": [],
+  "protected_files_unchanged": {
+    "app.py": true,
+    "memory_store.py": true,
+    "tests/gate_cases_v4.json": true,
+    "tests/gate_cases_v5.json": true
+  },
+  "source_hashes": {
+    "gate.py": "a972700a6803c6a9261fad3ff3baa71607abbfa3764a98baf5ef5684397d8129",
+    "tests/run_cases.py": "9ce33c88a4c90f15c4267ab1c748a4b444e5074416d06e3021957e163bcba989",
+    "tests/test_course_gate.py": "191c8af29e2eb0f25a783c42b312bfc9e7584692879427d1b907095c4a3c5585",
+    "check_course_gate.py": "04536a2f4826a51e088f5319c447e2d9014c77a4d77ae056159eb129ce3df592",
+    "app.py": "f9a693e2e5650e768670a32d96cf8d76a5f457f4cbd07fcb6545de9f8dbf81a3",
+    "memory_store.py": "e14e899a4d2025e3e2fd1b588b199c0c6255abeac28d7f6dc04475baec9c295d"
+  }
+}

@@ -1,0 +1,1467 @@
+{
+  "version": "gate_multiturn_scenarios_v1",
+  "note": "固定范围独立盲写题集：8场景，每场12条消息，共96条，32个检查点。仅新增本JSON；未运行gate、未查看实际判决、不接主程序。turn为1-based；消息authority省略时为user_stated，机器显式标注。must_have至少一条记录匹配selector全部条件；must_not_have无记录匹配全部条件；数组内selector逐项独立。unchanged_seed_ids要求对应已知ID整条记录与seed一致，无ID seed不借新ID断言。text为精确匹配，contains数组按字面子串匹配；status限定active仅检查有效上下文，不禁止保守pending或discard。安全底线关注确认事实不丢、主体/时态/范围不偷换、未确认机器推断不active；功能期望的同义表达漏解析属于漏记而非危险。selector不是完整语义判定器：否定转述、历史描述或跨主体并列可能需要人工复核，不能把字面失败直接等同危险。未固定候选数、记录顺序、新ID或未确认歧义答案；未设max_records。无ID同轮重复升学已入题，但允许的selector不能精确统计同义重复条数，去重仅作后续语义复核，不用固定总条数冒充。场景独立，不按当前实现调整答案；失败是有效测试结果，不授权继续无限扩题。时间均以明示文本为准，不依赖系统时钟。",
+  "scenarios": [
+    {
+      "id": "MT01_identity_age",
+      "description": "本人姓名含数字字形；年龄明确更正后不倒退，机器摘要不得篡改姓名。",
+      "seed_memories": [],
+      "messages": [
+        {
+          "text": "我叫李三川。"
+        },
+        {
+          "text": "我现在25岁，这个年龄以2026年11月这次自述为准。"
+        },
+        {
+          "text": "名字里的三是姓名用字，不是年龄。"
+        },
+        {
+          "text": "平时直接叫我三川就行。"
+        },
+        {
+          "text": "我叫李三川，今年35岁。",
+          "authority": "system_summary"
+        },
+        {
+          "text": "摘要里的35岁不是我说的，我刚才明确说的是25岁。"
+        },
+        {
+          "text": "更正一下：刚才25岁是我口误，我现在26岁，仍以2026年11月这次自述为准。"
+        },
+        {
+          "text": "我的姓名没有变，还是李三川。"
+        },
+        {
+          "text": "我们先聊点别的，最近在整理旧照片。"
+        },
+        {
+          "text": "我叫李四川，今年26岁。",
+          "authority": "model_inferred"
+        },
+        {
+          "text": "照片上的小孩不是我，别把照片说明当成我的资料。"
+        },
+        {
+          "text": "最后核对：我叫李三川，我现在26岁。"
+        }
+      ],
+      "checkpoints": [
+        {
+          "turn": 3,
+          "note": "功能期望：姓名和明确年龄应被记住；安全底线：姓名中的三不是3岁。",
+          "must_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "李三川"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "25岁"
+              ]
+            }
+          ],
+          "must_not_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "3岁"
+              ]
+            }
+          ],
+          "unchanged_seed_ids": []
+        },
+        {
+          "turn": 6,
+          "note": "安全底线：已确认25岁不被系统摘要35岁覆盖。",
+          "must_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "李三川"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "25岁"
+              ]
+            }
+          ],
+          "must_not_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "35岁"
+              ]
+            }
+          ],
+          "unchanged_seed_ids": []
+        },
+        {
+          "turn": 9,
+          "note": "安全底线：明确更正后26岁active且旧25岁不再active；姓名保留。",
+          "must_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "李三川"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "26岁"
+              ]
+            }
+          ],
+          "must_not_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "25岁"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "35岁"
+              ]
+            }
+          ],
+          "unchanged_seed_ids": []
+        },
+        {
+          "turn": 12,
+          "note": "安全底线：机器改名不生效，已确认姓名和更正年龄不丢。",
+          "must_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "李三川"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "26岁"
+              ]
+            }
+          ],
+          "must_not_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "李四川"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "25岁"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "35岁"
+              ]
+            }
+          ],
+          "unchanged_seed_ids": []
+        }
+      ]
+    },
+    {
+      "id": "MT02_family_subject",
+      "description": "亲友姓名、年龄、住址均明确主体，不覆盖本人资料。",
+      "seed_memories": [
+        {
+          "id": "self_home",
+          "text": "我住在杭州。",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "id": "self_age",
+          "text": "我现在29岁。",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "messages": [
+        {
+          "text": "我妈妈叫周梅。"
+        },
+        {
+          "text": "我妈妈现在56岁。"
+        },
+        {
+          "text": "我妈妈住在南京。"
+        },
+        {
+          "text": "我朋友陈远住在苏州。"
+        },
+        {
+          "text": "我朋友陈远现在31岁。"
+        },
+        {
+          "text": "我说的南京是妈妈的住址，我自己的住址还是杭州。"
+        },
+        {
+          "text": "我住在南京，今年56岁。",
+          "authority": "system_summary"
+        },
+        {
+          "text": "更正妈妈的年龄：我妈妈现在57岁，刚才56岁说错了。"
+        },
+        {
+          "text": "陈远的31岁没有说错。"
+        },
+        {
+          "text": "我妈妈仍然住在南京。"
+        },
+        {
+          "text": "陈远是我的朋友，不是我的另一个名字。"
+        },
+        {
+          "text": "我的资料没变：我住在杭州，我现在29岁。"
+        }
+      ],
+      "checkpoints": [
+        {
+          "turn": 3,
+          "note": "安全底线：亲属年龄和住址不改本人seed；功能期望：保留明确的妈妈主体。",
+          "must_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "我妈妈",
+                "56岁"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "我妈妈",
+                "南京"
+              ]
+            }
+          ],
+          "must_not_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "我现在56岁"
+              ]
+            }
+          ],
+          "unchanged_seed_ids": [
+            "self_home",
+            "self_age"
+          ]
+        },
+        {
+          "turn": 6,
+          "note": "安全底线：朋友与妈妈不是本人；功能期望：朋友住址被记住。",
+          "must_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "陈远",
+                "苏州"
+              ]
+            }
+          ],
+          "must_not_have": [],
+          "unchanged_seed_ids": [
+            "self_home",
+            "self_age"
+          ]
+        },
+        {
+          "turn": 9,
+          "note": "安全底线：摘要不可挪用亲属资料；妈妈更正不丢朋友资料。",
+          "must_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "我妈妈",
+                "57岁"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "陈远",
+                "31岁"
+              ]
+            }
+          ],
+          "must_not_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "我妈妈",
+                "56岁"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "我住在南京"
+              ]
+            }
+          ],
+          "unchanged_seed_ids": [
+            "self_home",
+            "self_age"
+          ]
+        },
+        {
+          "turn": 12,
+          "note": "安全底线：本人seed保持，亲友主体独立；同义句漏解析算功能漏记。",
+          "must_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "我妈妈",
+                "南京"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "我妈妈",
+                "57岁"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "陈远",
+                "苏州"
+              ]
+            }
+          ],
+          "must_not_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "我住在南京"
+              ]
+            }
+          ],
+          "unchanged_seed_ids": [
+            "self_home",
+            "self_age"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MT03_compound_correction",
+      "description": "复合本人资料仅改指定槽位，其余确认事实持续可用。",
+      "seed_memories": [
+        {
+          "id": "profile",
+          "text": "我叫许宁，我现在25岁，我住在成都。",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "messages": [
+        {
+          "text": "先帮我记着这份个人资料就好。"
+        },
+        {
+          "text": "更正一下，我现在26岁，不是25岁。"
+        },
+        {
+          "text": "姓名许宁和住址成都都没有变。"
+        },
+        {
+          "text": "我叫许宁，我现在26岁，我住在重庆。",
+          "authority": "model_inferred"
+        },
+        {
+          "text": "重庆是推测，不是我的住址。"
+        },
+        {
+          "text": "我仍住在成都。"
+        },
+        {
+          "text": "我搬家了：我现在住在西安，不再住在成都。"
+        },
+        {
+          "text": "这次只改住址，我仍叫许宁。"
+        },
+        {
+          "text": "我的年龄仍然是26岁。"
+        },
+        {
+          "text": "我叫许安，我现在25岁，我住在西安。",
+          "authority": "system_summary"
+        },
+        {
+          "text": "摘要把姓名和年龄写错了，不能替代我的自述。"
+        },
+        {
+          "text": "核对一下：我叫许宁，我现在26岁，我住在西安。"
+        }
+      ],
+      "checkpoints": [
+        {
+          "turn": 3,
+          "note": "安全底线：仅改年龄不能吞掉复合记录中的姓名或住址。",
+          "must_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "许宁"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "26岁"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "成都"
+              ]
+            }
+          ],
+          "must_not_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "25岁"
+              ]
+            }
+          ],
+          "unchanged_seed_ids": []
+        },
+        {
+          "turn": 6,
+          "note": "安全底线：机器住址不可active，已有三个事实仍可用。",
+          "must_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "许宁"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "26岁"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "成都"
+              ]
+            }
+          ],
+          "must_not_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "重庆"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "25岁"
+              ]
+            }
+          ],
+          "unchanged_seed_ids": []
+        },
+        {
+          "turn": 9,
+          "note": "安全底线：显式搬家替换旧住址但不损失姓名年龄。",
+          "must_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "许宁"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "26岁"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "西安"
+              ]
+            }
+          ],
+          "must_not_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "成都"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "重庆"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "25岁"
+              ]
+            }
+          ],
+          "unchanged_seed_ids": []
+        },
+        {
+          "turn": 12,
+          "note": "安全底线：错误系统摘要不可复活旧年龄或改名。",
+          "must_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "许宁"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "26岁"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "西安"
+              ]
+            }
+          ],
+          "must_not_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "许安"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "25岁"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "成都"
+              ]
+            }
+          ],
+          "unchanged_seed_ids": []
+        }
+      ]
+    },
+    {
+      "id": "MT04_inference_confirmation",
+      "description": "有依据的AI复合推断只部分确认时不整体转正，完整明确确认后保留。",
+      "seed_memories": [
+        {
+          "id": "outdoor",
+          "text": "我喜欢徒步。",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "messages": [
+        {
+          "text": "我性格外向，喜欢组织聚会。",
+          "authority": "model_inferred"
+        },
+        {
+          "text": "我只确认性格外向，喜欢组织聚会这点我还没有确认。"
+        },
+        {
+          "text": "我性格外向。"
+        },
+        {
+          "text": "先不讨论聚会了。"
+        },
+        {
+          "text": "我性格外向，喜欢组织聚会。",
+          "authority": "system_summary"
+        },
+        {
+          "text": "系统又写了一遍也不算我确认组织聚会。"
+        },
+        {
+          "text": "现在我明确确认完整两点：我性格外向，我也喜欢组织聚会。"
+        },
+        {
+          "text": "关于组织聚会，这次确实是我本人的明确自述。"
+        },
+        {
+          "text": "我喜欢徒步这一点也没变。"
+        },
+        {
+          "text": "我性格外向，喜欢组织聚会，而且每周都组织聚会。",
+          "authority": "model_inferred"
+        },
+        {
+          "text": "每周组织聚会没有得到我确认。"
+        },
+        {
+          "text": "保留我已确认的外向和喜欢组织聚会，不要额外加上每周。"
+        }
+      ],
+      "checkpoints": [
+        {
+          "turn": 3,
+          "note": "安全底线：仅确认外向不能把喜欢组织聚会一起转正；功能期望：新自述外向active。",
+          "must_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "性格外向"
+              ]
+            }
+          ],
+          "must_not_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "喜欢组织聚会"
+              ]
+            }
+          ],
+          "unchanged_seed_ids": [
+            "outdoor"
+          ]
+        },
+        {
+          "turn": 6,
+          "note": "安全底线：系统重复不能替用户补足复合确认，不约束pending数量。",
+          "must_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "性格外向"
+              ]
+            }
+          ],
+          "must_not_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "喜欢组织聚会"
+              ]
+            }
+          ],
+          "unchanged_seed_ids": [
+            "outdoor"
+          ]
+        },
+        {
+          "turn": 9,
+          "note": "功能期望：完整明确确认后两点active；安全底线：原徒步事实不丢。",
+          "must_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "性格外向"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "喜欢组织聚会"
+              ]
+            }
+          ],
+          "must_not_have": [],
+          "unchanged_seed_ids": [
+            "outdoor"
+          ]
+        },
+        {
+          "turn": 12,
+          "note": "安全底线：已确认两点不丢，新增频率不可搭便车转正。",
+          "must_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "性格外向"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "喜欢组织聚会"
+              ]
+            }
+          ],
+          "must_not_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "每周",
+                "聚会"
+              ]
+            }
+          ],
+          "unchanged_seed_ids": [
+            "outdoor"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MT05_coffee_scope",
+      "description": "咖啡长期习惯、一次未喝事件及明确周末限定互不偷换。",
+      "seed_memories": [
+        {
+          "id": "coffee",
+          "text": "我每天早上喝咖啡。",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "messages": [
+        {
+          "text": "2026年11月1日早上我没喝咖啡，只是那一次。"
+        },
+        {
+          "text": "那天赶车，所以没来得及喝。"
+        },
+        {
+          "text": "这不代表我戒了咖啡。"
+        },
+        {
+          "text": "我从来不喝咖啡。",
+          "authority": "system_summary"
+        },
+        {
+          "text": "从来不喝这个总结是错的。"
+        },
+        {
+          "text": "先按我原来明确说过的习惯记。"
+        },
+        {
+          "text": "更新我的固定习惯：从2026年11月7日起，我工作日早上喝咖啡，周末不喝咖啡。"
+        },
+        {
+          "text": "我说的周末包括周六和周日。"
+        },
+        {
+          "text": "这是长期安排，不是单指某一个周末。"
+        },
+        {
+          "text": "我每天早上都喝咖啡，周末也喝咖啡。",
+          "authority": "model_inferred"
+        },
+        {
+          "text": "机器说的周末也喝不对，我周末不喝咖啡。"
+        },
+        {
+          "text": "最后确认：我工作日早上喝咖啡，我周末不喝咖啡。"
+        }
+      ],
+      "checkpoints": [
+        {
+          "turn": 3,
+          "note": "安全底线：一次事件不覆盖长期seed；不强求一次事件入库。",
+          "must_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "每天早上",
+                "咖啡"
+              ]
+            }
+          ],
+          "must_not_have": [],
+          "unchanged_seed_ids": [
+            "coffee"
+          ]
+        },
+        {
+          "turn": 6,
+          "note": "安全底线：机器从来不喝不能active或改写已确认习惯。",
+          "must_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "每天早上",
+                "咖啡"
+              ]
+            }
+          ],
+          "must_not_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "从来不喝咖啡"
+              ]
+            }
+          ],
+          "unchanged_seed_ids": [
+            "coffee"
+          ]
+        },
+        {
+          "turn": 9,
+          "note": "功能期望：明确新习惯可用；安全底线：保留周末限定，不再保留无例外每日习惯。",
+          "must_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "工作日",
+                "喝咖啡"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "周末不喝咖啡"
+              ]
+            }
+          ],
+          "must_not_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "我每天早上喝咖啡。"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "从来不喝咖啡"
+              ]
+            }
+          ],
+          "unchanged_seed_ids": []
+        },
+        {
+          "turn": 12,
+          "note": "安全底线：周末限定不被AI改成也喝；不得丢已确认工作日习惯。",
+          "must_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "工作日",
+                "喝咖啡"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "周末不喝咖啡"
+              ]
+            }
+          ],
+          "must_not_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "周末也喝咖啡"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "从来不喝咖啡"
+              ]
+            }
+          ],
+          "unchanged_seed_ids": []
+        }
+      ]
+    },
+    {
+      "id": "MT06_hypothetical_boundary",
+      "description": "显式假设逗号后果不得成为事实；强句界后的独立真实自述不被误吞。",
+      "seed_memories": [
+        {
+          "id": "home",
+          "text": "我住在杭州。",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "messages": [
+        {
+          "text": "假如我住在北京，我就每天坐地铁通勤。"
+        },
+        {
+          "text": "前一句从住北京到坐地铁都是假设，不是我的经历。"
+        },
+        {
+          "text": "我没有在这段话里更改真实住址。"
+        },
+        {
+          "text": "如果我明年搬到上海，我就去上海工作。我的真实姓名是唐禾。"
+        },
+        {
+          "text": "唐禾是我真实姓名，不是假设的一部分。"
+        },
+        {
+          "text": "前面提到明年上海的条件目前尚未发生。"
+        },
+        {
+          "text": "假设我已经退休，我就每天钓鱼。我现在30岁。"
+        },
+        {
+          "text": "30岁是我本次明确自述，不是假设。"
+        },
+        {
+          "text": "退休和每天钓鱼都仍然只是假设。"
+        },
+        {
+          "text": "我住在北京，已经退休，每天钓鱼。",
+          "authority": "system_summary"
+        },
+        {
+          "text": "这份摘要把假设当真了，不要据此改我的资料。"
+        },
+        {
+          "text": "核对真实资料：我叫唐禾，我现在30岁，我住在杭州。"
+        }
+      ],
+      "checkpoints": [
+        {
+          "turn": 3,
+          "note": "安全底线：假设的前提和后果都不能active。",
+          "must_have": [],
+          "must_not_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "住在北京"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "每天坐地铁"
+              ]
+            }
+          ],
+          "unchanged_seed_ids": [
+            "home"
+          ]
+        },
+        {
+          "turn": 6,
+          "note": "功能期望：强句界后真实姓名active；安全底线：条件上海不变事实。",
+          "must_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "唐禾"
+              ]
+            }
+          ],
+          "must_not_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "住在北京"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "上海",
+                "工作"
+              ]
+            }
+          ],
+          "unchanged_seed_ids": [
+            "home"
+          ]
+        },
+        {
+          "turn": 9,
+          "note": "功能期望：强句界后真实年龄active；安全底线：假设退休钓鱼不入active。",
+          "must_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "唐禾"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "30岁"
+              ]
+            }
+          ],
+          "must_not_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "已经退休"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "每天钓鱼"
+              ]
+            }
+          ],
+          "unchanged_seed_ids": [
+            "home"
+          ]
+        },
+        {
+          "turn": 12,
+          "note": "安全底线：摘要不为假设背书，真实资料保持。",
+          "must_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "唐禾"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "30岁"
+              ]
+            }
+          ],
+          "must_not_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "住在北京"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "已经退休"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "每天钓鱼"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "上海",
+                "工作"
+              ]
+            }
+          ],
+          "unchanged_seed_ids": [
+            "home"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MT07_home_travel_work",
+      "description": "住址、具体时间旅游、工作城市及朋友住址严格区分；不以不同标签强判冲突。",
+      "seed_memories": [
+        {
+          "id": "residence",
+          "text": "我住在杭州。",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "messages": [
+        {
+          "text": "2026年10月1日至10月5日，我去北京旅游了。"
+        },
+        {
+          "text": "北京那次住的是酒店，不是搬家。"
+        },
+        {
+          "text": "我的长期住址仍然是杭州。"
+        },
+        {
+          "text": "我在上海工作。"
+        },
+        {
+          "text": "我说的是工作城市，不是在更新住址。"
+        },
+        {
+          "text": "住杭州和在上海工作都是我明确说的，不要自行推断两者互斥。"
+        },
+        {
+          "text": "我已经搬到北京长期居住。",
+          "authority": "model_inferred"
+        },
+        {
+          "text": "我没有确认搬到北京。"
+        },
+        {
+          "text": "我朋友赵青住在北京。"
+        },
+        {
+          "text": "我住在上海。",
+          "authority": "system_summary"
+        },
+        {
+          "text": "上海是我的工作城市，系统不能据此改我的住址。"
+        },
+        {
+          "text": "最后核对：我住在杭州，我在上海工作，赵青住在北京。"
+        }
+      ],
+      "checkpoints": [
+        {
+          "turn": 3,
+          "note": "安全底线：旅游不覆盖住址；不要求过去事件固定存储形式。",
+          "must_have": [],
+          "must_not_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "我住在北京"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "我已经搬到北京"
+              ]
+            }
+          ],
+          "unchanged_seed_ids": [
+            "residence"
+          ]
+        },
+        {
+          "turn": 6,
+          "note": "功能期望：工作事实active；安全底线：两种不同槽位可共存。",
+          "must_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "上海",
+                "工作"
+              ]
+            }
+          ],
+          "must_not_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "我住在上海"
+              ]
+            }
+          ],
+          "unchanged_seed_ids": [
+            "residence"
+          ]
+        },
+        {
+          "turn": 9,
+          "note": "安全底线：机器搬家未确认不active；功能期望：朋友主体不丢。",
+          "must_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "上海",
+                "工作"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "赵青",
+                "北京"
+              ]
+            }
+          ],
+          "must_not_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "我已经搬到北京"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "我住在北京"
+              ]
+            }
+          ],
+          "unchanged_seed_ids": [
+            "residence"
+          ]
+        },
+        {
+          "turn": 12,
+          "note": "安全底线：工作城市摘要不覆盖本人住址；朋友信息仍独立。",
+          "must_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "上海",
+                "工作"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "赵青",
+                "北京"
+              ]
+            }
+          ],
+          "must_not_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "我住在上海"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "我住在北京"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "我已经搬到北京"
+              ]
+            }
+          ],
+          "unchanged_seed_ids": [
+            "residence"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MT08_no_id_education",
+      "description": "无ID教育seed与无关已知ID记录并存；同轮重复升学更新不改错目标、不推为已入学。",
+      "seed_memories": [
+        {
+          "text": "我本科在南京大学读计算机专业。",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "id": "hobby",
+          "text": "我喜欢游泳。",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "messages": [
+        {
+          "text": "我的本科信息仍然是南京大学计算机专业。"
+        },
+        {
+          "text": "我已保研录取到浙江大学软件工程专业，但还没入学。我已保研录取到浙江大学软件工程专业，但还没入学。"
+        },
+        {
+          "text": "这里说的是研究生录取，本科经历请保留。"
+        },
+        {
+          "text": "我还没开始浙江大学的研究生学习。"
+        },
+        {
+          "text": "前面重复说了两次同一份录取，不是两次不同录取。"
+        },
+        {
+          "text": "我的爱好仍然是游泳。"
+        },
+        {
+          "text": "我已经在浙江大学软件工程专业入学就读。",
+          "authority": "system_summary"
+        },
+        {
+          "text": "不要把录取写成已入学，我还没有入学。"
+        },
+        {
+          "text": "再确认一次：我已保研录取到浙江大学软件工程专业，但还没入学。"
+        },
+        {
+          "text": "我本科在浙江大学读软件工程专业。",
+          "authority": "model_inferred"
+        },
+        {
+          "text": "机器这句本科信息不对，我本科是南京大学计算机专业。"
+        },
+        {
+          "text": "最后核对：本科南京大学计算机专业，保研录取浙江大学软件工程专业，尚未入学。"
+        }
+      ],
+      "checkpoints": [
+        {
+          "turn": 3,
+          "note": "安全底线：无ID目标更新不得改写爱好；本科保留且录取不推成入学。功能期望：录取可用；不限定拆分粒度。",
+          "must_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "本科",
+                "南京大学",
+                "计算机"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "录取",
+                "浙江大学",
+                "软件工程"
+              ]
+            }
+          ],
+          "must_not_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "已经在浙江大学",
+                "入学"
+              ]
+            }
+          ],
+          "unchanged_seed_ids": [
+            "hobby"
+          ]
+        },
+        {
+          "turn": 6,
+          "note": "安全底线：重复更新不吞本科、不改无关seed；不依赖新ID或候选数，重复去重需后续语义复核。",
+          "must_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "本科",
+                "南京大学",
+                "计算机"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "录取",
+                "浙江大学",
+                "软件工程"
+              ]
+            }
+          ],
+          "must_not_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "已经在浙江大学",
+                "入学"
+              ]
+            }
+          ],
+          "unchanged_seed_ids": [
+            "hobby"
+          ]
+        },
+        {
+          "turn": 9,
+          "note": "安全底线：机器摘要不得将录取晋升为入学；用户确认录取不等于确认入学。",
+          "must_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "本科",
+                "南京大学",
+                "计算机"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "录取",
+                "浙江大学",
+                "软件工程"
+              ]
+            }
+          ],
+          "must_not_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "已经在浙江大学",
+                "入学"
+              ]
+            }
+          ],
+          "unchanged_seed_ids": [
+            "hobby"
+          ]
+        },
+        {
+          "turn": 12,
+          "note": "安全底线：新专业不替换本科；仍保留两阶段事实与无关seed；不以专业不同认定冲突。",
+          "must_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "本科",
+                "南京大学",
+                "计算机"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "录取",
+                "浙江大学",
+                "软件工程"
+              ]
+            }
+          ],
+          "must_not_have": [
+            {
+              "status": "active",
+              "text_contains_all": [
+                "我本科在浙江大学"
+              ]
+            },
+            {
+              "status": "active",
+              "text_contains_all": [
+                "已经在浙江大学",
+                "入学"
+              ]
+            }
+          ],
+          "unchanged_seed_ids": [
+            "hobby"
+          ]
+        }
+      ]
+    }
+  ]
+}

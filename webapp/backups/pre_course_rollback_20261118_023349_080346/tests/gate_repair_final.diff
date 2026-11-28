@@ -1,0 +1,751 @@
+--- gate_before_repairs.py
++++ gate.py
+@@ -115,6 +115,7 @@
+ from dataclasses import dataclass, field
+ from uuid import uuid4
+ from difflib import SequenceMatcher
++from semantic_support import find_support, RULE_VERSION as SUPPORT_RULE_VERSION
+ 
+ # ===========================================================================
+ # 一、量表：把"谁说的""哪种话"变成分数
+@@ -252,7 +253,7 @@
+ 
+ # 拆句用
+ # 强断句：这些标点切开一定是两件事
+-_STRONG_SPLIT = re.compile(r"[。！？!?；;\n]+")
++_STRONG_SPLIT = re.compile(r"[。！？!?；;：:\n]+")
+ 
+ # 弱断句（逗号）只在后半句自带主语时才切。
+ # 原因：槽位正则以"我叫X""我今年X岁"为锚点，一旦把"我"切掉，
+@@ -286,31 +287,35 @@
+     ("名字", re.compile(
+         _CLAUSE + r"(?:我)?(?:的名字是|名字叫|名叫|叫)([^，。！？\s]{1,10})")),
+     ("住址", re.compile(
+-        _CLAUSE + r"(?:我)?(?:现在|目前|一直|还|也|就|先)?"
++        _CLAUSE + r"(?:我|用户)?(?:现在|目前|一直|还|也|就|先)?"
+         r"(?:家住在|住在|家住|家在|住)([^，。！？\s]{1,12})")),
+     # 年龄：除了"25 岁"，也认"我 26 了"这种口头更正
+     ("年龄", re.compile(
+-        _CLAUSE + r"(?:我)?(?:今年|现在)?[^0-9一二三四五六七八九十]{0,4}"
++        _CLAUSE + r"(?:我|用户)?\s*(?:今年|现在)?\s*"
+         r"(\d{1,3}|[一二三四五六七八九十]{1,3})\s*(?:岁|了|$)")),
+     # "年龄大约在二十五岁左右" 这种转述也要认，否则 AI 估的年龄对不上
+     ("年龄", re.compile(
+         r"(?:年龄|岁数)[^，。！？0-9一二三四五六七八九十]{0,8}"
+         r"(\d{1,3}|[一二三四五六七八九十]{1,3})\s*岁")),
+     ("工作", re.compile(
+-        _CLAUSE + r"(?:我)?(?:现在|目前|后来|最近|已经)?在"
++        _CLAUSE + r"(?:(?:我|用户))?(?:现在|目前|后来|最近|已经)?在"
+         r"([^，。！？\s]{1,12}?)(?:上班|工作|做)")),
+     ("学校", re.compile(
+         _CLAUSE + r"(?:我)?在([^，。！？\s]{1,12}?)(?:上学|读书|念书)")),
+     # 婚姻状态："我离婚了，现在是单身" vs "已婚" —— 换了个说法，但同一个人不可能同时成立
+-    ("婚姻", re.compile(r"(已婚|未婚|离婚|离了婚|单身|结了婚|结婚)")),
++    ("婚姻", re.compile(
++        r"(没有结婚|还没结婚|没结婚|离了婚|离婚|未婚|单身|已婚|结了婚|结婚)")),
+     # 饮酒：同样的"同一个人不可能既喝又不喝"，但换个说法就抓不到
+-    ("饮酒", re.compile(r"([不没])?喝(?:点|些)?(?:酒|啤酒|白酒|红酒|洋酒)")),
++    ("饮酒", re.compile(
++        r"(?<!喜欢)(?<!不喜欢)(?<!讨厌)(?:(从来不|一直不|不))?"
++        r"喝(?:点|些)?(?:酒|啤酒|白酒|红酒|洋酒)")),
+     # 升学：保研到复旦 / 考上清华 / 录取到北大
+     ("学校", re.compile(
+         r"(?:保研|保送|考上|考取|录取)(?:到|去|进)?([^，。！？\s]{2,10})")),
+-    # 所在城市：必须有方位词打头，避免"杭州东站"这类误抽
+-    ("所在城市", re.compile(
+-        r"(?:住在|家住|搬到|搬来|搬去|常驻|定居|在|到|去)\s*(" + _CITY_ALT + r")")),
++    # 居住地：只匹配居住/迁居表达，不把"去上海旅游"当成搬家。
++    # 工作地点由"工作"槽位单独匹配，避免住址和出差目的地互相覆盖。
++    ("居住地", re.compile(
++        r"(?:住在|家住|搬到|搬来|搬去|常驻|定居)\s*(" + _CITY_ALT + r")")),
+ )
+ 
+ # 强谓词：两句话共享这些词，就认为在说同一件事，
+@@ -374,6 +379,8 @@
+     # 调用方必须按这个字段更新本子，不能只改 text 不管 status——
+     # 否则会出现"Decision 说 active、本子里还是 pending"的两套状态。
+     status_after: str | None = None
++    # 用户明确确认一条机器来源的待确认记忆后，调用方应更新来源。
++    authority_after: str | None = None
+ 
+     # 合并时要不要把候选原文写进目标。
+     # 大部分合并要写（"我叫刘冠宏啊"→"我叫刘冠宏"），
+@@ -382,6 +389,12 @@
+ 
+     # 用户改口时，被替换掉的旧说法。调用方可以拿它写变更历史。
+     superseded_text: str | None = None
++    # 候选原文仍在 text；合并复合 active 记录时，持久化必须使用此字段，
++    # 保留本次没有更正的独立事实。None 表示直接使用 text。
++    storage_text: str | None = None
++    support_rules: tuple[str, ...] = ()
++    support_source_ids: tuple[str, ...] = ()
++    unsupported_additions: tuple[str, ...] = ()
+ 
+     @property
+     def injected(self) -> bool:
+@@ -392,6 +405,20 @@
+ # ===========================================================================
+ # 五、打分
+ # ===========================================================================
++
++def resolve_merge_target(book: list[dict], decision: Decision) -> dict | None:
++    """ID优先；无ID/本批临时ID仅在旧文本唯一命中时兜底，不选第一条。"""
++    if decision.target_id is not None:
++        matches = [mem for mem in book if mem.get("id") == decision.target_id]
++        if matches:
++            return matches[0] if len(matches) == 1 else None
++        if not str(decision.target_id).startswith("__tmp_"):
++            return None
++    if decision.target_text is None:
++        return None
++    matches = [mem for mem in book if mem.get("text") == decision.target_text]
++    return matches[0] if len(matches) == 1 else None
++
+ 
+ def _clean(text: str) -> str:
+     """去掉首尾空白和标点，用于判断。"""
+@@ -542,7 +569,7 @@
+     return round(0.5 * st + 0.5 * gr, 6), st, gr
+ 
+ 
+-def classify_type(text: str) -> tuple[str, float, str]:
++def classify_type(text: str, authority: str = "user_stated") -> tuple[str, float, str]:
+     """内容类型。返回 (类型名, 分数, 中文说明)。
+ 
+     优先级：临时/假设 > 长期身份 > 偏好 > 一次性的事 > 兜底
+@@ -551,8 +578,15 @@
+     if _is_filler(text):
+         return "tentative", *CONTENT_TYPE["tentative"]
+ 
++    # 用户确认的政策：机器推断的认识性不确定（可能/也许等）
++    # 不等于假设或临时情绪。仍需在后续检查依据，不能直接生效。
++    epistemic = {"可能", "也许", "好像", "大概"}
++    type_cues = (
++        tuple(cue for cue in _TENTATIVE_CUES if cue not in epistemic)
++        if authority not in USER_SOURCES else _TENTATIVE_CUES
++    )
+     # 1. 临时/假设优先，防止"如果我是猫"被当设定
+-    if any(c in text for c in _TENTATIVE_CUES):
++    if any(c in text for c in type_cues):
+         return "tentative", *CONTENT_TYPE["tentative"]
+ 
+     # 2. 长期身份
+@@ -654,15 +688,63 @@
+         if slot == "年龄":
+             raw = _cn_to_int(raw)
+         if slot == "饮酒":
+-            raw = "不喝" if raw in ("不", "没") else "喝"
++            # “没喝”通常是某次未发生，不等同于“从来不喝”的长期习惯。
++            # 正则从“喝”起匹配时也不能忽略其紧邻的否定词。
++            if body[:m.start()].endswith(("没", "没有", "未")):
++                continue
++            raw = "不喝" if raw in ("不", "从来不", "一直不") else "喝"
+         if slot == "婚姻":
++            # "不打算结婚"表达的是计划，不是当前婚姻状态。
++            start = m.start(1)
++            prefix = body[max(0, start - 6):start]
++            if raw == "结婚" and any(cue in prefix for cue in ("不想", "不打算", "不准备", "计划")):
++                continue
+             raw = {
++                "没有结婚": "未婚", "还没结婚": "未婚", "没结婚": "未婚",
+                 "离婚": "离婚", "离了婚": "离婚",
+                 "单身": "未婚", "未婚": "未婚",
+                 "已婚": "已婚", "结婚": "已婚", "结了婚": "已婚",
+             }.get(raw, raw)
+         found.setdefault(slot, raw)
++    # 有限的领域词表：只支持明确的自述日常饮用/戒除，不把一次饮用、
++    # 喜欢口味或他人的行为当成用户的现行习惯。不是通用语义理解。
++    coffee = _coffee_habit(text)
++    if coffee is not None:
++        found["咖啡习惯"] = coffee
++    color = _favorite_color(text)
++    if color is not None:
++        found["最喜欢颜色"] = color
+     return found
++
++
++def _coffee_habit(text: str) -> str | None:
++    clauses = re.split(r"[，,。！？!?；;]", (text or "").strip())
++    for clause in clauses:
++        if re.fullmatch(r"(?:我|用户)(?:现在|已经|最近)?(?:戒咖啡了|戒掉咖啡了|不再喝咖啡了|不喝咖啡了)", clause):
++            return "已停止"
++        # 先有频率，再明确饮用；不接受“每天想喝/喜欢喝/没喝”等。
++        if re.fullmatch(
++            r"(?:我|用户)(?:现在|目前)?(?:每天|天天|每周)(?:早上|早晨|上午|下午|晚上)?"
++            r"(?:都)?(?:要|会)?喝(?:一杯|两杯|几杯|点|些)?(?:咖啡|美式|拿铁|卡布奇诺|浓缩咖啡)(?:咖啡)?",
++            clause,
++        ):
++            return "日常饮用"
++    return None
++
++
++def _favorite_color(text: str) -> str | None:
++    # 仅限显式最喜欢颜色，不能把最常穿、衣服颜色当成偏好变化。
++    colors = r"红色|橙色|黄色|绿色|蓝色|紫色|黑色|白色|灰色|粉色|墨绿|深蓝|浅蓝"
++    for clause in re.split(r"[，,。！？!?；;]", (text or "").strip()):
++        match = re.fullmatch(
++            r"(?:我|用户)(?:现在|一直|仍然|还是)?最喜欢的颜色(?:是|还是)(" + colors + r")(?:啊|呀|呢)?",
++            clause,
++        )
++        if not match:
++            match = re.fullmatch(r"(" + colors + r")(?:还是|仍然是|是)我最喜欢的(?:颜色)?", clause)
++        if match:
++            return match.group(1)
++    return None
+ 
+ 
+ def _slot_conflict_value(a: str, b: str) -> bool:
+@@ -682,12 +764,49 @@
+     return True
+ 
+ 
++def _known_subject(text: str) -> str | None:
++    """有限主体保护：区分用户本人和明确的亲友，未知主体不猜测。"""
++    relative = re.match(r"^(?:我|用户)(?:的)?(朋友|同事|室友|妈妈|爸爸|父亲|母亲|姐姐|哥哥|弟弟|妹妹|妻子|丈夫|女儿|儿子|工作伙伴)", text.strip())
++    if relative:
++        return "other:" + relative.group(1)
++    if re.match(r"^(?:我|用户)(?!们)", text.strip()):
++        return "self"
++    return None
++
++
++def _different_known_subjects(new: str, old: str) -> bool:
++    a, b = _known_subject(new), _known_subject(old)
++    return a is not None and b is not None and a != b
++
++
++def _explicit_work_location_conflict(new: str, old: str) -> bool:
++    pattern = r"^(?:我|用户)(?:目前|现在)(?P<exclusive>只|仅)?在(?P<place>[^，,。；;]{1,12})(?:工作|上班)$"
++    x, y = re.fullmatch(pattern, new.strip()), re.fullmatch(pattern, old.strip())
++    # 仅登记的互异城市名可作不相容地点对照。不同字符串并不保证
++    # 地点互斥（上海浦东属于上海）；层级/别名/未知地名不作证明。
++    cities = {"北京", "上海", "杭州", "广州", "深圳", "成都", "武汉", "南京", "西安", "天津", "重庆"}
++    return bool(x and y and (x.group("exclusive") or y.group("exclusive"))
++                and x.group("place") in cities and y.group("place") in cities
++                and x.group("place") != y.group("place"))
++
++
++def _unproven_work_location_difference(new: str, old: str) -> bool:
++    """工作地点可多值；机器不能补入同时、唯一工作地等排他前提。"""
++    a, b = _extract_slots(new), _extract_slots(old)
++    different = {key for key in a.keys() & b.keys() if a[key] != b[key]}
++    if different != {"工作"}:
++        return False
++    return not _explicit_work_location_conflict(new, old)
++
++
+ def _slot_conflicts(new: str, old: str) -> bool:
+     """只看槽位层：同一个槽位出现冲突取值。
+ 
+     注意这一层**不需要相似度**。"我住在杭州" 和 "我住在乌鲁木齐"
+     相似度只有 0.5，但它们是同一个槽位的冲突取值。
+     """
++    if _different_known_subjects(new, old):
++        return False
+     slots_new = _extract_slots(new)
+     slots_old = _extract_slots(old)
+     for slot, value_new in slots_new.items():
+@@ -695,6 +814,70 @@
+         if value_old and _slot_conflict_value(value_new, value_old):
+             return True
+     return False
++
++
++def _same_slot_value(new: str, old: str) -> bool:
++    """两句话是否包含取值完全一致的同一事实槽位。"""
++    slots_new = _extract_slots(new)
++    slots_old = _extract_slots(old)
++    return any(slots_old.get(slot) == value for slot, value in slots_new.items())
++
++
++def _would_drop_facts(new: str, old: str) -> bool:
++    """保守防止部分重申覆盖复合记录；不推断未解析的剩余分句已获确认。"""
++    new_slots, old_slots = _extract_slots(new), _extract_slots(old)
++    if any(new_slots.get(key) != value for key, value in old_slots.items()):
++        return True
++    parts = lambda text: [p for p in re.split(r"[，,。；;]", text) if p.strip()]
++    return len(parts(old)) > len(parts(new))
++
++
++def _full_derived_confirmation(text: str, memory: dict) -> bool:
++    """只对带增强标记的pending识别整句确认，不以模糊相似度代替。"""
++    if memory.get("status") != "pending" or not memory.get("unsupported_additions"):
++        return False
++    def normalized(value: str) -> str:
++        value = re.sub(r"^(?:用户|我)(?:可能|也许|好像|大概)?", "我", value.strip())
++        return _clean(value)
++    return normalized(text) == normalized(memory.get("text", ""))
++
++
++def _partial_derived_confirmation(text: str, memory: dict) -> bool:
++    """带未证实增强的pending，不能仅凭相似度或部分槽位整体转正。"""
++    return bool(memory.get("status") == "pending" and memory.get("unsupported_additions")) and not _full_derived_confirmation(text, memory)
++
++
++def _education_progression(new: str, old: str) -> bool:
++    """有限的本科→明确保研关系；阶段共存，不推断已开始研究生就读。"""
++    bachelor = any(
++        re.fullmatch(r"(?:我|用户)在[^，,。；;]{2,16}(?:读|念)本科(?:了)?", clause.strip())
++        for clause in re.split(r"[，,。；;]", old)
++    )
++    admitted = re.match(r"^(?:我|用户)(?:已经|刚刚|刚)?保研到[^，,。；;了]{2,12}了(?:[，,。；;]|$)", new.strip())
++    # 否定、计划、他人、拒绝录取不归入已获录取的教育进展。
++    return bool(bachelor and admitted and not any(cue in new for cue in ("没有", "没去", "没保", "不去", "取消", "拒绝", "假如", "如果")))
++
++
++def _preserve_unrelated_active_facts(new: str, old: str) -> str:
++    """仅合并已生效复合记录：替换相关分句，保留独立的其他事实。
++
++    不将 pending 的未确认分句混入用户事实。未解析分句宁保留，避免
++    静默丢失；这仍是标点/槽位启发式，不声称任意复句均可原子化。
++    """
++    clauses = [part.strip() for part in re.split(r"[，,。；;]", old) if part.strip()]
++    if len(clauses) < 2:
++        return new
++    new_slots = _extract_slots(new)
++    kept = []
++    for clause in clauses:
++        shared_slots = set(new_slots) & set(_extract_slots(clause))
++        related = bool(shared_slots) or (
++            _topic_related(new, clause, similarity(new, clause))
++            and _semantic_contradiction(new, clause)
++        )
++        if not related and not _is_restatement(new, clause):
++            kept.append(clause)
++    return "，".join([*kept, new]) if kept else new
+ 
+ 
+ def _extract_preference(text: str) -> tuple[str | None, str | None]:
+@@ -733,6 +916,9 @@
+     后半段只是补充说明，不是在改口，应该合并而不是新增。
+     """
+     a, b = (cand or "").strip(), (mem or "").strip()
++    color = _favorite_color(a)
++    if color is not None and color == _favorite_color(b):
++        return True
+     if len(_clean(b)) < 4:
+         return False
+ 
+@@ -767,13 +953,13 @@
+ def _topic_related(new: str, old: str, sim: float) -> bool:
+     """这两句是不是在聊同一件事（判断矛盾之前必须过这一关）。
+ 
+-    两条路：
+-      1. 字面够像（>= CONFLICT_SIM）
++    三条启发式路径：
++      1. 字面相似度达到 CONFLICT_SIM
+       2. 共享强谓词（养/住/结婚/上班/工作）
+-
+-    第 2 条是 v5 修正的重点。原来只有第 1 条，
+-    于是"我在北京工作"和"用户常驻上海"（相似度 0.12）永远碰不上，
+-    矛盾检测形同虚设。
++      3. 共享内容双字片段
++
++    第 2、3 条用于召回改述，但共享片段可能造成误关联，
++    因此它们只提供候选关系，不等于已证明语义矛盾。
+     """
+     if sim >= CONFLICT_SIM:
+         return True
+@@ -793,6 +979,16 @@
+        对象相同 → 看极性。
+     2. 兜底层：极性相反即冲突。
+     """
++    # 某次“没喝酒”不能否定长期饮酒/不饮酒习惯；相同主题也不能
++    # 绕过时间范围的限制。两者均可保留，不自动覆盖。
++    episode = r"(?:没|没有|未)喝(?:酒|啤酒|白酒|红酒)"
++    if re.search(episode, new) or re.search(episode, old):
++        return False
++    # 已有明确类型化的相同槽位，不再让无关分句的否定词翻转结论。
++    if _coffee_habit(new) is not None and _coffee_habit(new) == _coffee_habit(old):
++        return False
++    if _favorite_color(new) is not None and _favorite_color(new) == _favorite_color(old):
++        return False
+     _, obj_new = _extract_preference(new)
+     _, obj_old = _extract_preference(old)
+     if obj_new and obj_old:
+@@ -807,15 +1003,14 @@
+ def is_contradiction(new: str, old: str) -> bool:
+     """两句是不是在说同一件事但结论相反（槽位层 + 语义层）。
+ 
+-    ⚠️ 这只是个便利函数。gate_one() 里槽位层和语义层是**分开处理**的：
+-       槽位冲突不看相似度（换名字会让相似度跌破门槛），
+-       语义冲突才需要相似度兜底。
++    gate_one() 与此函数共用话题关联启发式。槽位冲突不看相似度；
++    语义冲突则先用字面相似度、强谓词或共享内容片段召回相关候选。
++    这些规则仍不是完整的自然语言语义理解。
+     """
+     if _slot_conflicts(new, old):
+         return True
+-    if similarity(new, old) < CONFLICT_SIM:
+-        return False
+-    return _semantic_contradiction(new, old)
++    sim = similarity(new, old)
++    return _topic_related(new, old, sim) and _semantic_contradiction(new, old)
+ 
+ 
+ # ===========================================================================
+@@ -831,9 +1026,13 @@
+     后半句丢了主语，槽位正则（以"我叫X"为锚）认不出来，
+     改口就变成了新增，记忆库里同时存在三个"名字"。
+ 
+-    现在只有后半句自己带主语（我/你/他/用户…）才切，
+-    否则整句连在一起，主语还在，槽位认得出来。
+-    """
++    现在后半句有显式主语，或以"在…"开始工作/学习分句时才切；
++    其他无主语片段仍与前句合并，尽量保留上下文。
++    """
++    # 显式假设的作用域延续至强句界，不能将逗号后的结论拆为事实。
++    # 对复杂转折宁保守不写入，不声称已经理解任意条件句。
++    if re.match(r"^\s*(?:如果|假如|假设|要是|万一|假装|想象)", segment or ""):
++        return [segment.strip()]
+     parts = re.split(r"[，,]", segment or "")
+     if len(parts) <= 1:
+         return [segment] if segment and segment.strip() else []
+@@ -842,7 +1041,33 @@
+     current = parts[0]
+     for nxt in parts[1:]:
+         head = (nxt or "").strip()
+-        if head.startswith(_SUBJECTS):
++        # 独立寒暄/接话词不构成记忆候选；只有后面确有内容时才略去。
++        if current.strip() in {"你好", "对", "对了", "等等", "我刚才说错了", "我说错了", "刚才说错了"} and head:
++            current = nxt
++            continue
++        # 除了显式主语，"在…上班/工作/上学"也是常见的省略主语新分句。
++        # 例如"我搬到成都了，在一家游戏公司做美术"应拆成住址和工作两条，
++        # 否则一个候选合并两件事，后续改工作可能覆盖住址文本。
++        # "不在北京了，也没在上海，我搬去西安了"是一次住址更正：
++        # 前两段只有否定旧地点，最后一段才提供新地点。整体保留，避免
++        # 另写一条否定事实为 active，或把旧地覆盖成不完整的否定句。
++        residence_correction = (
++            head.startswith(("我搬", "我迁", "我住"))
++            and ("不在" in current or "没在" in current)
++            and ("也没在" in current or "也不在" in current)
++        )
++        # 明确自述之后的“今年25岁”是独立年龄事实；只在可确认
++        # 主语为用户本人的句式后补“我”，不把父母/朋友的年龄移给用户。
++        omitted_self_age = (
++            re.match(r"^我(?:叫|的名字|住在|今年)", current)
++            and re.fullmatch(r"今年\s*(?:\d{1,3}|[一二三四五六七八九十]{1,3})\s*岁(?:了)?", head)
++        )
++        independent_activity = re.match(r"^在[^，,。！？]{1,20}(?:上班|工作|做|上学|读书|念书)", head)
++        if omitted_self_age:
++            out.append(current)
++            current = "我" + head
++            continue
++        if (head.startswith(_SUBJECTS) or independent_activity) and not residence_correction:
+             out.append(current)
+             current = nxt
+         else:
+@@ -904,8 +1129,10 @@
+             f"未知的 authority: {authority!r}，可选值：{', '.join(AUTHORITY)}"
+         )
+ 
++    # 所有关系匹配（包括高相似度合并）都不得跨越明确不同的主体。
++    memories = [m for m in memories if not _different_known_subjects(text, m.get("text", ""))]
+     a_score, a_label = AUTHORITY[authority]
+-    ctype, t_score, t_label = classify_type(text)
++    ctype, t_score, t_label = classify_type(text, authority)
+     ev, st, gr = evidence_score(text)
+ 
+     # ================= 关系分：分两层算 =================
+@@ -946,13 +1173,35 @@
+     # 判决会看谁排前面而翻转。
+     active_hits = [i for i in hit_idx if memories[i].get("status") == "active"]
+ 
++    # 用户确认 pending：同一事实槽位取值一致，即使原文改写导致字符相似度低，
++    # 也应转正。冲突项不在这里处理，避免把用户提出的相反取值误当确认。
++    pending_confirmations = [
++        i for i, mem in enumerate(memories)
++        if authority in USER_SOURCES
++        and mem.get("status") == "pending"
++        and mem.get("authority", "user_stated") not in USER_SOURCES
++        and i not in hit_set
++        and not _would_drop_facts(text, mem.get("text", ""))
++        and not _partial_derived_confirmation(text, mem)
++        and (
++            _same_slot_value(text, mem.get("text", ""))
++            or _full_derived_confirmation(text, mem)
++            or scores[i] >= MERGE_SIM
++        )
++    ]
++
+     # ---- 重申：跟某条已生效记忆几乎一样、且跟谁都不冲突 ----
+     reaffirm = [
+         i for i in range(len(memories))
+         if i not in hit_set
+         and memories[i].get("status") == "active"
++        and not _would_drop_facts(text, memories[i].get("text", ""))
+         and (scores[i] >= MERGE_SIM or _is_restatement(text, memories[i].get("text", "")))
+     ]
++
++    support_rules: tuple[str, ...] = ()
++    support_source_ids: tuple[str, ...] = ()
++    unsupported_additions: tuple[str, ...] = ()
+ 
+     def base(
+         route: str,
+@@ -960,8 +1209,10 @@
+         reason: str,
+         target: dict | None = None,
+         status_after: str | None = None,
++        authority_after: str | None = None,
+         replace_text: bool = True,
+         superseded_text: str | None = None,
++        storage_text: str | None = None,
+     ) -> Decision:
+         return Decision(
+             text=text,
+@@ -981,8 +1232,18 @@
+             target_text=(target or best_mem or {}).get("text"),
+             target_status=(target or best_mem or {}).get("status"),
+             status_after=status_after,
++            authority_after=authority_after,
+             replace_text=replace_text,
+             superseded_text=superseded_text,
++            support_rules=support_rules,
++            support_source_ids=support_source_ids,
++            unsupported_additions=unsupported_additions,
++            storage_text=(storage_text if storage_text is not None else (
++                _preserve_unrelated_active_facts(text, target.get("text", ""))
++                if route == "merge" and replace_text and target
++                and target.get("status") == "active" and superseded_text is not None
++                else None
++            )),
+         )
+ 
+     # ---- 问题一：这话有料吗？（硬门槛，最先问，最便宜）----
+@@ -1020,19 +1281,48 @@
+         user_pairs = [
+             (score, mem.get("text", "")) for score, mem in zip(scores, memories)
+             if mem.get("authority", "user_stated") in USER_SOURCES
++            and mem.get("status", "active") == "active"
+         ]
+         ground_sim = max((sc for sc, _ in user_pairs), default=0.0)
+-        # "有依据"不等于"字面像"。AI 的总结换了说法（"用户在学吉他" vs
+-        # "我最近在学吉他"），相似度只有 0.36，但它确实有依据。
+-        # 只要跟用户说过的任何一句共享实词，就算有依据。
+-        grounded = any(
+-            sc >= GROUND_MIN or _shared_topic(text, mem_text)
+-            for sc, mem_text in user_pairs
+-        )
++        # "有依据"的判定方式要在 reason 里说清楚：字符相似度达门槛，
++        # 或只命中共享关键词。后一种是弱启发式，不冒充相似度分数。
++        similarity_matches = [(sc, mem_text) for sc, mem_text in user_pairs if sc >= GROUND_MIN]
++        keyword_matches = [
++            (sc, mem_text) for sc, mem_text in user_pairs
++            if _shared_topic(text, mem_text)
++        ]
++        semantic_support = [
++            (mem, support)
++            for mem in memories
++            if mem.get("authority", "user_stated") in USER_SOURCES
++            and mem.get("status", "active") == "active"
++            for support in find_support(text, mem.get("text", ""))
++        ]
++        support_rules = tuple(sorted({f"{support.rule_id}@{SUPPORT_RULE_VERSION}" for _, support in semantic_support}))
++        support_source_ids = tuple(sorted({str(mem["id"]) for mem, _ in semantic_support if mem.get("id") is not None}))
++        unsupported_additions = tuple(sorted({addition for _, support in semantic_support for addition in support.unsupported}))
++        grounded = bool(similarity_matches or keyword_matches or semantic_support)
++        grounding_basis = (
++            f"字符相似度达到门槛（{max(sc for sc, _ in similarity_matches):.2f}）"
++            if similarity_matches else (
++                "共享关键词（弱匹配）" if keyword_matches else "无字符/共享关键词支持"
++            )
++        )
++
++        if semantic_support:
++            grounding_basis += f"；有限关联规则 {', '.join(support_rules)}（只送审、不证明蕴含）"
++            grounding_basis += f"；未获证实的增强：{'、'.join(unsupported_additions)}"
+ 
+         # (a) 跟用户说的矛盾 → 人工确认
+-        if active_hits or hit_idx:
+-            i = (active_hits or hit_idx)[0]
++        user_conflicts = [
++            i for i in range(len(memories))
++            if (i in hit_set or _explicit_work_location_conflict(text, memories[i].get("text", "")))
++            and memories[i].get("authority", "user_stated") in USER_SOURCES
++            and memories[i].get("status", "active") == "active"
++            and not _unproven_work_location_difference(text, memories[i].get("text", ""))
++        ]
++        if user_conflicts:
++            i = user_conflicts[0]
+             mem_c = memories[i]
+             return base(
+                 "conflict", "conflict",
+@@ -1042,10 +1332,15 @@
+                 target=mem_c,
+             )
+ 
++        # 用户确认的政策是“有依据才送审”；空库或只有机器记录并非依据。
++        if not user_pairs:
++            return base(
++                "discard", "discarded",
++                f"本子里没有用户亲口说过的已生效内容可核对；「{a_label}」无依据，丢弃",
++            )
++
+         # (b) 跟用户说的差太远 → 当它瞎猜，直接丢
+-        # 前提是库里真有用户说过的话可对照；一条都没有就谈不上"差距过大"，
+-        # 落进下面的待确认，不静默丢东西。
+-        if user_pairs and not grounded:
++        if not grounded:
+             return base(
+                 "discard", "discarded",
+                 f"「{a_label}」的内容跟用户说过的任何话都对不上"
+@@ -1056,11 +1351,27 @@
+         # (c) 有依据，但 AI 推的也不能直接记
+         return base(
+             "review", "pending",
+-            f"「{a_label}」的内容和用户说过的对得上（相似度 {ground_sim:.2f}），"
+-            f"但 AI 推的不能直接进记忆库，先不生效，等人确认",
++            f"「{a_label}」的内容和用户说过的话相关（{grounding_basis}；"
++            f"最佳字符相似度 {ground_sim:.2f}），但 AI 推断不能直接生效，先等确认",
+         )
+ 
+     # ================= 下面只处理用户亲口说的话 =================
++
++    education_targets = [
++        memory for memory in memories
++        if memory.get("status") == "active"
++        and memory.get("authority", "user_stated") in USER_SOURCES
++        and _education_progression(text, memory.get("text", ""))
++    ]
++    if len(education_targets) == 1:
++        previous = education_targets[0]
++        already_recorded = _clean(text) in _clean(previous.get("text", ""))
++        return base(
++            "merge", "active", "用户补充明确的保研录取，合并教育经历并保留本科阶段；不把录取推为已入学",
++            target=previous, status_after="active", authority_after=authority,
++            superseded_text=previous.get("text") if not already_recorded else None,
++            storage_text=(previous.get("text", "") if already_recorded else previous.get("text", "").rstrip("，,。；;") + "，" + text),
++        )
+ 
+     # ---- 问题四：跟已生效的说法不一样 → 以最新为准，旧说法留档 ----
+     if active_hits:
+@@ -1073,7 +1384,20 @@
+             f"（{how}），以最新为准，旧说法留档",
+             target=mem_c,
+             status_after="active",
++            authority_after=authority,
+             superseded_text=mem_c.get("text"),
++        )
++
++    # 用户用自己的话确认机器生成的待审核记录，转正并更新来源。
++    if pending_confirmations:
++        i = pending_confirmations[0]
++        mem_p = memories[i]
++        return base(
++            "merge", "active",
++            f"用户确认了待确认的「{mem_p.get('text')}」，这条转为用户已确认",
++            target=mem_p,
++            status_after="active",
++            authority_after="user_confirmed",
+         )
+ 
+     # ---- 问题五：这是在重申已经生效的说法吗？----
+@@ -1086,23 +1410,32 @@
+             f"是在重申已经生效的说法，更新那一条",
+             target=mem_r,
+             status_after="active",
++            authority_after=authority,
+         )
+ 
+     # ---- 问题六：跟"还在等人处理"的说法不一样 → 用户说了算 ----
+     if hit_idx:
+         i = hit_idx[0]
+         mem_c = memories[i]
++        if _partial_derived_confirmation(text, mem_c):
++            return base("write", "active", "用户仅说明推断中的部分内容，另存明确自述，原增强推断继续待确认")
+         return base(
+             "merge", "active",
+             f"用户改口了：之前记的「{mem_c.get('text')}」改成了「{text}」，"
+             f"以最新为准，旧说法留档",
+             target=mem_c,
+             status_after="active",
++            authority_after=authority,
+             superseded_text=mem_c.get("text"),
+         )
+ 
+     # ---- 问题七：以前记过吗？----
+     if best_sim >= MERGE_SIM and best_mem is not None:
++        if _would_drop_facts(text, best_mem.get("text", "")) or _partial_derived_confirmation(text, best_mem):
++            return base(
++                "write", "active",
++                "用户仅重申部分事实，原复合记录保留，另存用户明确陈述，避免丢失未确认内容",
++            )
+         target_status = best_mem.get("status")
+ 
+         if target_status == "conflict":
+@@ -1191,25 +1524,24 @@
+                 "authority": authority,
+             })
+         elif d.route == "merge":
+-            # v3：target_id 可能是本次调用内部生成的临时 id。
+-            # 调用方拿到后不能直接拿去自己的存储里找，要用 target_text 兜底。
+-            # 这里只在 target_id 非空时匹配，避免 v2 那个
+-            # "mem.get('id') == None 命中第一条无 id 记录" 的改错条 bug。
+-            target_id = d.target_id
+-            if target_id is not None:
+-                for mem in working:
+-                    if mem.get("id") == target_id:
+-                        if d.replace_text:
+-                            mem["text"] = d.text
+-                        if d.status_after:
+-                            mem["status"] = d.status_after
+-                        break
++            mem = resolve_merge_target(working, d)
++            if mem is not None:
++                if d.replace_text:
++                    mem["text"] = d.storage_text if d.storage_text is not None else d.text
++                if d.status_after:
++                    mem["status"] = d.status_after
++                if d.authority_after:
++                    mem["authority"] = d.authority_after
++                if mem.get("status") == "active":
++                    mem["unsupported_additions"] = []
+         elif d.route in ("review", "conflict"):
+             working.append({
+                 "id": _tmp_id(len(working)),
+                 "text": d.text,
+                 "status": d.status,
+                 "authority": authority,
++                "unsupported_additions": list(d.unsupported_additions),
++                "support_rules": list(d.support_rules),
+             })
+ 
+     return decisions
+@@ -1316,20 +1648,27 @@
+                     "turn": turn,
+                 })
+             elif d.route == "merge":
+-                for mem in book:
+-                    if mem["id"] == d.target_id:
+-                        if d.replace_text:
+-                            mem["text"] = d.text
+-                        mem["turn"] = turn
+-                        if d.status_after:
+-                            mem["status"] = d.status_after
+-                        break
++                mem = resolve_merge_target(book, d)
++                if mem is not None:
++                    if d.replace_text:
++                        mem["text"] = d.storage_text if d.storage_text is not None else d.text
++                    mem["turn"] = turn
++                    if d.status_after:
++                        mem["status"] = d.status_after
++                    if d.authority_after:
++                        mem["authority"] = d.authority_after
++                    if mem.get("status") == "active":
++                        mem["unsupported_additions"] = []
++                else:
++                    raise ValueError("merge目标不存在或不唯一，演示停止以避免改错记录")
+             elif d.route in ("review", "conflict"):
+                 book.append({
+                     "id": f"m_{len(book)+1:03d}",
+                     "text": d.text,
+                     "status": d.status,
+                     "authority": d.authority_key,
++                    "unsupported_additions": list(d.unsupported_additions),
++                    "support_rules": list(d.support_rules),
+                     "turn": turn,
+                 })
+ 

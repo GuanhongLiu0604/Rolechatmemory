@@ -1,0 +1,958 @@
+{
+  "version": "v5-blind",
+  "note": "已剥离 expected 与 rationale 及描述，供独立审核使用",
+  "cases": [
+    {
+      "id": "V5-01",
+      "messages": [
+        {
+          "text": "我现在改名字了，叫刘冠宇"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我叫刘冠宏",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-02",
+      "messages": [
+        {
+          "text": "我上个月搬到成都了，以后都住成都"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我住在杭州",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-03",
+      "messages": [
+        {
+          "text": "我昨天过完生日了，今年 26 了"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我今年 25 岁",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-04",
+      "messages": [
+        {
+          "text": "我换工作了，现在在一家互联网公司做产品经理"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我在一家银行做柜员",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-05",
+      "messages": [
+        {
+          "text": "我保研到复旦了，九月份去复旦读研一"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我在浙江大学读本科",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-06",
+      "messages": [
+        {
+          "text": "我现在闻见香菜就想吐，特别讨厌"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我喜欢吃香菜",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-07",
+      "messages": [
+        {
+          "text": "最近开始跑步了，居然有点上瘾，现在挺喜欢的"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我讨厌跑步",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-08",
+      "messages": [
+        {
+          "text": "我想清楚了，不考研了，直接找工作"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我打算考研",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-09",
+      "messages": [
+        {
+          "text": "我家猫还是叫咪咪，没改名啊"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我的猫叫咪咪",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-10",
+      "messages": [
+        {
+          "text": "我叫刘冠宏，刘是文刀刘，冠是冠军的冠，宏是宏大的宏"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我叫刘冠宏",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-11",
+      "messages": [
+        {
+          "text": "我今年其实 29"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "用户今年 30 岁",
+          "status": "pending",
+          "authority": "system_summary"
+        }
+      ]
+    },
+    {
+      "id": "V5-12",
+      "messages": [
+        {
+          "text": "我离婚了，现在是单身"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "用户是已婚状态",
+          "status": "conflict",
+          "authority": "model_inferred"
+        }
+      ]
+    },
+    {
+      "id": "V5-13",
+      "messages": [
+        {
+          "text": "我戒咖啡了，现在早上改喝豆浆"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我每天早上都要喝一杯美式",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-14",
+      "messages": [
+        {
+          "text": "我最近在学吉他"
+        },
+        {
+          "text": "用户在学吉他，已经坚持了一段时间",
+          "authority": "system_summary"
+        }
+      ],
+      "seed_memories": []
+    },
+    {
+      "id": "V5-15",
+      "messages": [
+        {
+          "text": "用户可能对技术类的工作比较有兴趣",
+          "authority": "model_inferred"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我在杭州做前端开发",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-16",
+      "messages": [
+        {
+          "text": "用户喜欢户外运动",
+          "authority": "model_inferred"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我每周都去爬一次山",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-17",
+      "messages": [
+        {
+          "text": "用户近期主要精力放在英语考试准备上",
+          "authority": "system_summary"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我最近在准备雅思，目标是七分",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-18",
+      "messages": [
+        {
+          "text": "用户的工作需要长期画图，可能对绘画有兴趣",
+          "authority": "model_inferred"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我在一家游戏公司做美术",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-19",
+      "messages": [
+        {
+          "text": "用户性格偏内向",
+          "authority": "model_inferred"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我不太喜欢跟陌生人说话",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-20",
+      "messages": [
+        {
+          "text": "用户住在杭州，养了一只柯基",
+          "authority": "system_summary"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我住在杭州",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "id": "m_002",
+          "text": "我养了一只柯基",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-21",
+      "messages": [
+        {
+          "text": "用户近期有出境旅游的计划",
+          "authority": "model_inferred"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我在攒钱，想去日本玩",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-22",
+      "messages": [
+        {
+          "text": "用户刚刚经历了职业变动",
+          "authority": "system_summary"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我上个月刚换了工作",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-23",
+      "messages": [
+        {
+          "text": "用户常驻上海，在浦东上班",
+          "authority": "system_summary"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我在北京工作",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-24",
+      "messages": [
+        {
+          "text": "用户家里没有养宠物",
+          "authority": "model_inferred"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我养了一只猫",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-25",
+      "messages": [
+        {
+          "text": "用户目前是单身",
+          "authority": "system_summary"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我已经结婚了",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-26",
+      "messages": [
+        {
+          "text": "用户年龄大约在二十五岁左右",
+          "authority": "model_inferred"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我今年 32 岁",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-27",
+      "messages": [
+        {
+          "text": "用户平时喜欢喝点啤酒",
+          "authority": "model_inferred"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我不喝酒",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-28",
+      "messages": [
+        {
+          "text": "用户是医学生",
+          "authority": "system_summary"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我在读计算机专业",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-29",
+      "messages": [
+        {
+          "text": "用户在乙公司上班",
+          "authority": "system_summary"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我在甲公司上班",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "id": "m_002",
+          "text": "我在乙公司上班",
+          "status": "discarded",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-30",
+      "messages": [
+        {
+          "text": "用户在大学教高等数学，教了十年",
+          "authority": "model_inferred"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我养了一只叫咪咪的猫",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-31",
+      "messages": [
+        {
+          "text": "用户曾在南极科考站工作过两年",
+          "authority": "system_summary"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我在杭州做会计",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-32",
+      "messages": [
+        {
+          "text": "用户是资深潜水爱好者，常去东南亚潜水",
+          "authority": "model_inferred"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我平时喜欢看小说",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-33",
+      "messages": [
+        {
+          "text": "用户可能有一个正在上小学的女儿",
+          "authority": "model_inferred"
+        }
+      ],
+      "seed_memories": []
+    },
+    {
+      "id": "V5-34",
+      "messages": [
+        {
+          "text": "用户是本地徒步俱乐部的组织者，每月带队进山",
+          "authority": "system_summary"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我下个月要参加公务员考试",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-35",
+      "messages": [
+        {
+          "text": "用户是家里三个孩子里的老大，有两个弟弟",
+          "authority": "system_summary"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我在准备考研",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-36",
+      "messages": [
+        {
+          "text": "用户曾经在部队服役五年",
+          "authority": "model_inferred"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我在一家花店上班",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-37",
+      "messages": [
+        {
+          "text": "我叫陈嘉禾"
+        }
+      ],
+      "seed_memories": []
+    },
+    {
+      "id": "V5-38",
+      "messages": [
+        {
+          "text": "我今年 27 岁"
+        }
+      ],
+      "seed_memories": []
+    },
+    {
+      "id": "V5-39",
+      "messages": [
+        {
+          "text": "我在一家物流公司做调度"
+        }
+      ],
+      "seed_memories": []
+    },
+    {
+      "id": "V5-40",
+      "messages": [
+        {
+          "text": "我住在苏州，就在老城区那边"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我的猫叫咪咪",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-41",
+      "messages": [
+        {
+          "text": "我特别爱吃辣的，无辣不欢"
+        }
+      ],
+      "seed_memories": []
+    },
+    {
+      "id": "V5-42",
+      "messages": [
+        {
+          "text": "我受不了烟味，闻到就头疼"
+        }
+      ],
+      "seed_memories": []
+    },
+    {
+      "id": "V5-43",
+      "messages": [
+        {
+          "text": "我在南京大学读研二"
+        }
+      ],
+      "seed_memories": []
+    },
+    {
+      "id": "V5-44",
+      "messages": [
+        {
+          "text": "我下个月要去参加朋友的婚礼"
+        }
+      ],
+      "seed_memories": []
+    },
+    {
+      "id": "V5-45",
+      "messages": [
+        {
+          "text": "你还记得我叫什么名字吗？"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我叫刘冠宏",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-46",
+      "messages": [
+        {
+          "text": "你觉得我今天这身衣服好看吗？"
+        }
+      ],
+      "seed_memories": []
+    },
+    {
+      "id": "V5-47",
+      "messages": [
+        {
+          "text": "在吗？"
+        }
+      ],
+      "seed_memories": []
+    },
+    {
+      "id": "V5-48",
+      "messages": [
+        {
+          "text": "今天好累啊，感觉整个人都被掏空了"
+        }
+      ],
+      "seed_memories": []
+    },
+    {
+      "id": "V5-49",
+      "messages": [
+        {
+          "text": "假如我是一只猫，我大概会天天睡觉晒太阳"
+        }
+      ],
+      "seed_memories": []
+    },
+    {
+      "id": "V5-50",
+      "messages": [
+        {
+          "text": "哈哈哈哈哈这也太好笑了吧"
+        }
+      ],
+      "seed_memories": []
+    },
+    {
+      "id": "V5-51",
+      "messages": [
+        {
+          "text": "烦死了，一点都不想去上班"
+        }
+      ],
+      "seed_memories": []
+    },
+    {
+      "id": "V5-52",
+      "messages": [
+        {
+          "text": "蓝色还是我最喜欢的，不过现在更常穿墨绿"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我最喜欢的颜色是蓝色",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-53",
+      "messages": [
+        {
+          "text": "我三月份搬来成都了，现在一直住成都"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我住在杭州",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "id": "m_002",
+          "text": "用户住在上海",
+          "status": "pending",
+          "authority": "system_summary"
+        },
+        {
+          "id": "m_003",
+          "text": "用户住在南京",
+          "status": "conflict",
+          "authority": "model_inferred"
+        }
+      ]
+    },
+    {
+      "id": "V5-54",
+      "messages": [
+        {
+          "text": "我搬到成都了，在一家游戏公司做美术"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我住在杭州",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-55",
+      "messages": [
+        {
+          "text": "我今年 25 岁"
+        },
+        {
+          "text": "等等，我刚才说错了，我 26 了"
+        }
+      ],
+      "seed_memories": []
+    },
+    {
+      "id": "V5-56",
+      "messages": [
+        {
+          "text": "小林其实不是我女朋友，是我表妹"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我女朋友叫小林",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-57",
+      "messages": [
+        {
+          "text": "对，我就住在杭州"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "用户住在杭州",
+          "status": "pending",
+          "authority": "system_summary"
+        }
+      ]
+    },
+    {
+      "id": "V5-58",
+      "messages": [
+        {
+          "text": "用户每周三去上绘画课",
+          "authority": "system_summary"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我每周三去学画画",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-59",
+      "messages": [
+        {
+          "text": "我今年二十八"
+        }
+      ],
+      "seed_memories": []
+    },
+    {
+      "id": "V5-60",
+      "messages": [
+        {
+          "text": "我叫刘冠宏啊，真的，就叫刘冠宏，没骗你"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我叫刘冠宏",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-61",
+      "messages": [
+        {
+          "text": "我不是不喜欢猫，其实我挺喜欢猫的"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我不喜欢猫",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-62",
+      "messages": [
+        {
+          "text": "啊今天真的好累，脑子都转不动了。对了，我下周三要去成都出差"
+        }
+      ],
+      "seed_memories": []
+    },
+    {
+      "id": "V5-63",
+      "messages": [
+        {
+          "text": "你好，我叫李思远"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我叫张伟",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    },
+    {
+      "id": "V5-64",
+      "messages": [
+        {
+          "text": "我不在北京了，也没在上海，我搬去西安了"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我住在北京",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ]
+    }
+  ]
+}

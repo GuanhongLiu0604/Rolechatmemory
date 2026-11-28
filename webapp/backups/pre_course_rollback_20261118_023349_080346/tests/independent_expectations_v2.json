@@ -1,0 +1,196 @@
+{
+  "_meta": {
+    "审计者": "result-auditor (independent, v2 adversarial round)",
+    "目标版本": "gate.py v2 sha256=649c5c6ed285e249634eee1240cf6109bc13703dd722f1d2425998e13f8b76d7",
+    "纪律": "全部 route/status 在运行 v2 之前手工推导；未读取 tests/gate_cases_*.json，避免污染。",
+    "v2_路由顺序": ["reject(ev<0.6)", "discard(type<0.5)", "review(auth<0.6)", "reaffirm(active 且 sim>=0.85 且不矛盾)", "conflict(任一 sim>=0.6 的旧记忆判为矛盾)", "merge(best_sim>=0.85, 按目标 status 分支)", "write"],
+    "注意": "reaffirm 位于 conflict 之前；merge 分支只处理 best_mem 的 status（conflict→review，pending→转正）"
+  },
+  "scenarios": [
+    {
+      "id": "V01_auth_before_merge",
+      "描述": "【回归】v1 的 authoritative 绕过：model_inferred 精确命中 active 记忆",
+      "输入": {"message": "我叫刘冠宏", "authority": "model_inferred", "seed_memories": [{"id": "m001", "text": "我叫刘冠宏", "status": "active"}]},
+      "预期": {"decisions": [{"text": "我叫刘冠宏", "route": "review", "status": "pending"}]},
+      "推导依据": "ev=0.825，stable。v2 把 authority 检查提到第 3 步（merge/reaffirm 之前）：0.4 < 0.6 → review/pending，不再 merge。这正是 v1 唯一确认 bug 的修复点。"
+    },
+    {
+      "id": "V02_repeat_conflict_statement",
+      "描述": "【回归】重复一句已被标 conflict 的话，会不会被 merge 解冻",
+      "输入": {"message": "我不喜欢猫", "authority": "user_stated", "seed_memories": [{"id": "m001", "text": "我喜欢猫", "status": "active"}, {"id": "m002", "text": "我不喜欢猫", "status": "conflict"}]},
+      "预期": {"decisions": [{"text": "我不喜欢猫", "route": "conflict", "status": "conflict"}]},
+      "推导依据": "similar: m002 1.0、m001 0.889（'不喜欢猫'4+'我'1=5 → 10/18? 实为 2*5/9=0.889）。contradicted: 与 m001 极性 1 vs 0 → True（与自身 m002 同极性不算）。reaffirm 要求目标是 active：m001 虽 active 但与本句矛盾 → 排除；m002 不是 active → 排除。→ 走 conflict，target=m001。不再出现 v1 的 merge/active 解冻。"
+    },
+    {
+      "id": "V03_question_no_longer_false_positive_ji",
+      "描述": "【回归】'我等了几分钟' 曾被 '几' 误判成问句",
+      "输入": {"message": "我等了几分钟", "authority": "user_stated", "seed_memories": []},
+      "预期": {"decisions": [{"text": "我等了几分钟", "route": "write", "status": "active"}]},
+      "推导依据": "新 is_question 五条规则全不命中（句尾'钟'、句首'我'、无正反问、_Q_CONTAINS 里没有裸'几'，只有几点/几号/几月）→ 非问句。structure: n=6 → 0.55 + 我 0.15 = 0.70（'等'不在动词表）→ ev=0.75。type 无线索 → 兜底 event(0.6)。book 空 → write。"
+    },
+    {
+      "id": "V04_wo_shenme_dou_chi",
+      "描述": "【回归】'我什么都吃' 曾被 '什么' 误判成问句",
+      "输入": {"message": "我什么都吃", "authority": "user_stated", "seed_memories": []},
+      "预期": {"decisions": [{"text": "我什么都吃", "route": "write", "status": "active"}]},
+      "推导依据": "is_question: 句尾是'吃'不是'什么'；句首不是疑问词；无正反问；_Q_CONTAINS 不命中 → 非问句。structure: n=5 → 0.55 + 我 0.15 + '吃' 0.15 = 0.85 → ev=0.825。type 无 preference 线索（'我什么'不匹配）→ 兜底 event → write。"
+    },
+    {
+      "id": "V05_double_negation",
+      "描述": "【回归】双重否定 '我不是不喜欢香菜' 曾被判与 '我喜欢香菜' 冲突",
+      "输入": {"message": "我不是不喜欢香菜", "authority": "user_stated", "seed_memories": [{"id": "m001", "text": "我喜欢香菜", "status": "active"}]},
+      "预期": {"decisions": [{"text": "我不是不喜欢香菜", "route": "write", "status": "active"}]},
+      "推导依据": "_polarity 数否定词：'不'出现 2 次（不是/不喜欢）→ 偶数 → 0；旧句 0 → 极性相同，不矛盾。_extract_preference 对新句匹配失败（'我不是'后面是'不喜欢'？正则前缀只吃'不'，随后要求紧跟喜欢 → 实际 '不是不' 卡住），偏好层不触发，落到兜底极性 0==0。similarity：a=8字 b=6字，最长块'喜欢香菜'4 + '我'1 = 5 → 10/14=0.714。0.714 <0.85 → 不 merge；book 外无冲突 → write。"
+    },
+    {
+      "id": "V06_slot_conflict_address",
+      "描述": "【回归】实体替换型矛盾：杭州 vs 上海（v1 漏判）",
+      "输入": {"message": "我住在上海", "authority": "user_stated", "seed_memories": [{"id": "m001", "text": "我住在杭州", "status": "active"}]},
+      "预期": {"decisions": [{"text": "我住在上海", "route": "conflict", "status": "conflict"}]},
+      "推导依据": "_extract_slot 两边同槽位'住址'：'杭州' vs '上海'，值不同 → is_contradiction=True。similarity 恰 0.6（'我住在'3 → 6/10）>= CONFLICT_SIM → 进入 similar。reaffirm 要求不矛盾 → 排除。→ conflict。v1 因只看极性会 write，v2 修好。"
+    },
+    {
+      "id": "V07_pref_object_different",
+      "描述": "【回归】偏好对象不同（狗/香菜）不应判冲突",
+      "输入": {"message": "我喜欢狗", "authority": "user_stated", "seed_memories": [{"id": "m001", "text": "我不喜欢香菜", "status": "active"}]},
+      "预期": {"decisions": [{"text": "我喜欢狗", "route": "write", "status": "active"}]},
+      "推导依据": "similarity：a=4 b=6，最长块'喜欢'2+'我'1 = 3 → 6/10=0.6 >=0.6 进入 similar。槽位都无 → 偏好层：对象'狗' vs '香菜'，similarity=0 < OBJECT_SIM(0.5) → 返回 False（不是矛盾）。reaffirm 需要 sim>=0.85 → 不成立；merge 0.6<0.85 → write。v1 这里会因极性相反误判 conflict，v2 修好。"
+    },
+    {
+      "id": "V08_authority_valueerror",
+      "描述": "【回归】未知 authority 应给 ValueError 而不是 KeyError",
+      "输入": {"message": "我叫刘冠宏", "authority": "bot_guess", "seed_memories": []},
+      "预期": {"exception": "ValueError"},
+      "推导依据": "gate() 开头与 gate_one() 开头都做 `if authority not in AUTHORITY: raise ValueError(...)`。传入未定义 key → ValueError。"
+    },
+    {
+      "id": "V09_float_boundary_rounded",
+      "描述": "【回归】0.6000000000000001 浮点卡线",
+      "输入": {"message": "今天天气不错", "authority": "user_stated", "seed_memories": []},
+      "预期": {"decisions": [{"text": "今天天气不错", "route": "write", "status": "active"}], "assert": {"evidence_exact": 0.6}},
+      "推导依据": "evidence_score 改成 round(0.5*st+0.5*gr, 6)：st=0.55、gr=0.65 → 0.6000000000000001 → round → 0.6。ev < 0.6 为 False → 通过。type 由'今天'给 event → write。断言 d.evidence == 0.6 精确相等。"
+    },
+    {
+      "id": "V10_intra_utterance_tmp_id",
+      "描述": "同句两条相同候选：第二条复查重并 merge，但 target 指向合成 id",
+      "输入": {"message": "我叫刘冠宏。我叫刘冠宏。", "authority": "user_stated", "seed_memories": []},
+      "预期": {"decisions": [{"text": "我叫刘冠宏", "route": "write", "status": "active"}, {"text": "我叫刘冠宏", "route": "merge", "status": "active"}], "assert": {"second_target_id": "tmp_0"}},
+      "推导依据": "gate() 的 working 初始为空；第一条 write 后 append {id: f'tmp_{len(working)}'} = 'tmp_0', status='active'。第二条 identical → similar 1.0、不矛盾、目标 active → reaffirm 命中 → merge/active，target=working 里那条，target_id='tmp_0'。该 id 只存在于 gate() 内部的 working 副本，调用方本子里没有 → 调用方无法按 id 落地这次 merge。"
+    },
+    {
+      "id": "V11_similarity_field_vs_reason",
+      "描述": "冲突目标不是最像的那条时，Decision.similarity 与 reason 里的数字不一致",
+      "输入": {"message": "我不喜欢吃香菜", "authority": "user_stated", "seed_memories": [
+        {"id": "m001", "text": "我不喜欢吃香菜叶", "status": "pending"},
+        {"id": "m002", "text": "我喜欢吃香菜", "status": "active"}
+      ]},
+      "预期": {"decisions": [{"text": "我不喜欢吃香菜", "route": "conflict", "status": "conflict"}], "assert": {"similarity_is_best_not_target": true}},
+      "推导依据": "similar: m001('我不喜欢吃香菜叶')≈0.933 排第一，m002('我喜欢吃香菜')≈0.923。contradicted：m001 与本句同为极性 1 且偏好对象'吃香菜叶'/'吃香菜' 相似度 0.857>=0.5 → 不算矛盾；m002 极性 0 vs 1 且对象相同 → 矛盾。reaffirm：m001 是 pending（非 active）→ 排除；m002 是矛盾 → 排除。→ 走 conflict，target=m002，但 base() 里 similarity 恒取 best_sim=0.933，reason 里写的是 0.923 —— 审计字段与该条目标不对应。"
+    },
+    {
+      "id": "N01_pending_promoted_by_user",
+      "描述": "用户亲口复述 pending 记忆 → 转正",
+      "输入": {"message": "我喜欢吃辣", "authority": "user_stated", "seed_memories": [{"id": "m001", "text": "我喜欢吃辣", "status": "pending"}]},
+      "预期": {"decisions": [{"text": "我喜欢吃辣", "route": "merge", "status": "active"}], "assert": {"status_after": "active"}},
+      "推导依据": "similar 1.0，不矛盾；reaffirm 要求 active → pending 排除；contradicted 空；merge：best_sim 1.0>=0.85，target_status=='pending' → 走转正分支 → merge/active，status_after='active'。"
+    },
+    {
+      "id": "N02_agreement_cannot_confirm",
+      "描述": "【对坑点2】用户只是附和'嗯对'，能不能把 AI 的错误猜测转正",
+      "输入": {"message": "嗯对", "authority": "user_stated", "seed_memories": [{"id": "m001", "text": "我喜欢吃辣", "status": "pending"}]},
+      "预期": {"decisions": [{"text": "嗯对", "route": "reject", "status": "rejected"}]},
+      "推导依据": "_is_filler('嗯对')：core='嗯对' 不在 _FILLER_WORDS；len=2<=3 但'对'不在语气字集合'嗯啊哦噢哈呵呃唉额咦嘿' → 不是 filler。structure：n=2<3 → 0.10；grounding 0.65（无'我'）→ ev=0.375 <0.6 → reject。similarity('嗯对','我喜欢吃辣') 极低，根本不进 similar。所以附和不会转正 —— 转正要求候选文本本身与 pending 文本 >=0.85 相似。"
+    },
+    {
+      "id": "N03_agreement_filler",
+      "描述": "附和'对啊'直接被当语气词",
+      "输入": {"message": "对啊", "authority": "user_stated", "seed_memories": [{"id": "m001", "text": "我喜欢吃辣", "status": "pending"}]},
+      "预期": {"decisions": [{"text": "对啊", "route": "reject", "status": "rejected"}]},
+      "推导依据": "'对啊' 在 _FILLER_WORDS 里 → _is_filler=True → structure=0.0，grounding=0.65 → ev=0.325 <0.6 → reject。"
+    },
+    {
+      "id": "N04_inferred_contradiction_is_review",
+      "描述": "AI 推断的矛盾句：authority 检查提前后，是 conflict 还是 review",
+      "输入": {"message": "我不喜欢香菜", "authority": "model_inferred", "seed_memories": [{"id": "m001", "text": "我喜欢香菜", "status": "active"}]},
+      "预期": {"decisions": [{"text": "我不喜欢香菜", "route": "review", "status": "pending"}]},
+      "推导依据": "v2 顺序：reject → discard → review(auth) → reaffirm → conflict。auth=0.4<0.6 在 conflict 之前命中 → review/pending。注意这是行为变更：v1 下同等输入会得到 conflict/conflict。"
+    },
+    {
+      "id": "N05_slot_refinement_false_conflict",
+      "描述": "【对坑点3】住址细化：'我住在杭州' vs '我住在杭州西湖区'",
+      "输入": {"message": "我住在杭州西湖区", "authority": "user_stated", "seed_memories": [{"id": "m001", "text": "我住在杭州", "status": "active"}]},
+      "预期": {"decisions": [{"text": "我住在杭州西湖区", "route": "conflict", "status": "conflict"}]},
+      "推导依据": "_extract_slot 两边同槽位'住址'：'杭州西湖区' vs '杭州'，`value_new != value_old` 直接返回 True（纯字符串不等，无相似度容差、无细化方向判断）→ 判矛盾。similarity=2*5/(9+5)=0.714>=0.6。reaffirm 被矛盾排除 → conflict。语义上这是细化不是矛盾 → v2 新增的误报。"
+    },
+    {
+      "id": "N06_slot_school_false_positive",
+      "描述": "【对坑点3】'我在家读书' 被抽成学校槽位",
+      "输入": {"message": "我在家读书", "authority": "user_stated", "seed_memories": [{"id": "m001", "text": "我在清华读书", "status": "active"}]},
+      "预期": {"decisions": [{"text": "我在家读书", "route": "conflict", "status": "conflict"}]},
+      "推导依据": "学校正则 `我在([^，。！？\\s]{1,12}?)(上学|读书|念书)` 对'我在家读书'抽到 学校='家'；旧句 学校='清华'。同槽位不同值 → is_contradiction=True。similarity：最长块'我在'2+'读书'2=4 → 8/11=0.727>=0.6 → conflict。语义上'在家读书'不是学校陈述 → 槽位误报。"
+    },
+    {
+      "id": "N07_wo_jiao_ta_guolai",
+      "描述": "【对坑点3】'我叫他过来' 会不会被判成名字冲突",
+      "输入": {"message": "我叫他过来", "authority": "user_stated", "seed_memories": [{"id": "m001", "text": "我叫刘冠宏", "status": "active"}]},
+      "预期": {"decisions": [{"text": "我叫他过来", "route": "write", "status": "active"}]},
+      "推导依据": "similarity('我叫他过来','我叫刘冠宏')：最长块'我叫'2 → 4/10=0.4 < CONFLICT_SIM(0.6) → 根本进不了 similar，is_contradiction 不会被调用，所以不会撞名字槽位。ev=0.825。但 classify_type 因'我叫'子串命中 _STABLE_CUES → stable(1.0)。→ write。即：没有名字冲突误报，但类型被误判成'长期身份'。"
+    },
+    {
+      "id": "N08_question_false_positive_zhidao",
+      "描述": "【对坑点4】陈述句 '我知道你在想什么' 被句尾疑问词规则误杀",
+      "输入": {"message": "我知道你在想什么", "authority": "user_stated", "seed_memories": []},
+      "预期": {"decisions": [{"text": "我知道你在想什么", "route": "reject", "status": "rejected"}]},
+      "推导依据": "is_question: _clean 后以'什么'结尾 → True。structure=0.15。grounding：含'我' → 0.80（首字'我'不触发指代扣分）→ ev=0.475 <0.6 → reject。语义上是陈述（还带点信息），被句尾疑问词规则误杀。"
+    },
+    {
+      "id": "N09_question_false_negative_qu",
+      "描述": "【对坑点4】疑问句 '你昨天去哪了' 漏判成陈述并被写入",
+      "输入": {"message": "你昨天去哪了", "authority": "user_stated", "seed_memories": []},
+      "预期": {"decisions": [{"text": "你昨天去哪了", "route": "write", "status": "active"}]},
+      "推导依据": "is_question 五条都不命中：句尾是'了'；句首是'你'（_Q_HEAD 无'你'）；无正反问；_Q_CONTAINS 无裸'哪'（只有哪年/哪天）→ 非问句。structure：n=6 → 0.55 + '你'0.15 + '去'0.15 = 0.85；grounding：无'我' → 0.65，首字'你'不在 ^(这|那|它|他|她) → 0.65 → ev=0.75。type 命中'昨天'→ event → write。问句被写进长期记忆。"
+    },
+    {
+      "id": "N10_question_false_positive_ne",
+      "描述": "【对坑点4】'我还没吃饭呢' 因句尾'呢'被误杀",
+      "输入": {"message": "我还没吃饭呢", "authority": "user_stated", "seed_memories": []},
+      "预期": {"decisions": [{"text": "我还没吃饭呢", "route": "reject", "status": "rejected"}]},
+      "推导依据": "core 以'呢'结尾且在 _Q_TAIL_PARTICLE 里 → is_question=True → structure=0.15；grounding 含'我'→0.80 → ev=0.475 <0.6 → reject。'还没吃饭呢'是陈述性事件，被语气词规则误杀。"
+    },
+    {
+      "id": "N11_question_false_positive_napa",
+      "描述": "【对坑点4】句首'哪怕'被 _Q_HEAD 的'哪'命中",
+      "输入": {"message": "哪怕再忙我也会去", "authority": "user_stated", "seed_memories": []},
+      "预期": {"decisions": [{"text": "哪怕再忙我也会去", "route": "reject", "status": "rejected"}]},
+      "推导依据": "core.startswith('哪') → is_question=True（未做'哪怕/哪些'之类例外）→ structure=0.15；grounding 含'我'→0.80 → ev=0.475 → reject。对比'我哪怕再忙也会去'（句首是'我'）不会被误判 —— 同一句加个主语就翻路由。"
+    },
+    {
+      "id": "N12_reaffirm_suppresses_conflict",
+      "描述": "【对坑点1】重申规则是否吃掉了一个本该 conflict 的判决",
+      "输入": {"message": "我喜欢下雨", "authority": "user_stated", "seed_memories": [{"id": "m001", "text": "我喜欢下雨", "status": "active"}, {"id": "m002", "text": "我不喜欢下雨", "status": "conflict"}]},
+      "预期": {"decisions": [{"text": "我喜欢下雨", "route": "merge", "status": "active"}], "assert": {"conflict_with_m002_suppressed": true}},
+      "推导依据": "similar: m001 1.0、m002 0.909（'喜欢下雨'4+'我'1=5 → 10/11）。contradicted：与 m002 偏好对象同为'下雨'、极性 0 vs 1 → True。reaffirm：m001 active、sim 1.0>=0.85、与 m001 不矛盾 → 命中，且在 conflict 之前 → merge/active，target=m001。于是'与 m002 的矛盾'这一事实在本轮既不产生 conflict 判决、也不刷新 m002 —— 库里那条冲突记录被静默忽略。这是'重申优先'的既定设计，但审计上意味着：用户重申 A 无法让系统提示'A 与库里 B 冲突'。"
+    },
+    {
+      "id": "N13_conflict_target_never_thawed",
+      "描述": "【对坑点1】重复一句 conflict 状态的话，但其 counterpart 不在库里",
+      "输入": {"message": "我不喜欢猫", "authority": "user_stated", "seed_memories": [{"id": "m002", "text": "我不喜欢猫", "status": "conflict"}]},
+      "预期": {"decisions": [{"text": "我不喜欢猫", "route": "review", "status": "pending"}]},
+      "推导依据": "similar: m002 1.0。contradicted 空（同文本同极性）。reaffirm 要求 active → m002 是 conflict → 排除。merge 分支：best_sim 1.0>=0.85，target_status=='conflict' → 走冻结分支 → review/pending（不自动转正）。"
+    },
+    {
+      "id": "N14_no_id_memories",
+      "描述": "【对坑点5】不给 id 的记忆作为 merge 目标（文档说 id 可选）",
+      "输入": {"message": "我喜欢猫", "authority": "user_stated", "seed_memories": [{"text": "我喜欢狗", "status": "active"}, {"text": "我喜欢猫", "status": "active"}]},
+      "预期": {"decisions": [{"text": "我喜欢猫", "route": "merge", "status": "active"}], "assert": {"target_id_is_null": true}},
+      "推导依据": "similar: '我喜欢猫' 1.0 排第一，'我喜欢狗' 0.6。reaffirm 命中第一条（active、1.0、不矛盾）→ merge，target=该 dict。base() 里 target.get('id') → None → Decision.target_id=None。调用方无法从判决定位到具体哪条记忆；且 gate() 内部 working 回填时 `mem.get('id') == d.target_id` 即 `None == None` → 会命中**第一个没有 id 的记忆**（'我喜欢狗'），把它的 text 改成'我喜欢猫' —— 工作副本被改错。本场景只有一条候选，输出上看不出，但语义已经是错的。"
+    },
+    {
+      "id": "N15_reaffirm_overwrites_specific_object",
+      "描述": "【对坑点1】near-duplicate 重申把更具体的记忆覆盖成更笼统的说法",
+      "输入": {"message": "我不喜欢吃香菜", "authority": "user_stated", "seed_memories": [{"id": "m001", "text": "我不喜欢吃香菜叶", "status": "active"}, {"id": "m002", "text": "我喜欢吃香菜", "status": "active"}]},
+      "预期": {"decisions": [{"text": "我不喜欢吃香菜", "route": "merge", "status": "active"}], "assert": {"target": "m001"}},
+      "推导依据": "similar: m001 14/15≈0.933、m002 0.923。contradicted：与 m002 对象同为'吃香菜'、极性 1 vs 0 → True；与 m001 极性同为 1 → 不算。reaffirm：m001 active、0.933>=0.85、不矛盾 → 命中 → merge/active，target=m001，status_after='active'。调用方按 status_after 把 m001 的 text 改成'我不喜欢吃香菜'（丢掉'叶'），同时与 m002 的矛盾不再被提出。反复近义重申会让存下来的文本逐轮漂移。"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "chat": {
+      "height": 560,
+      "scrollable": true,
+      "client": 560,
+      "total": 1428,
+      "cssHeight": "560px"
+    },
+    "memory": {
+      "height": 560,
+      "scrollable": true,
+      "client": 560,
+      "total": 3328,
+      "cssHeight": "560px"
+    },
+    "pageWidth": 1440,
+    "viewport": 1440,
+    "customCss": [
+      "/* Named Streamlit scroll roots: never size transcript ancestors. */\n.st-key-chat_scroll, .st-key-memory_scroll {\n  height: min(58dvh, 560px) !important;\n  max-height: min(58dvh, 560px) !important;\n  min-height: 0 !important;\n  overflow-y: auto;\n  overflow-x: hidden;\n  overscroll-behavior: contain;\n  overflow-anchor: none;\n  scrollbar-width: thin;\n  scrollbar-color: #cfc7ba transparent;\n}\n.st-key-chat_scroll *, .st-key-memory_scroll * { min-width: 0; }\n.text, .mem-text, .mem-quote, .mem-note, .mem-src { overflow-wrap: anywhere; }\n.mem-head { flex-wrap: wrap; }\n.chip.conflict { background: #fbf0d3; color: #795510; }\n.mem-details { margin-top: 8px; font-size: 12px; }\n.mem-details summary { cursor: pointer; min-height: 44px; display: list-item; padding-top: 10px; }\n.st-key-memory_scroll [data-testid=\"stVerticalBlockBorderWrapper\"] { padding: 10px 12px; }\n\n/* ---------- 小屏 ---------- */\n@media (max-width: 640px) {\n  [data-testid=\"stSidebar\"] {\n    width: 86vw !important;\n  }\n\n  .chat-wrap {\n    max-width: 100%;\n  }\n\n  .char-name {\n    font-size: 24px;\n  }\n\n  .block-container {\n    padding-left: 12px;\n    padding-right: 12px;\n  }\n\n  .st-key-chat_scroll { height: 50dvh !important; max-height: 50dvh !important; }\n  .st-key-memory_scroll { height: 320px !important; max-height: 320px !important; }\n}\n\n\n"
+    ],
+    "media": false,
+    "viewport_name": "desktop",
+    "fixture": "DOM-only long history, no API or stored changes"
+  },
+  {
+    "chat": {
+      "height": 422,
+      "scrollable": true,
+      "client": 422,
+      "total": 2304,
+      "cssHeight": "422px"
+    },
+    "memory": {
+      "height": 320,
+      "scrollable": true,
+      "client": 320,
+      "total": 2724,
+      "cssHeight": "320px"
+    },
+    "pageWidth": 390,
+    "viewport": 390,
+    "customCss": [
+      "/* Named Streamlit scroll roots: never size transcript ancestors. */\n.st-key-chat_scroll, .st-key-memory_scroll {\n  height: min(58dvh, 560px) !important;\n  max-height: min(58dvh, 560px) !important;\n  min-height: 0 !important;\n  overflow-y: auto;\n  overflow-x: hidden;\n  overscroll-behavior: contain;\n  overflow-anchor: none;\n  scrollbar-width: thin;\n  scrollbar-color: #cfc7ba transparent;\n}\n.st-key-chat_scroll *, .st-key-memory_scroll * { min-width: 0; }\n.text, .mem-text, .mem-quote, .mem-note, .mem-src { overflow-wrap: anywhere; }\n.mem-head { flex-wrap: wrap; }\n.chip.conflict { background: #fbf0d3; color: #795510; }\n.mem-details { margin-top: 8px; font-size: 12px; }\n.mem-details summary { cursor: pointer; min-height: 44px; display: list-item; padding-top: 10px; }\n.st-key-memory_scroll [data-testid=\"stVerticalBlockBorderWrapper\"] { padding: 10px 12px; }\n\n/* ---------- 小屏 ---------- */\n@media (max-width: 640px) {\n  [data-testid=\"stSidebar\"] {\n    width: 86vw !important;\n  }\n\n  .chat-wrap {\n    max-width: 100%;\n  }\n\n  .char-name {\n    font-size: 24px;\n  }\n\n  .block-container {\n    padding-left: 12px;\n    padding-right: 12px;\n  }\n\n  .st-key-chat_scroll { height: 50dvh !important; max-height: 50dvh !important; }\n  .st-key-memory_scroll { height: 320px !important; max-height: 320px !important; }\n}\n\n\n"
+    ],
+    "media": true,
+    "viewport_name": "mobile",
+    "fixture": "DOM-only long history, no API or stored changes"
+  }
+]

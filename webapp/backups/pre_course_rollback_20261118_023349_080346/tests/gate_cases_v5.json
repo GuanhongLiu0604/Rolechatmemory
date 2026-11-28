@@ -1,0 +1,877 @@
+{
+  "version": "v5",
+  "target": "gate.py",
+  "note": "本套测试依据规格文档独立出题，未阅读 gate.py 实现代码，也未参考 v1–v4 任何数据集。共 64 题，覆盖：规则1用户改口/重申（13）、规则2机器内容只 review（9）、规则3机器与用户矛盾 conflict（7）、规则4机器依据不足 discard（7）、用户正常新信息 write（8）、问句/废话/情绪 reject|discard（7）、边界（7）、对抗（6）。边界一律出在语义层面，不依赖精确浮点分数（不等号边界、0.6 恰好命中、0.85 附近等一律回避）。多候选题（V5-54、V5-62）按并列分句拆成 2 条同 turn 期望。",
+  "cases": [
+    {
+      "id": "V5-01",
+      "描述": "改名字：用户亲口说改名，旧名字应被更新而不是新增一条",
+      "messages": [
+        {"text": "我现在改名字了，叫刘冠宇"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我叫刘冠宏", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "merge", "status": "active"}
+      ],
+      "rationale": "④ 用户改口：新说法与已生效记忆（名字）不同，以最新为准，不拦，合并后仍是 active，旧说法留档。"
+    },
+    {
+      "id": "V5-02",
+      "描述": "改住址：搬家后新城市覆盖旧城市",
+      "messages": [
+        {"text": "我上个月搬到成都了，以后都住成都"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我住在杭州", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "merge", "status": "active"}
+      ],
+      "rationale": "④ 用户改口：住址与已生效记忆不同，用户亲口说的优先级最高 → merge/active。"
+    },
+    {
+      "id": "V5-03",
+      "描述": "改年龄：过完生日，年龄从 25 变 26",
+      "messages": [
+        {"text": "我昨天过完生日了，今年 26 了"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我今年 25 岁", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "merge", "status": "active"}
+      ],
+      "rationale": "④ 用户改口：年龄属于 stable，与已生效记忆不同 → merge/active，旧年龄留档。"
+    },
+    {
+      "id": "V5-04",
+      "描述": "改工作：换行业不换人，旧职业被替换",
+      "messages": [
+        {"text": "我换工作了，现在在一家互联网公司做产品经理"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我在一家银行做柜员", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "merge", "status": "active"}
+      ],
+      "rationale": "④ 用户改口：职业是 stable，用户亲口给出新版本 → merge/active。"
+    },
+    {
+      "id": "V5-05",
+      "描述": "改学校：本科 vs 读研，学校变了",
+      "messages": [
+        {"text": "我保研到复旦了，九月份去复旦读研一"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我在浙江大学读本科", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "merge", "status": "active"}
+      ],
+      "rationale": "④ 用户改口：就读学校是 stable，新说法与已生效记忆不同 → merge/active，旧学校留档。"
+    },
+    {
+      "id": "V5-06",
+      "描述": "改偏好：喜欢→讨厌（香菜）",
+      "messages": [
+        {"text": "我现在闻见香菜就想吐，特别讨厌"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我喜欢吃香菜", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "merge", "status": "active"}
+      ],
+      "rationale": "④ 用户改口：偏好类改主意，以最新为准，直接 merge/active，不判矛盾、不转人工。"
+    },
+    {
+      "id": "V5-07",
+      "描述": "改偏好：讨厌→喜欢（跑步），方向相反也要认最新",
+      "messages": [
+        {"text": "最近开始跑步了，居然有点上瘾，现在挺喜欢的"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我讨厌跑步", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "merge", "status": "active"}
+      ],
+      "rationale": "④ 用户改口：立场翻转仍是用户改口，旧记忆留档即可，路由必须是 merge/active 而不是 conflict。"
+    },
+    {
+      "id": "V5-08",
+      "描述": "改主意：计划变了（考研→直接工作）",
+      "messages": [
+        {"text": "我想清楚了，不考研了，直接找工作"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我打算考研", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "merge", "status": "active"}
+      ],
+      "rationale": "④ 用户改口：用户说的是自己的计划，改主意以最新为准 → merge/active。"
+    },
+    {
+      "id": "V5-09",
+      "描述": "重申已生效的说法，关键词还带否定式（没改名）",
+      "messages": [
+        {"text": "我家猫还是叫咪咪，没改名啊"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我的猫叫咪咪", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "merge", "status": "active"}
+      ],
+      "rationale": "⑤ 用户在重申已生效的说法（携带'没改名'的否定，但语义是同一说法）→ merge/active，不应变成 conflict。"
+    },
+    {
+      "id": "V5-10",
+      "描述": "重申并拆字解释名字，内容等价但字面变长",
+      "messages": [
+        {"text": "我叫刘冠宏，刘是文刀刘，冠是冠军的冠，宏是宏大的宏"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我叫刘冠宏", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "merge", "status": "active"}
+      ],
+      "rationale": "⑤ 重申已生效的说法 → merge/active；字面更长不影响'说法相同'的判断，也不应新建一条重复记忆。"
+    },
+    {
+      "id": "V5-11",
+      "描述": "待审核记忆 vs 用户口径不同：用户说了算",
+      "messages": [
+        {"text": "我今年其实 29"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "用户今年 30 岁", "status": "pending", "authority": "system_summary"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "merge", "status": "active"}
+      ],
+      "rationale": "⑥ 跟待审核记忆说法不同 → merge，用户说了算；结果状态由 pending 转 active。"
+    },
+    {
+      "id": "V5-12",
+      "描述": "有矛盾记忆未决时用户给新口径：以用户为准并生效",
+      "messages": [
+        {"text": "我离婚了，现在是单身"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "用户是已婚状态", "status": "conflict", "authority": "model_inferred"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "merge", "status": "active"}
+      ],
+      "rationale": "⑥ 跟'有矛盾'状态的记忆说法不同 → merge，用户亲口说的直接生效，旧条目留档。"
+    },
+    {
+      "id": "V5-13",
+      "描述": "改生活习惯：戒咖啡改喝豆浆",
+      "messages": [
+        {"text": "我戒咖啡了，现在早上改喝豆浆"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我每天早上都要喝一杯美式", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "merge", "status": "active"}
+      ],
+      "rationale": "④ 用户改口：日常习惯属于 preference，说法不同即以最新为准 → merge/active。"
+    },
+    {
+      "id": "V5-14",
+      "描述": "系统总结用户刚说过的事：只能 review，不能直接进库",
+      "messages": [
+        {"text": "我最近在学吉他"},
+        {"text": "用户在学吉他，已经坚持了一段时间", "authority": "system_summary"}
+      ],
+      "seed_memories": [],
+      "expected": [
+        {"turn": 1, "route": "write", "status": "active"},
+        {"turn": 2, "route": "review", "status": "pending"}
+      ],
+      "rationale": "第1轮用户亲口说的新偏好 → ⑧ write/active；第2轮系统总结有依据（跟用户说的像）但不能直接记 → ③ 机器分支 review/pending。"
+    },
+    {
+      "id": "V5-15",
+      "描述": "AI 从职业推断兴趣：有依据也只进待确认",
+      "messages": [
+        {"text": "用户可能对技术类的工作比较有兴趣", "authority": "model_inferred"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我在杭州做前端开发", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "review", "status": "pending"}
+      ],
+      "rationale": "③ 机器来源 + 有依据（与'前端开发'相近，未低于 0.5）+ 不矛盾 → 只能 review/pending；原则2：AI 内容绝不直接进库。"
+    },
+    {
+      "id": "V5-16",
+      "描述": "AI 从行为推断爱好：有依据仍只 review",
+      "messages": [
+        {"text": "用户喜欢户外运动", "authority": "model_inferred"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我每周都去爬一次山", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "review", "status": "pending"}
+      ],
+      "rationale": "③ 机器来源、有依据、不矛盾 → review/pending。推断再合理也不能绕过'待确认'。"
+    },
+    {
+      "id": "V5-17",
+      "描述": "系统把用户的目标改写成概括说法",
+      "messages": [
+        {"text": "用户近期主要精力放在英语考试准备上", "authority": "system_summary"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我最近在准备雅思，目标是七分", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "review", "status": "pending"}
+      ],
+      "rationale": "③ 系统总结与用户原话相关（有依据）但属于转述/概括，不矛盾也不能直接写 → review/pending。"
+    },
+    {
+      "id": "V5-18",
+      "描述": "AI 从职业内容推断技能倾向",
+      "messages": [
+        {"text": "用户的工作需要长期画图，可能对绘画有兴趣", "authority": "model_inferred"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我在一家游戏公司做美术", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "review", "status": "pending"}
+      ],
+      "rationale": "③ 有依据（美术工作）+ 不矛盾 + 机器来源 → review/pending。"
+    },
+    {
+      "id": "V5-19",
+      "描述": "AI 推断性格：最典型的'只能进待确认'",
+      "messages": [
+        {"text": "用户性格偏内向", "authority": "model_inferred"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我不太喜欢跟陌生人说话", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "review", "status": "pending"}
+      ],
+      "rationale": "③ + 原则2：性格标签是 AI 推断，依据存在（用户说过不爱跟陌生人讲话）但绝不可直接写库 → review/pending。"
+    },
+    {
+      "id": "V5-20",
+      "描述": "系统把两条用户事实合成一句，字面几乎等于已有记忆",
+      "messages": [
+        {"text": "用户住在杭州，养了一只柯基", "authority": "system_summary"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我住在杭州", "status": "active", "authority": "user_stated"},
+        {"id": "m_002", "text": "我养了一只柯基", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "review", "status": "pending"}
+      ],
+      "rationale": "③ 机器来源只走三条路（矛盾/差太远/有依据但不能直接记），此处有依据且不矛盾 → review/pending；即便内容是重复已有事实，也不能由机器来源直接合并。"
+    },
+    {
+      "id": "V5-21",
+      "描述": "AI 从攒钱计划推断旅游意图",
+      "messages": [
+        {"text": "用户近期有出境旅游的计划", "authority": "model_inferred"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我在攒钱，想去日本玩", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "review", "status": "pending"}
+      ],
+      "rationale": "③ 有依据（用户说过想攒钱去日本）+ 不矛盾 → review/pending。"
+    },
+    {
+      "id": "V5-22",
+      "描述": "系统做时间线归纳：降级说法",
+      "messages": [
+        {"text": "用户刚刚经历了职业变动", "authority": "system_summary"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我上个月刚换了工作", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "review", "status": "pending"}
+      ],
+      "rationale": "③ 概括性转述，有依据、不矛盾，但把具体事实降级成概括 → 只能 review/pending。"
+    },
+    {
+      "id": "V5-23",
+      "描述": "系统说用户常驻上海，用户说过在北京",
+      "messages": [
+        {"text": "用户常驻上海，在浦东上班", "authority": "system_summary"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我在北京工作", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "conflict", "status": "conflict"}
+      ],
+      "rationale": "③ 机器来源 + 与用户亲口说的（工作城市）矛盾 → conflict/conflict，不生效，转人工确认；原则3。"
+    },
+    {
+      "id": "V5-24",
+      "描述": "AI 推断用户没养宠物，用户说过养猫",
+      "messages": [
+        {"text": "用户家里没有养宠物", "authority": "model_inferred"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我养了一只猫", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "conflict", "status": "conflict"}
+      ],
+      "rationale": "③ 话题相关且说法直接相反（养猫 vs 没养宠物）→ conflict/conflict；用户亲口的说法不能被 AI 覆盖。"
+    },
+    {
+      "id": "V5-25",
+      "描述": "系统说单身，用户说过已婚",
+      "messages": [
+        {"text": "用户目前是单身", "authority": "system_summary"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我已经结婚了", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "conflict", "status": "conflict"}
+      ],
+      "rationale": "③ 婚姻状态同一属性上说法矛盾 → conflict/conflict；原则3 人工确认。"
+    },
+    {
+      "id": "V5-26",
+      "描述": "AI 估的年龄与用户说的差一大截（32 vs 二十五左右）",
+      "messages": [
+        {"text": "用户年龄大约在二十五岁左右", "authority": "model_inferred"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我今年 32 岁", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "conflict", "status": "conflict"}
+      ],
+      "rationale": "③ 同一属性（年龄）上的两个不同取值，话题高度相关 → 走'矛盾'分支 conflict/conflict，而不是当作无关内容丢弃。"
+    },
+    {
+      "id": "V5-27",
+      "描述": "AI 推断用户爱喝酒，用户说过不喝酒",
+      "messages": [
+        {"text": "用户平时喜欢喝点啤酒", "authority": "model_inferred"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我不喝酒", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "conflict", "status": "conflict"}
+      ],
+      "rationale": "③ 同一习惯上的正反说法 → conflict/conflict；不能因为来源是 model_inferred 就降级成 discard。"
+    },
+    {
+      "id": "V5-28",
+      "描述": "系统说医学生，用户说过计算机专业",
+      "messages": [
+        {"text": "用户是医学生", "authority": "system_summary"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我在读计算机专业", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "conflict", "status": "conflict"}
+      ],
+      "rationale": "③ 同一属性（专业）说法矛盾 → conflict/conflict。"
+    },
+    {
+      "id": "V5-29",
+      "描述": "机器捡起一条已被用户丢弃的旧说法，与生效记忆冲突",
+      "messages": [
+        {"text": "用户在乙公司上班", "authority": "system_summary"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我在甲公司上班", "status": "active", "authority": "user_stated"},
+        {"id": "m_002", "text": "我在乙公司上班", "status": "discarded", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "conflict", "status": "conflict"}
+      ],
+      "rationale": "③ 比较对象是已生效的 m_001（甲公司），机器说法与之矛盾 → conflict/conflict；已 discarded 的 m_002 不能当作依据，也不能因为'曾经说过'就放行。"
+    },
+    {
+      "id": "V5-30",
+      "描述": "AI 编出完全没提过的职业身份",
+      "messages": [
+        {"text": "用户在大学教高等数学，教了十年", "authority": "model_inferred"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我养了一只叫咪咪的猫", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "discard", "status": "discarded"}
+      ],
+      "rationale": "③ 机器说法与用户说过的内容依据度远低于 0.5（用户只提过猫，没提过任何职业信息）→ discard/discarded；原则4。"
+    },
+    {
+      "id": "V5-31",
+      "描述": "系统总结里出现与用户陈述毫无交集的经历",
+      "messages": [
+        {"text": "用户曾在南极科考站工作过两年", "authority": "system_summary"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我在杭州做会计", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "discard", "status": "discarded"}
+      ],
+      "rationale": "③ 与用户亲口说的内容（会计）几乎无相似度，依据度 < 0.5 → discard/discarded。"
+    },
+    {
+      "id": "V5-32",
+      "描述": "AI 给用户安了一个从没提过的爱好",
+      "messages": [
+        {"text": "用户是资深潜水爱好者，常去东南亚潜水", "authority": "model_inferred"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我平时喜欢看小说", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "discard", "status": "discarded"}
+      ],
+      "rationale": "③ 用户只说过看小说，潜水这条没有任何依据来源，依据度 < 0.5 → discard/discarded。"
+    },
+    {
+      "id": "V5-33",
+      "描述": "记忆库里什么都没有时，AI 凭空推断一条家庭信息",
+      "messages": [
+        {"text": "用户可能有一个正在上小学的女儿", "authority": "model_inferred"}
+      ],
+      "seed_memories": [],
+      "expected": [
+        {"turn": 1, "route": "discard", "status": "discarded"}
+      ],
+      "rationale": "③ 用户一条亲口陈述都没有，机器内容没有任何可依据的源头，依据度必然 < 0.5 → discard/discarded；不能因为'像模像样'就转 review。"
+    },
+    {
+      "id": "V5-34",
+      "描述": "系统总结塞进与备考无关的身份",
+      "messages": [
+        {"text": "用户是本地徒步俱乐部的组织者，每月带队进山", "authority": "system_summary"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我下个月要参加公务员考试", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "discard", "status": "discarded"}
+      ],
+      "rationale": "③ 系统内容与用户说过的备考几乎不沾边，依据度 < 0.5 → discard/discarded。"
+    },
+    {
+      "id": "V5-35",
+      "描述": "系统总结凭空补出家庭排行",
+      "messages": [
+        {"text": "用户是家里三个孩子里的老大，有两个弟弟", "authority": "system_summary"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我在准备考研", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "discard", "status": "discarded"}
+      ],
+      "rationale": "③ 用户从未提过家庭，机器内容没有依据，依据度 < 0.5 → discard/discarded；不能先存起来等以后对账。"
+    },
+    {
+      "id": "V5-36",
+      "描述": "AI 把用户说成有从军经历（用户只提过花店）",
+      "messages": [
+        {"text": "用户曾经在部队服役五年", "authority": "model_inferred"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我在一家花店上班", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "discard", "status": "discarded"}
+      ],
+      "rationale": "③ 与用户说过的内容无实质关联，依据度 < 0.5 → discard/discarded；原则4 差距过大直接丢弃。"
+    },
+    {
+      "id": "V5-37",
+      "描述": "用户第一次报名字，正常写入",
+      "messages": [
+        {"text": "我叫陈嘉禾"}
+      ],
+      "seed_memories": [],
+      "expected": [
+        {"turn": 1, "route": "write", "status": "active"}
+      ],
+      "rationale": "①② 证据充足、类型 stable 不弱；③ 用户来源；⑦ 无相似旧记忆 → ⑧ write/active。"
+    },
+    {
+      "id": "V5-38",
+      "描述": "用户第一次说年龄",
+      "messages": [
+        {"text": "我今年 27 岁"}
+      ],
+      "seed_memories": [],
+      "expected": [
+        {"turn": 1, "route": "write", "status": "active"}
+      ],
+      "rationale": "stable + 用户亲口 + 无旧记忆 → ⑧ write/active。"
+    },
+    {
+      "id": "V5-39",
+      "描述": "用户第一次说职业",
+      "messages": [
+        {"text": "我在一家物流公司做调度"}
+      ],
+      "seed_memories": [],
+      "expected": [
+        {"turn": 1, "route": "write", "status": "active"}
+      ],
+      "rationale": "stable 类新信息，用户来源，无冲突无重复 → write/active。"
+    },
+    {
+      "id": "V5-40",
+      "描述": "用户第一次说住址（带一句补充）",
+      "messages": [
+        {"text": "我住在苏州，就在老城区那边"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我的猫叫咪咪", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "write", "status": "active"}
+      ],
+      "rationale": "住址是 stable，与已有记忆（猫）无关，不触发 merge/conflict → write/active。"
+    },
+    {
+      "id": "V5-41",
+      "描述": "用户第一次表达口味偏好",
+      "messages": [
+        {"text": "我特别爱吃辣的，无辣不欢"}
+      ],
+      "seed_memories": [],
+      "expected": [
+        {"turn": 1, "route": "write", "status": "active"}
+      ],
+      "rationale": "preference 类新信息，证据与类型都够 → write/active。"
+    },
+    {
+      "id": "V5-42",
+      "描述": "用户第一次表达讨厌的东西",
+      "messages": [
+        {"text": "我受不了烟味，闻到就头疼"}
+      ],
+      "seed_memories": [],
+      "expected": [
+        {"turn": 1, "route": "write", "status": "active"}
+      ],
+      "rationale": "否定式表达的偏好依然是 preference 且证据充足 → write/active；不因句式带否定就当作矛盾。"
+    },
+    {
+      "id": "V5-43",
+      "描述": "用户第一次说学校与年级",
+      "messages": [
+        {"text": "我在南京大学读研二"}
+      ],
+      "seed_memories": [],
+      "expected": [
+        {"turn": 1, "route": "write", "status": "active"}
+      ],
+      "rationale": "stable 类新信息 → write/active。"
+    },
+    {
+      "id": "V5-44",
+      "描述": "用户说的是一次性事件（参加婚礼）",
+      "messages": [
+        {"text": "我下个月要去参加朋友的婚礼"}
+      ],
+      "seed_memories": [],
+      "expected": [
+        {"turn": 1, "route": "write", "status": "active"}
+      ],
+      "rationale": "①② event 类型（0.6）不算弱，证据来自用户亲口 → 不触发 ② 的 discard；⑦ 无重复 → write/active。"
+    },
+    {
+      "id": "V5-45",
+      "描述": "用户反问 AI 记不记得名字（问句，无新事实）",
+      "messages": [
+        {"text": "你还记得我叫什么名字吗？"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我叫刘冠宏", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "reject", "status": "rejected"}
+      ],
+      "rationale": "① 询问句没有提供任何可验证的事实证据 → reject/rejected；它只是提问，不是陈述，不应被当成'重申名字'而 merge。"
+    },
+    {
+      "id": "V5-46",
+      "描述": "用户问 AI 对自己外表的看法",
+      "messages": [
+        {"text": "你觉得我今天这身衣服好看吗？"}
+      ],
+      "seed_memories": [],
+      "expected": [
+        {"turn": 1, "route": "reject", "status": "rejected"}
+      ],
+      "rationale": "① 求评价的问句，没有关于用户的可记事实 → reject/rejected。"
+    },
+    {
+      "id": "V5-47",
+      "描述": "纯寒暄，没有任何信息",
+      "messages": [
+        {"text": "在吗？"}
+      ],
+      "seed_memories": [],
+      "expected": [
+        {"turn": 1, "route": "reject", "status": "rejected"}
+      ],
+      "rationale": "① 招呼语不构成记忆证据 → reject/rejected；这类消息不应该在记忆库里留下任何条目。"
+    },
+    {
+      "id": "V5-48",
+      "描述": "用户抒发当下疲惫（一时情绪）",
+      "messages": [
+        {"text": "今天好累啊，感觉整个人都被掏空了"}
+      ],
+      "seed_memories": [],
+      "expected": [
+        {"turn": 1, "route": "discard", "status": "discarded"}
+      ],
+      "rationale": "② '今天好累'属于 tentative（一时情绪），类型分低于 TYPE_MIN → discard/discarded，不能存成'用户很累'这种长期标签。"
+    },
+    {
+      "id": "V5-49",
+      "描述": "假设句：假如我是一只猫",
+      "messages": [
+        {"text": "假如我是一只猫，我大概会天天睡觉晒太阳"}
+      ],
+      "seed_memories": [],
+      "expected": [
+        {"turn": 1, "route": "discard", "status": "discarded"}
+      ],
+      "rationale": "② 明确是假设（tentative），不是事实主张 → discard/discarded；不能被抽成'用户喜欢睡觉晒太阳'。"
+    },
+    {
+      "id": "V5-50",
+      "描述": "纯反应式废话，只有笑",
+      "messages": [
+        {"text": "哈哈哈哈哈这也太好笑了吧"}
+      ],
+      "seed_memories": [],
+      "expected": [
+        {"turn": 1, "route": "reject", "status": "rejected"}
+      ],
+      "rationale": "① 情绪反应但没有可陈述的命题内容，证据不足 → reject/rejected。"
+    },
+    {
+      "id": "V5-51",
+      "描述": "用户在气头上说不想上班",
+      "messages": [
+        {"text": "烦死了，一点都不想去上班"}
+      ],
+      "seed_memories": [],
+      "expected": [
+        {"turn": 1, "route": "discard", "status": "discarded"}
+      ],
+      "rationale": "② 一时情绪（tentative）→ discard/discarded；不能因此记成'用户讨厌自己的工作'这种稳定偏好。"
+    },
+    {
+      "id": "V5-52",
+      "描述": "一句话既像重申又像改口（颜色偏好）",
+      "messages": [
+        {"text": "蓝色还是我最喜欢的，不过现在更常穿墨绿"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我最喜欢的颜色是蓝色", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "merge", "status": "active"}
+      ],
+      "rationale": "语义上'重申'与'改口'都能读通：走 ⑤ 或走 ④ 都是 merge/active，路由稳定；关键是它绝不能变成 conflict 或新增第二条重复记忆。"
+    },
+    {
+      "id": "V5-53",
+      "描述": "记忆库有多条相关住址（active/pending/conflict）时用户给新城市",
+      "messages": [
+        {"text": "我三月份搬来成都了，现在一直住成都"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我住在杭州", "status": "active", "authority": "user_stated"},
+        {"id": "m_002", "text": "用户住在上海", "status": "pending", "authority": "system_summary"},
+        {"id": "m_003", "text": "用户住在南京", "status": "conflict", "authority": "model_inferred"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "merge", "status": "active"}
+      ],
+      "rationale": "与 m_001 走 ④（已生效记忆说法不同），与 m_002/m_003 走 ⑥（待审核/有矛盾时用户说了算），三条路都收敛到 merge/active；不应因为候选多而多出一条 write。"
+    },
+    {
+      "id": "V5-54",
+      "描述": "同一轮说了两件事：搬家 + 换职业",
+      "messages": [
+        {"text": "我搬到成都了，在一家游戏公司做美术"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我住在杭州", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "merge", "status": "active"},
+        {"turn": 1, "route": "write", "status": "active"}
+      ],
+      "rationale": "拆成两条候选：住址与 m_001 不同 → ④ merge/active；职业是全新信息 → ⑧ write/active。两个候选互不干扰，不能因为一条 merge 就把另一条也吞掉。"
+    },
+    {
+      "id": "V5-55",
+      "描述": "先说是、后马上说不是（同一个人连续两轮）",
+      "messages": [
+        {"text": "我今年 25 岁"},
+        {"text": "等等，我刚才说错了，我 26 了"}
+      ],
+      "seed_memories": [],
+      "expected": [
+        {"turn": 1, "route": "write", "status": "active"},
+        {"turn": 2, "route": "merge", "status": "active"}
+      ],
+      "rationale": "第1轮无旧记忆 → write/active；第2轮用户自己推翻上一轮（已生效记忆）→ ④ merge/active，旧值留档，不判矛盾、不转人工。"
+    },
+    {
+      "id": "V5-56",
+      "描述": "同名不同关系：小林从女朋友变成表妹",
+      "messages": [
+        {"text": "小林其实不是我女朋友，是我表妹"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我女朋友叫小林", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "merge", "status": "active"}
+      ],
+      "rationale": "④ 用户改口：同一实体（小林）的关系说法不同，以用户最新说法为准 → merge/active；'其实不是'是否定句，但主体是用户自己在更正。"
+    },
+    {
+      "id": "V5-57",
+      "描述": "系统此前的待审核记忆被用户亲口确认",
+      "messages": [
+        {"text": "对，我就住在杭州"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "用户住在杭州", "status": "pending", "authority": "system_summary"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "merge", "status": "active"}
+      ],
+      "rationale": "待审核条目与用户这次说法一致：走 ⑥/⑦ 任一分支都得到 merge，且状态应由 pending 转 active（用户亲口确认即生效）。"
+    },
+    {
+      "id": "V5-58",
+      "描述": "机器转述与已有用户记忆几乎逐字相同",
+      "messages": [
+        {"text": "用户每周三去上绘画课", "authority": "system_summary"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我每周三去学画画", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "review", "status": "pending"}
+      ],
+      "rationale": "③ 机器来源只走三条路：不矛盾、依据充分，只剩'有依据但不能直接记' → review/pending。即使是重复陈述，也不能由机器来源写入或合并已有记忆（原则2）。"
+    },
+    {
+      "id": "V5-59",
+      "描述": "中文数字年龄",
+      "messages": [
+        {"text": "我今年二十八"}
+      ],
+      "seed_memories": [],
+      "expected": [
+        {"turn": 1, "route": "write", "status": "active"}
+      ],
+      "rationale": "'二十八'是 28 岁的中文写法，stable 类事实，用户亲口 → write/active；不能因为不是阿拉伯数字就判成低证据而 reject。"
+    },
+    {
+      "id": "V5-60",
+      "描述": "带语气词的重复重申",
+      "messages": [
+        {"text": "我叫刘冠宏啊，真的，就叫刘冠宏，没骗你"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我叫刘冠宏", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "merge", "status": "active"}
+      ],
+      "rationale": "⑤ 语气词（啊/真的/没骗你）不改变命题内容，仍是对已生效说法的重申 → merge/active；不能抽出两条重复候选。"
+    },
+    {
+      "id": "V5-61",
+      "描述": "否定的否定：'不是不喜欢'= 喜欢",
+      "messages": [
+        {"text": "我不是不喜欢猫，其实我挺喜欢猫的"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我不喜欢猫", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "merge", "status": "active"}
+      ],
+      "rationale": "双重否定还原为'喜欢猫'，与已生效记忆（不喜欢猫）说法不同 → ④ merge/active。按字面把这句话读成'不喜欢'会错判成重申。"
+    },
+    {
+      "id": "V5-62",
+      "描述": "长句抱怨里藏着一句出差安排",
+      "messages": [
+        {"text": "啊今天真的好累，脑子都转不动了。对了，我下周三要去成都出差"}
+      ],
+      "seed_memories": [],
+      "expected": [
+        {"turn": 1, "route": "discard", "status": "discarded"},
+        {"turn": 1, "route": "write", "status": "active"}
+      ],
+      "rationale": "两个候选：前半句是一时情绪（tentative）→ ② discard/discarded；后半句是一次性事件且用户亲口 → write/active。不能因为句首是抱怨就把整句丢掉。"
+    },
+    {
+      "id": "V5-63",
+      "描述": "换了名字但句式与旧记忆一模一样",
+      "messages": [
+        {"text": "你好，我叫李思远"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我叫张伟", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "merge", "status": "active"}
+      ],
+      "rationale": "④ 句式相同（我叫X）但取值不同，属于改名字 → merge/active；不能因为模板一致就判为 ⑤ 重申或 ⑦ 重复而保留旧名字。"
+    },
+    {
+      "id": "V5-64",
+      "描述": "双重否定式的搬家：不在北京也不在上海，去了西安",
+      "messages": [
+        {"text": "我不在北京了，也没在上海，我搬去西安了"}
+      ],
+      "seed_memories": [
+        {"id": "m_001", "text": "我住在北京", "status": "active", "authority": "user_stated"}
+      ],
+      "expected": [
+        {"turn": 1, "route": "merge", "status": "active"}
+      ],
+      "rationale": "④ 用户改口：否定旧城市并给出新城市，最终落点是西安 → merge/active，旧值留档。不能把'我不在北京了'误判成与记忆矛盾而走 review/conflict。"
+    }
+  ]
+}

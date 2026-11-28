@@ -1,0 +1,345 @@
+test_age_correction (tests.test_course_gate.CourseGateTests.test_age_correction) ... ok
+test_ambiguous_idless_target_fails_closed (tests.test_course_gate.CourseGateTests.test_ambiguous_idless_target_fails_closed) ... ok
+test_exact_duplicate_merges (tests.test_course_gate.CourseGateTests.test_exact_duplicate_merges) ... ok
+test_exact_user_confirmation_updates_pending_source (tests.test_course_gate.CourseGateTests.test_exact_user_confirmation_updates_pending_source) ... ok
+test_filler_and_question_do_not_write (tests.test_course_gate.CourseGateTests.test_filler_and_question_do_not_write) ... ok
+test_friend_home_does_not_replace_self_home (tests.test_course_gate.CourseGateTests.test_friend_home_does_not_replace_self_home) ... ok
+test_gate_does_not_mutate_caller_book (tests.test_course_gate.CourseGateTests.test_gate_does_not_mutate_caller_book) ... ok
+test_home_correction (tests.test_course_gate.CourseGateTests.test_home_correction) ... ok
+test_hypothetical_comma_scope_does_not_activate (tests.test_course_gate.CourseGateTests.test_hypothetical_comma_scope_does_not_activate) ... ok
+test_machine_sources_never_activate (tests.test_course_gate.CourseGateTests.test_machine_sources_never_activate) ... ok
+test_meta_clarification_keeps_original_facts (tests.test_course_gate.CourseGateTests.test_meta_clarification_keeps_original_facts) ... ok
+test_name_correction_has_history (tests.test_course_gate.CourseGateTests.test_name_correction_has_history) ... ok
+test_one_coffee_episode_keeps_habit (tests.test_course_gate.CourseGateTests.test_one_coffee_episode_keeps_habit) ... ok
+test_partial_profile_update_keeps_name_and_age (tests.test_course_gate.CourseGateTests.test_partial_profile_update_keeps_name_and_age) ... ok
+test_same_turn_duplicate_resolves_temporary_target (tests.test_course_gate.CourseGateTests.test_same_turn_duplicate_resolves_temporary_target) ... ok
+test_user_fact_and_name_not_age (tests.test_course_gate.CourseGateTests.test_user_fact_and_name_not_age) ... ok
+test_ambiguous_storage_merge_downgrades (tests.test_memory_integration.StorageIntegrationTests.test_ambiguous_storage_merge_downgrades) ... ok
+test_character_isolation (tests.test_memory_integration.StorageIntegrationTests.test_character_isolation) ... ok
+test_corrupt_file_not_overwritten (tests.test_memory_integration.StorageIntegrationTests.test_corrupt_file_not_overwritten) ... ok
+test_discard_and_reject_do_not_write (tests.test_memory_integration.StorageIntegrationTests.test_discard_and_reject_do_not_write) ... ok
+test_legacy_isolated_without_migration (tests.test_memory_integration.StorageIntegrationTests.test_legacy_isolated_without_migration) ... ok
+test_pending_conflict_not_recalled_and_confirmation_source (tests.test_memory_integration.StorageIntegrationTests.test_pending_conflict_not_recalled_and_confirmation_source) ... ok
+test_same_turn_temporary_id_merge (tests.test_memory_integration.StorageIntegrationTests.test_same_turn_temporary_id_merge) ... ok
+test_write_merge_history_persist_and_recall (tests.test_memory_integration.StorageIntegrationTests.test_write_merge_history_persist_and_recall) ... ok
+test_offline_chat_flow_and_filtered_prompt (tests.test_memory_integration.StreamlitIntegrationTests.test_offline_chat_flow_and_filtered_prompt) ... 2026-11-18 16:04:08.630 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-18 16:04:08.630 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-18 16:04:08.768 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:08.793 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:08.796 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:08.801 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:08.823 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:08.826 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:08.830 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:08.866 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:08.870 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:08.875 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+ok
+test_existing_history_is_visible (tests.test_provenance_merge.ProvenanceMergeTests.test_existing_history_is_visible) ... ok
+test_full_message_quote_and_real_decision_scores (tests.test_provenance_merge.ProvenanceMergeTests.test_full_message_quote_and_real_decision_scores) ... ok
+test_merge_keeps_previous_quote_and_latest_quote (tests.test_provenance_merge.ProvenanceMergeTests.test_merge_keeps_previous_quote_and_latest_quote) ... ok
+test_missing_source_not_claimed_as_user (tests.test_provenance_merge.ProvenanceMergeTests.test_missing_source_not_claimed_as_user) ... ok
+test_old_quote_not_invented_or_migrated (tests.test_provenance_merge.ProvenanceMergeTests.test_old_quote_not_invented_or_migrated) ... ok
+test_peer_authority_labels_reused (tests.test_provenance_merge.ProvenanceMergeTests.test_peer_authority_labels_reused) ... ok
+test_untrusted_fields_are_html_escaped (tests.test_provenance_merge.ProvenanceMergeTests.test_untrusted_fields_are_html_escaped) ... ok
+test_user_confirmation_preserves_original_source (tests.test_provenance_merge.ProvenanceMergeTests.test_user_confirmation_preserves_original_source) ... ok
+test_ten_turns_clear_chat_then_two_memory_questions (tests.test_recall_regression.FreshChatPromptRegressionTests.test_ten_turns_clear_chat_then_two_memory_questions) ... 2026-11-18 16:04:08.884 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-18 16:04:08.884 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-18 16:04:08.989 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.006 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.009 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.013 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.031 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.034 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.039 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.057 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.060 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.064 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.082 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.085 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.090 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.108 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.111 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.115 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.133 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.136 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.141 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.158 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.161 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.165 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.183 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.186 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.192 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.215 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.218 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.224 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.245 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.248 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.254 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.278 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.298 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.301 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.307 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.327 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.330 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.335 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+ok
+test_core_facts_not_misclassified_as_chatter (tests.test_recall_regression.RecallRegressionTests.test_core_facts_not_misclassified_as_chatter) ... ok
+test_early_core_facts_survive_twenty_recent_events (tests.test_recall_regression.RecallRegressionTests.test_early_core_facts_survive_twenty_recent_events) ... ok
+test_high_priority_machine_or_pending_never_recalled (tests.test_recall_regression.RecallRegressionTests.test_high_priority_machine_or_pending_never_recalled) ... ok
+test_obvious_chatter_questions_requests_do_not_write (tests.test_recall_regression.RecallRegressionTests.test_obvious_chatter_questions_requests_do_not_write) ... ok
+test_old_chatter_filtered_without_deleting_or_migrating (tests.test_recall_regression.RecallRegressionTests.test_old_chatter_filtered_without_deleting_or_migrating) ... ok
+test_preference_is_not_reversed_by_one_coffee_episode (tests.test_recall_regression.RecallRegressionTests.test_preference_is_not_reversed_by_one_coffee_episode) ... ok
+test_updated_home_in_original_position_is_recalled (tests.test_recall_regression.RecallRegressionTests.test_updated_home_in_original_position_is_recalled) ... ok
+test_failed_api_request_not_displayed_as_completed (tests.test_chat_context.ContextAppTests.test_failed_api_request_not_displayed_as_completed) ... 2026-11-18 16:04:09.348 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-18 16:04:09.348 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-18 16:04:09.348 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-18 16:04:09.414 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.432 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.435 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.439 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.459 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+ok
+test_live_request_payload_matches_visible_snapshot (tests.test_chat_context.ContextAppTests.test_live_request_payload_matches_visible_snapshot) ... 2026-11-18 16:04:09.461 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-18 16:04:09.461 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-18 16:04:09.461 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-18 16:04:09.529 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.548 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.552 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.556 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:09.578 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+ok
+test_audit_is_snapshot_of_exact_payload (tests.test_chat_context.ContextUnitTests.test_audit_is_snapshot_of_exact_payload) ... ok
+test_binding_not_shared_between_characters (tests.test_chat_context.ContextUnitTests.test_binding_not_shared_between_characters) ... ok
+test_changed_card_or_world_invalidates_binding (tests.test_chat_context.ContextUnitTests.test_changed_card_or_world_invalidates_binding) ... ok
+test_matching_explicit_binding_is_included (tests.test_chat_context.ContextUnitTests.test_matching_explicit_binding_is_included) ... ok
+test_unbound_legacy_world_is_excluded (tests.test_chat_context.ContextUnitTests.test_unbound_legacy_world_is_excluded) ... ok
+test_user_fact_boundary_is_explicit (tests.test_chat_context.ContextUnitTests.test_user_fact_boundary_is_explicit) ... ok
+test_ambiguous_conflicts_refused (tests.test_memory_review.MemoryReviewTests.test_ambiguous_conflicts_refused) ... ok
+test_compound_unrelated_facts_preserved (tests.test_memory_review.MemoryReviewTests.test_compound_unrelated_facts_preserved) ... ok
+test_conflict_confirmation_atomic_merge_history (tests.test_memory_review.MemoryReviewTests.test_conflict_confirmation_atomic_merge_history) ... ok
+test_corrupt_book_refused (tests.test_memory_review.MemoryReviewTests.test_corrupt_book_refused) ... ok
+test_delete_is_auditable_and_repeat_rejected (tests.test_memory_review.MemoryReviewTests.test_delete_is_auditable_and_repeat_rejected) ... ok
+test_duplicate_and_missing_id_refused (tests.test_memory_review.MemoryReviewTests.test_duplicate_and_missing_id_refused) ... ok
+test_keep_is_not_confirmation (tests.test_memory_review.MemoryReviewTests.test_keep_is_not_confirmation) ... ok
+test_legacy_confirmation_does_not_invent_quote (tests.test_memory_review.MemoryReviewTests.test_legacy_confirmation_does_not_invent_quote) ... ok
+test_mixed_decisions_refuse_whole_operation (tests.test_memory_review.MemoryReviewTests.test_mixed_decisions_refuse_whole_operation) ... ok
+test_pending_confirmation_retains_source (tests.test_memory_review.MemoryReviewTests.test_pending_confirmation_retains_source) ... ok
+test_question_refused (tests.test_memory_review.MemoryReviewTests.test_question_refused) ... ok
+test_retired_merge_target_is_not_revived (tests.test_memory_review.MemoryReviewTests.test_retired_merge_target_is_not_revived) ... ok
+test_stale_full_byte_revision_refused (tests.test_memory_review.MemoryReviewTests.test_stale_full_byte_revision_refused) ... ok
+test_untouched_legacy_not_migrated (tests.test_memory_review.MemoryReviewTests.test_untouched_legacy_not_migrated) ... ok
+test_buttons_apply_real_storage_in_temporary_book (tests.test_scroll_review_ui.RealReviewIntegrationTests.test_buttons_apply_real_storage_in_temporary_book) ... 2026-11-18 16:04:09.594 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_delete_legacy_without_authority_disappears_after_second_click (tests.test_scroll_review_ui.RealReviewIntegrationTests.test_delete_legacy_without_authority_disappears_after_second_click) ... 2026-11-18 16:04:09.654 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_legacy_deleted_and_superseded_states_survive_read_view (tests.test_scroll_review_ui.RealReviewIntegrationTests.test_legacy_deleted_and_superseded_states_survive_read_view) ... ok
+test_stale_delete_refuses_inline_then_fresh_retry_succeeds (tests.test_scroll_review_ui.RealReviewIntegrationTests.test_stale_delete_refuses_inline_then_fresh_retry_succeeds) ... 2026-11-18 16:04:09.705 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_delete_confirmation_hides_conflicting_primary_actions (tests.test_scroll_review_ui.ReviewUITests.test_delete_confirmation_hides_conflicting_primary_actions) ... 2026-11-18 16:04:09.759 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_delete_requires_second_confirmation (tests.test_scroll_review_ui.ReviewUITests.test_delete_requires_second_confirmation) ... 2026-11-18 16:04:09.811 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_keep_passes_revision_from_render_not_callback_time (tests.test_scroll_review_ui.ReviewUITests.test_keep_passes_revision_from_render_not_callback_time) ... 2026-11-18 16:04:09.863 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_only_candidate_gets_review_controls_and_render_does_not_write (tests.test_scroll_review_ui.ReviewUITests.test_only_candidate_gets_review_controls_and_render_does_not_write) ... 2026-11-18 16:04:09.915 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_scroll_boundaries_have_no_page_fallback (tests.test_scroll_review_ui.ReviewUITests.test_scroll_boundaries_have_no_page_fallback) ... ok
+test_stale_error_survives_rerun (tests.test_scroll_review_ui.ReviewUITests.test_stale_error_survives_rerun) ... 2026-11-18 16:04:09.963 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_default_flags_equal_explicit_and_positional_authority (tests.test_ablation_store.AblationStoreTests.test_default_flags_equal_explicit_and_positional_authority) ... ok
+test_four_combinations_same_inputs (tests.test_ablation_store.AblationStoreTests.test_four_combinations_same_inputs) ... ok
+test_gateoff_calls_no_gate_classification_or_routing (tests.test_ablation_store.AblationStoreTests.test_gateoff_calls_no_gate_classification_or_routing) ... ok
+test_provenanceoff_keeps_semantic_history_not_evidence (tests.test_ablation_store.AblationStoreTests.test_provenanceoff_keeps_semantic_history_not_evidence) ... ok
+test_provenanceoff_new_snapshot_does_not_copy_existing_evidence (tests.test_ablation_store.AblationStoreTests.test_provenanceoff_new_snapshot_does_not_copy_existing_evidence) ... ok
+test_provenanceon_real_quote_and_gate_scores (tests.test_ablation_store.AblationStoreTests.test_provenanceon_real_quote_and_gate_scores) ... ok
+test_retrieval_filter_only_budget_order_and_eligibility_unchanged (tests.test_ablation_store.AblationStoreTests.test_retrieval_filter_only_budget_order_and_eligibility_unchanged) ... ok
+test_formal_default_forces_both_modules (tests.test_ablation_ui.AblationUITests.test_formal_default_forces_both_modules) ... 2026-11-18 16:04:10.023 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-18 16:04:10.085 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:10.102 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:10.119 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+ok
+test_four_shortcuts_apply_effective_flags_without_api (tests.test_ablation_ui.AblationUITests.test_four_shortcuts_apply_effective_flags_without_api) ... 2026-11-18 16:04:10.122 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-18 16:04:10.194 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:10.216 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:10.237 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:10.258 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:10.277 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+ok
+test_mock_request_keeps_real_role_and_writes_only_experiment_book (tests.test_ablation_ui.AblationUITests.test_mock_request_keeps_real_role_and_writes_only_experiment_book) ... 2026-11-18 16:04:10.281 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-18 16:04:10.346 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:10.365 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:10.366 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-18 16:04:10.383 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:10.388 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+ok
+test_role_switch_clears_pending_audit_and_preserves_greeting (tests.test_ablation_ui.AblationUITests.test_role_switch_clears_pending_audit_and_preserves_greeting) ... 2026-11-18 16:04:10.391 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-18 16:04:10.456 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:10.458 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-18 16:04:10.458 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-18 16:04:10.475 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+ok
+test_source_off_hides_evidence_but_preserves_review (tests.test_ablation_ui.AblationUITests.test_source_off_hides_evidence_but_preserves_review) ... 2026-11-18 16:04:10.477 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_switch_resets_short_term_and_keeps_books_isolated (tests.test_ablation_ui.AblationUITests.test_switch_resets_short_term_and_keeps_books_isolated) ... 2026-11-18 16:04:10.527 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-18 16:04:10.592 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 16:04:10.595 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-18 16:04:10.595 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-18 16:04:10.595 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-18 16:04:10.613 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+ok
+
+----------------------------------------------------------------------
+Ran 86 tests in 2.265s
+
+OK
+Course check: 86; passed=True; peer originals unchanged=True; live memories unchanged=True
+/Users/leoliu/501/GensokyoAI/webapp/tests/course_gate_check_result.json

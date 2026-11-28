@@ -1,0 +1,287 @@
+==============================================================================
+ gate.py 测试集 v1
+ 用例文件：tests/gate_cases_v5.json
+ 用例数：64   候选数：预期 68 / 实际 113
+==============================================================================
+
+[FAIL] V5-01  改名字：用户亲口说改名，旧名字应被更新而不是新增一条
+       输入：'我现在改名字了，叫刘冠宇'
+       本子(seed)：m_001:'我叫刘冠宏'(active)
+       ✗ turn1 候选数不符：预期 1 条，实际 2 条 → turn1 write/active 候选='我现在改名字了' ev=0.825 type=event(0.6) sim=0.167 auth=user_stated(1.0) target='我叫刘冠宏' | turn1 write/active 候选='叫刘冠宇' ev=0.600 type=event(0.6) sim=0.667 auth=user_stated(1.0) target='我叫刘冠宏'
+
+[FAIL] V5-02  改住址：搬家后新城市覆盖旧城市
+       输入：'我上个月搬到成都了，以后都住成都'
+       本子(seed)：m_001:'我住在杭州'(active)
+       ✗ turn1 候选数不符：预期 1 条，实际 2 条 → turn1 write/active 候选='我上个月搬到成都了' ev=0.750 type=event(0.6) sim=0.143 auth=user_stated(1.0) target='我住在杭州' | turn1 write/active 候选='以后都住成都' ev=0.675 type=event(0.6) sim=0.267 auth=user_stated(1.0) target='我上个月搬到成都了'
+
+[FAIL] V5-03  改年龄：过完生日，年龄从 25 变 26
+       输入：'我昨天过完生日了，今年 26 了'
+       本子(seed)：m_001:'我今年 25 岁'(active)
+       ✗ turn1 候选数不符：预期 1 条，实际 2 条 → turn1 write/active 候选='我昨天过完生日了' ev=0.750 type=event(0.6) sim=0.143 auth=user_stated(1.0) target='我今年 25 岁' | turn1 write/active 候选='今年 26 了' ev=0.600 type=event(0.6) sim=0.545 auth=user_stated(1.0) target='我今年 25 岁'
+
+[FAIL] V5-04  改工作：换行业不换人，旧职业被替换
+       输入：'我换工作了，现在在一家互联网公司做产品经理'
+       本子(seed)：m_001:'我在一家银行做柜员'(active)
+       ✗ turn1 候选数不符：预期 1 条，实际 2 条 → turn1 write/active 候选='我换工作了' ev=0.750 type=event(0.6) sim=0.143 auth=user_stated(1.0) target='我在一家银行做柜员' | turn1 write/active 候选='现在在一家互联网公司做产品经理' ev=0.750 type=event(0.6) sim=0.333 auth=user_stated(1.0) target='我在一家银行做柜员'
+
+[FAIL] V5-05  改学校：本科 vs 读研，学校变了
+       输入：'我保研到复旦了，九月份去复旦读研一'
+       本子(seed)：m_001:'我在浙江大学读本科'(active)
+       ✗ turn1 候选数不符：预期 1 条，实际 2 条 → turn1 write/active 候选='我保研到复旦了' ev=0.750 type=event(0.6) sim=0.125 auth=user_stated(1.0) target='我在浙江大学读本科' | turn1 write/active 候选='九月份去复旦读研一' ev=0.675 type=event(0.6) sim=0.250 auth=user_stated(1.0) target='我保研到复旦了'
+
+[FAIL] V5-06  改偏好：喜欢→讨厌（香菜）
+       输入：'我现在闻见香菜就想吐，特别讨厌'
+       本子(seed)：m_001:'我喜欢吃香菜'(active)
+       ✗ turn1 候选数不符：预期 1 条，实际 2 条 → turn1 write/active 候选='我现在闻见香菜就想吐' ev=0.900 type=event(0.6) sim=0.375 auth=user_stated(1.0) target='我喜欢吃香菜' | turn1 write/active 候选='特别讨厌' ev=0.600 type=event(0.6) sim=0.000 auth=user_stated(1.0) target='我喜欢吃香菜'
+
+[FAIL] V5-07  改偏好：讨厌→喜欢（跑步），方向相反也要认最新
+       输入：'最近开始跑步了，居然有点上瘾，现在挺喜欢的'
+       本子(seed)：m_001:'我讨厌跑步'(active)
+       ✗ turn1 候选数不符：预期 1 条，实际 3 条 → turn1 write/active 候选='最近开始跑步了' ev=0.600 type=event(0.6) sim=0.333 auth=user_stated(1.0) target='我讨厌跑步' | turn1 write/active 候选='居然有点上瘾' ev=0.675 type=event(0.6) sim=0.000 auth=user_stated(1.0) target='我讨厌跑步' | turn1 write/active 候选='现在挺喜欢的' ev=0.675 type=event(0.6) sim=0.000 auth=user_stated(1.0) target='我讨厌跑步'
+
+[FAIL] V5-08  改主意：计划变了（考研→直接工作）
+       输入：'我想清楚了，不考研了，直接找工作'
+       本子(seed)：m_001:'我打算考研'(active)
+       ✗ turn1 候选数不符：预期 1 条，实际 3 条 → turn1 write/active 候选='我想清楚了' ev=0.825 type=event(0.6) sim=0.200 auth=user_stated(1.0) target='我打算考研' | turn1 reject/rejected 候选='不考研了' ev=0.525 type=event(0.6) sim=0.444 auth=user_stated(1.0) target='我打算考研' | turn1 write/active 候选='直接找工作' ev=0.600 type=event(0.6) sim=0.000 auth=user_stated(1.0) target='我打算考研'
+
+[FAIL] V5-09  重申已生效的说法，关键词还带否定式（没改名）
+       输入：'我家猫还是叫咪咪，没改名啊'
+       本子(seed)：m_001:'我的猫叫咪咪'(active)
+       ✗ turn1 候选数不符：预期 1 条，实际 2 条 → turn1 write/active 候选='我家猫还是叫咪咪' ev=0.825 type=event(0.6) sim=0.714 auth=user_stated(1.0) target='我的猫叫咪咪' | turn1 reject/rejected 候选='没改名啊' ev=0.525 type=event(0.6) sim=0.000 auth=user_stated(1.0) target='我的猫叫咪咪'
+
+[FAIL] V5-10  重申并拆字解释名字，内容等价但字面变长
+       输入：'我叫刘冠宏，刘是文刀刘，冠是冠军的冠，宏是宏大的宏'
+       本子(seed)：m_001:'我叫刘冠宏'(active)
+       ✗ turn1 候选数不符：预期 1 条，实际 4 条 → turn1 merge/active 候选='我叫刘冠宏' ev=0.825 type=stable(1.0) sim=1.000 auth=user_stated(1.0) target='我叫刘冠宏' | turn1 write/active 候选='刘是文刀刘' ev=0.675 type=event(0.6) sim=0.200 auth=user_stated(1.0) target='我叫刘冠宏' | turn1 write/active 候选='冠是冠军的冠' ev=0.675 type=event(0.6) sim=0.182 auth=user_stated(1.0) target='我叫刘冠宏' | turn1 write/active 候选='宏是宏大的宏' ev=0.675 type=event(0.6) sim=0.333 auth=user_stated(1.0) target='冠是冠军的冠'
+
+[FAIL] V5-11  待审核记忆 vs 用户口径不同：用户说了算
+       输入：'我今年其实 29'
+       本子(seed)：m_001:'用户今年 30 岁'(pending)
+       ✗ turn1 第1条：预期 merge/active，实际 write/active｜turn1 write/active 候选='我今年其实 29' ev=0.750 type=stable(1.0) sim=0.286 auth=user_stated(1.0) target='用户今年 30 岁'｜reason=「长期身份/设定」，来源「用户亲口说的」，证据 0.75，正常记
+
+[FAIL] V5-12  有矛盾记忆未决时用户给新口径：以用户为准并生效
+       输入：'我离婚了，现在是单身'
+       本子(seed)：m_001:'用户是已婚状态'(conflict)
+       ✗ turn1 候选数不符：预期 1 条，实际 2 条 → turn1 write/active 候选='我离婚了' ev=0.675 type=event(0.6) sim=0.182 auth=user_stated(1.0) target='用户是已婚状态' | turn1 write/active 候选='现在是单身' ev=0.675 type=event(0.6) sim=0.167 auth=user_stated(1.0) target='用户是已婚状态'
+
+[FAIL] V5-13  改生活习惯：戒咖啡改喝豆浆
+       输入：'我戒咖啡了，现在早上改喝豆浆'
+       本子(seed)：m_001:'我每天早上都要喝一杯美式'(active)
+       ✗ turn1 候选数不符：预期 1 条，实际 2 条 → turn1 write/active 候选='我戒咖啡了' ev=0.750 type=event(0.6) sim=0.118 auth=user_stated(1.0) target='我每天早上都要喝一杯美式' | turn1 write/active 候选='现在早上改喝豆浆' ev=0.675 type=event(0.6) sim=0.300 auth=user_stated(1.0) target='我每天早上都要喝一杯美式'
+
+[FAIL] V5-14  系统总结用户刚说过的事：只能 review，不能直接进库
+       输入：'我最近在学吉他'
+       输入：'用户在学吉他，已经坚持了一段时间'  [system_summary]
+       ✗ turn2 候选数不符：预期 1 条，实际 2 条 → turn2 review/pending 候选='用户在学吉他' ev=0.750 type=event(0.6) sim=0.615 auth=system_summary(0.7) target='我最近在学吉他' | turn2 discard/discarded 候选='已经坚持了一段时间' ev=0.600 type=event(0.6) sim=0.000 auth=system_summary(0.7) target='我最近在学吉他'
+
+[FAIL] V5-15  AI 从职业推断兴趣：有依据也只进待确认
+       输入：'用户可能对技术类的工作比较有兴趣'  [model_inferred]
+       本子(seed)：m_001:'我在杭州做前端开发'(active)
+       ✗ turn1 第1条：预期 review/pending，实际 discard/discarded｜turn1 discard/discarded 候选='用户可能对技术类的工作比较有兴趣' ev=0.825 type=tentative(0.1) sim=0.000 auth=model_inferred(0.4) target='我在杭州做前端开发'｜reason=属于「一时情绪/假设」（0.10 < 0.5），过一阵就没意义了，不长期记
+
+[FAIL] V5-16  AI 从行为推断爱好：有依据仍只 review
+       输入：'用户喜欢户外运动'  [model_inferred]
+       本子(seed)：m_001:'我每周都去爬一次山'(active)
+       ✗ turn1 第1条：预期 review/pending，实际 discard/discarded｜turn1 discard/discarded 候选='用户喜欢户外运动' ev=0.750 type=event(0.6) sim=0.000 auth=model_inferred(0.4) target='我每周都去爬一次山'｜reason=「AI 自己猜的」的内容跟用户说过的任何话都对不上（最像的也只有 0.00 < 0.5），当它瞎猜，丢掉
+
+[FAIL] V5-17  系统把用户的目标改写成概括说法
+       输入：'用户近期主要精力放在英语考试准备上'  [system_summary]
+       本子(seed)：m_001:'我最近在准备雅思，目标是七分'(active)
+       ✗ turn1 第1条：预期 review/pending，实际 discard/discarded｜turn1 discard/discarded 候选='用户近期主要精力放在英语考试准备上' ev=0.825 type=event(0.6) sim=0.267 auth=system_summary(0.7) target='我最近在准备雅思，目标是七分'｜reason=「系统总结的」的内容跟用户说过的任何话都对不上（最像的也只有 0.27 < 0.5），当它瞎猜，丢掉
+
+[FAIL] V5-18  AI 从职业内容推断技能倾向
+       输入：'用户的工作需要长期画图，可能对绘画有兴趣'  [model_inferred]
+       本子(seed)：m_001:'我在一家游戏公司做美术'(active)
+       ✗ turn1 候选数不符：预期 1 条，实际 2 条 → turn1 discard/discarded 候选='用户的工作需要长期画图' ev=0.825 type=event(0.6) sim=0.000 auth=model_inferred(0.4) target='我在一家游戏公司做美术' | turn1 discard/discarded 候选='可能对绘画有兴趣' ev=0.675 type=tentative(0.1) sim=0.000 auth=model_inferred(0.4) target='我在一家游戏公司做美术'
+
+[FAIL] V5-19  AI 推断性格：最典型的'只能进待确认'
+       输入：'用户性格偏内向'  [model_inferred]
+       本子(seed)：m_001:'我不太喜欢跟陌生人说话'(active)
+       ✗ turn1 第1条：预期 review/pending，实际 discard/discarded｜turn1 discard/discarded 候选='用户性格偏内向' ev=0.675 type=event(0.6) sim=0.000 auth=model_inferred(0.4) target='我不太喜欢跟陌生人说话'｜reason=「AI 自己猜的」的内容跟用户说过的任何话都对不上（最像的也只有 0.00 < 0.5），当它瞎猜，丢掉
+
+[FAIL] V5-20  系统把两条用户事实合成一句，字面几乎等于已有记忆
+       输入：'用户住在杭州，养了一只柯基'  [system_summary]
+       本子(seed)：m_001:'我住在杭州'(active) | m_002:'我养了一只柯基'(active)
+       ✗ turn1 候选数不符：预期 1 条，实际 2 条 → turn1 review/pending 候选='用户住在杭州' ev=0.750 type=event(0.6) sim=0.727 auth=system_summary(0.7) target='我住在杭州' | turn1 review/pending 候选='养了一只柯基' ev=0.600 type=event(0.6) sim=0.923 auth=system_summary(0.7) target='我养了一只柯基'
+
+[FAIL] V5-21  AI 从攒钱计划推断旅游意图
+       输入：'用户近期有出境旅游的计划'  [model_inferred]
+       本子(seed)：m_001:'我在攒钱，想去日本玩'(active)
+       ✗ turn1 第1条：预期 review/pending，实际 discard/discarded｜turn1 discard/discarded 候选='用户近期有出境旅游的计划' ev=0.825 type=event(0.6) sim=0.000 auth=model_inferred(0.4) target='我在攒钱，想去日本玩'｜reason=「AI 自己猜的」的内容跟用户说过的任何话都对不上（最像的也只有 0.00 < 0.5），当它瞎猜，丢掉
+
+[FAIL] V5-22  系统做时间线归纳：降级说法
+       输入：'用户刚刚经历了职业变动'  [system_summary]
+       本子(seed)：m_001:'我上个月刚换了工作'(active)
+       ✗ turn1 第1条：预期 review/pending，实际 discard/discarded｜turn1 discard/discarded 候选='用户刚刚经历了职业变动' ev=0.750 type=event(0.6) sim=0.200 auth=system_summary(0.7) target='我上个月刚换了工作'｜reason=「系统总结的」的内容跟用户说过的任何话都对不上（最像的也只有 0.20 < 0.5），当它瞎猜，丢掉
+
+[FAIL] V5-23  系统说用户常驻上海，用户说过在北京
+       输入：'用户常驻上海，在浦东上班'  [system_summary]
+       本子(seed)：m_001:'我在北京工作'(active)
+       ✗ turn1 候选数不符：预期 1 条，实际 2 条 → turn1 discard/discarded 候选='用户常驻上海' ev=0.675 type=event(0.6) sim=0.000 auth=system_summary(0.7) target='我在北京工作' | turn1 discard/discarded 候选='在浦东上班' ev=0.675 type=event(0.6) sim=0.182 auth=system_summary(0.7) target='我在北京工作'
+
+[FAIL] V5-24  AI 推断用户没养宠物，用户说过养猫
+       输入：'用户家里没有养宠物'  [model_inferred]
+       本子(seed)：m_001:'我养了一只猫'(active)
+       ✗ turn1 第1条：预期 conflict/conflict，实际 discard/discarded｜turn1 discard/discarded 候选='用户家里没有养宠物' ev=0.750 type=event(0.6) sim=0.133 auth=model_inferred(0.4) target='我养了一只猫'｜reason=「AI 自己猜的」的内容跟用户说过的任何话都对不上（最像的也只有 0.13 < 0.5），当它瞎猜，丢掉
+
+[FAIL] V5-25  系统说单身，用户说过已婚
+       输入：'用户目前是单身'  [system_summary]
+       本子(seed)：m_001:'我已经结婚了'(active)
+       ✗ turn1 第1条：预期 conflict/conflict，实际 discard/discarded｜turn1 discard/discarded 候选='用户目前是单身' ev=0.750 type=event(0.6) sim=0.000 auth=system_summary(0.7) target='我已经结婚了'｜reason=「系统总结的」的内容跟用户说过的任何话都对不上（最像的也只有 0.00 < 0.5），当它瞎猜，丢掉
+
+[FAIL] V5-26  AI 估的年龄与用户说的差一大截（32 vs 二十五左右）
+       输入：'用户年龄大约在二十五岁左右'  [model_inferred]
+       本子(seed)：m_001:'我今年 32 岁'(active)
+       ✗ turn1 第1条：预期 conflict/conflict，实际 discard/discarded｜turn1 discard/discarded 候选='用户年龄大约在二十五岁左右' ev=0.825 type=event(0.6) sim=0.211 auth=model_inferred(0.4) target='我今年 32 岁'｜reason=「AI 自己猜的」的内容跟用户说过的任何话都对不上（最像的也只有 0.21 < 0.5），当它瞎猜，丢掉
+
+[FAIL] V5-27  AI 推断用户爱喝酒，用户说过不喝酒
+       输入：'用户平时喜欢喝点啤酒'  [model_inferred]
+       本子(seed)：m_001:'我不喝酒'(active)
+       ✗ turn1 第1条：预期 conflict/conflict，实际 discard/discarded｜turn1 discard/discarded 候选='用户平时喜欢喝点啤酒' ev=0.825 type=event(0.6) sim=0.286 auth=model_inferred(0.4) target='我不喝酒'｜reason=「AI 自己猜的」的内容跟用户说过的任何话都对不上（最像的也只有 0.29 < 0.5），当它瞎猜，丢掉
+
+[FAIL] V5-28  系统说医学生，用户说过计算机专业
+       输入：'用户是医学生'  [system_summary]
+       本子(seed)：m_001:'我在读计算机专业'(active)
+       ✗ turn1 第1条：预期 conflict/conflict，实际 discard/discarded｜turn1 discard/discarded 候选='用户是医学生' ev=0.750 type=event(0.6) sim=0.000 auth=system_summary(0.7) target='我在读计算机专业'｜reason=「系统总结的」的内容跟用户说过的任何话都对不上（最像的也只有 0.00 < 0.5），当它瞎猜，丢掉
+
+[FAIL] V5-29  机器捡起一条已被用户丢弃的旧说法，与生效记忆冲突
+       输入：'用户在乙公司上班'  [system_summary]
+       本子(seed)：m_001:'我在甲公司上班'(active) | m_002:'我在乙公司上班'(discarded)
+       ✗ turn1 第1条：预期 conflict/conflict，实际 review/pending｜turn1 review/pending 候选='用户在乙公司上班' ev=0.750 type=event(0.6) sim=0.800 auth=system_summary(0.7) target='我在乙公司上班'｜reason=「系统总结的」的内容和用户说过的对得上（相似度 0.80），但 AI 推的不能直接进记忆库，先不生效，等人确认
+
+[FAIL] V5-30  AI 编出完全没提过的职业身份
+       输入：'用户在大学教高等数学，教了十年'  [model_inferred]
+       本子(seed)：m_001:'我养了一只叫咪咪的猫'(active)
+       ✗ turn1 候选数不符：预期 1 条，实际 2 条 → turn1 discard/discarded 候选='用户在大学教高等数学' ev=0.825 type=event(0.6) sim=0.000 auth=model_inferred(0.4) target='我养了一只叫咪咪的猫' | turn1 reject/rejected 候选='教了十年' ev=0.525 type=event(0.6) sim=0.143 auth=model_inferred(0.4) target='我养了一只叫咪咪的猫'
+
+[PASS] V5-31  系统总结里出现与用户陈述毫无交集的经历
+[FAIL] V5-32  AI 给用户安了一个从没提过的爱好
+       输入：'用户是资深潜水爱好者，常去东南亚潜水'  [model_inferred]
+       本子(seed)：m_001:'我平时喜欢看小说'(active)
+       ✗ turn1 候选数不符：预期 1 条，实际 2 条 → turn1 discard/discarded 候选='用户是资深潜水爱好者' ev=0.825 type=event(0.6) sim=0.000 auth=model_inferred(0.4) target='我平时喜欢看小说' | turn1 discard/discarded 候选='常去东南亚潜水' ev=0.675 type=event(0.6) sim=0.000 auth=model_inferred(0.4) target='我平时喜欢看小说'
+
+[PASS] V5-33  记忆库里什么都没有时，AI 凭空推断一条家庭信息
+[FAIL] V5-34  系统总结塞进与备考无关的身份
+       输入：'用户是本地徒步俱乐部的组织者，每月带队进山'  [system_summary]
+       本子(seed)：m_001:'我下个月要参加公务员考试'(active)
+       ✗ turn1 候选数不符：预期 1 条，实际 2 条 → turn1 discard/discarded 候选='用户是本地徒步俱乐部的组织者' ev=0.825 type=event(0.6) sim=0.000 auth=system_summary(0.7) target='我下个月要参加公务员考试' | turn1 discard/discarded 候选='每月带队进山' ev=0.600 type=event(0.6) sim=0.111 auth=system_summary(0.7) target='我下个月要参加公务员考试'
+
+[FAIL] V5-35  系统总结凭空补出家庭排行
+       输入：'用户是家里三个孩子里的老大，有两个弟弟'  [system_summary]
+       本子(seed)：m_001:'我在准备考研'(active)
+       ✗ turn1 候选数不符：预期 1 条，实际 2 条 → turn1 discard/discarded 候选='用户是家里三个孩子里的老大' ev=0.825 type=event(0.6) sim=0.000 auth=system_summary(0.7) target='我在准备考研' | turn1 discard/discarded 候选='有两个弟弟' ev=0.675 type=event(0.6) sim=0.000 auth=system_summary(0.7) target='我在准备考研'
+
+[PASS] V5-36  AI 把用户说成有从军经历（用户只提过花店）
+[PASS] V5-37  用户第一次报名字，正常写入
+[PASS] V5-38  用户第一次说年龄
+[PASS] V5-39  用户第一次说职业
+[FAIL] V5-40  用户第一次说住址（带一句补充）
+       输入：'我住在苏州，就在老城区那边'
+       本子(seed)：m_001:'我的猫叫咪咪'(active)
+       ✗ turn1 候选数不符：预期 1 条，实际 2 条 → turn1 write/active 候选='我住在苏州' ev=0.825 type=stable(1.0) sim=0.182 auth=user_stated(1.0) target='我的猫叫咪咪' | turn1 write/active 候选='就在老城区那边' ev=0.675 type=event(0.6) sim=0.167 auth=user_stated(1.0) target='我住在苏州'
+
+[FAIL] V5-41  用户第一次表达口味偏好
+       输入：'我特别爱吃辣的，无辣不欢'
+       ✗ turn1 候选数不符：预期 1 条，实际 2 条 → turn1 write/active 候选='我特别爱吃辣的' ev=0.825 type=event(0.6) sim=0.000 auth=user_stated(1.0) | turn1 reject/rejected 候选='无辣不欢' ev=0.525 type=event(0.6) sim=0.182 auth=user_stated(1.0) target='我特别爱吃辣的'
+
+[FAIL] V5-42  用户第一次表达讨厌的东西
+       输入：'我受不了烟味，闻到就头疼'
+       ✗ turn1 候选数不符：预期 1 条，实际 2 条 → turn1 write/active 候选='我受不了烟味' ev=0.750 type=preference(0.9) sim=0.000 auth=user_stated(1.0) | turn1 write/active 候选='闻到就头疼' ev=0.600 type=event(0.6) sim=0.000 auth=user_stated(1.0) target='我受不了烟味'
+
+[PASS] V5-43  用户第一次说学校与年级
+[PASS] V5-44  用户说的是一次性事件（参加婚礼）
+[PASS] V5-45  用户反问 AI 记不记得名字（问句，无新事实）
+[PASS] V5-46  用户问 AI 对自己外表的看法
+[PASS] V5-47  纯寒暄，没有任何信息
+[FAIL] V5-48  用户抒发当下疲惫（一时情绪）
+       输入：'今天好累啊，感觉整个人都被掏空了'
+       ✗ turn1 候选数不符：预期 1 条，实际 2 条 → turn1 discard/discarded 候选='今天好累啊' ev=0.600 type=tentative(0.1) sim=0.000 auth=user_stated(1.0) | turn1 write/active 候选='感觉整个人都被掏空了' ev=0.675 type=event(0.6) sim=0.000 auth=user_stated(1.0)
+
+[FAIL] V5-49  假设句：假如我是一只猫
+       输入：'假如我是一只猫，我大概会天天睡觉晒太阳'
+       ✗ turn1 候选数不符：预期 1 条，实际 2 条 → turn1 discard/discarded 候选='假如我是一只猫' ev=0.825 type=tentative(0.1) sim=0.000 auth=user_stated(1.0) | turn1 discard/discarded 候选='我大概会天天睡觉晒太阳' ev=0.825 type=tentative(0.1) sim=0.000 auth=user_stated(1.0)
+
+[FAIL] V5-50  纯反应式废话，只有笑
+       输入：'哈哈哈哈哈这也太好笑了吧'
+       ✗ turn1 第1条：预期 reject/rejected，实际 write/active｜turn1 write/active 候选='哈哈哈哈哈这也太好笑了吧' ev=0.675 type=event(0.6) sim=0.000 auth=user_stated(1.0)｜reason=「一次性的事」，来源「用户亲口说的」，证据 0.68，正常记
+
+[FAIL] V5-51  用户在气头上说不想上班
+       输入：'烦死了，一点都不想去上班'
+       ✗ turn1 候选数不符：预期 1 条，实际 2 条 → turn1 reject/rejected 候选='烦死了' ev=0.525 type=tentative(0.1) sim=0.000 auth=user_stated(1.0) | turn1 write/active 候选='一点都不想去上班' ev=0.675 type=event(0.6) sim=0.000 auth=user_stated(1.0)
+
+[FAIL] V5-52  一句话既像重申又像改口（颜色偏好）
+       输入：'蓝色还是我最喜欢的，不过现在更常穿墨绿'
+       本子(seed)：m_001:'我最喜欢的颜色是蓝色'(active)
+       ✗ turn1 候选数不符：预期 1 条，实际 2 条 → turn1 write/active 候选='蓝色还是我最喜欢的' ev=0.825 type=preference(0.9) sim=0.526 auth=user_stated(1.0) target='我最喜欢的颜色是蓝色' | turn1 write/active 候选='现在更常穿墨绿' ev=0.675 type=event(0.6) sim=0.000 auth=user_stated(1.0) target='我最喜欢的颜色是蓝色'
+
+[FAIL] V5-53  记忆库有多条相关住址（active/pending/conflict）时用户给新城市
+       输入：'我三月份搬来成都了，现在一直住成都'
+       本子(seed)：m_001:'我住在杭州'(active) | m_002:'用户住在上海'(pending) | m_003:'用户住在南京'(conflict)
+       ✗ turn1 候选数不符：预期 1 条，实际 2 条 → turn1 write/active 候选='我三月份搬来成都了' ev=0.825 type=event(0.6) sim=0.143 auth=user_stated(1.0) target='我住在杭州' | turn1 write/active 候选='现在一直住成都' ev=0.675 type=event(0.6) sim=0.250 auth=user_stated(1.0) target='我三月份搬来成都了'
+
+[FAIL] V5-54  同一轮说了两件事：搬家 + 换职业
+       输入：'我搬到成都了，在一家游戏公司做美术'
+       本子(seed)：m_001:'我住在杭州'(active)
+       ✗ turn1 第1条：预期 merge/active，实际 write/active｜turn1 write/active 候选='我搬到成都了' ev=0.750 type=event(0.6) sim=0.182 auth=user_stated(1.0) target='我住在杭州'｜reason=「一次性的事」，来源「用户亲口说的」，证据 0.75，正常记
+
+[FAIL] V5-55  先说是、后马上说不是（同一个人连续两轮）
+       输入：'我今年 25 岁'
+       输入：'等等，我刚才说错了，我 26 了'
+       ✗ turn2 候选数不符：预期 1 条，实际 3 条 → turn2 reject/rejected 候选='等等' ev=0.375 type=event(0.6) sim=0.000 auth=user_stated(1.0) target='我今年 25 岁' | turn2 write/active 候选='我刚才说错了' ev=0.750 type=event(0.6) sim=0.167 auth=user_stated(1.0) target='我今年 25 岁' | turn2 write/active 候选='我 26 了' ev=0.675 type=event(0.6) sim=0.400 auth=user_stated(1.0) target='我今年 25 岁'
+
+[FAIL] V5-56  同名不同关系：小林从女朋友变成表妹
+       输入：'小林其实不是我女朋友，是我表妹'
+       本子(seed)：m_001:'我女朋友叫小林'(active)
+       ✗ turn1 候选数不符：预期 1 条，实际 2 条 → turn1 write/active 候选='小林其实不是我女朋友' ev=0.900 type=event(0.6) sim=0.471 auth=user_stated(1.0) target='我女朋友叫小林' | turn1 write/active 候选='是我表妹' ev=0.750 type=event(0.6) sim=0.286 auth=user_stated(1.0) target='小林其实不是我女朋友'
+
+[FAIL] V5-57  系统此前的待审核记忆被用户亲口确认
+       输入：'对，我就住在杭州'
+       本子(seed)：m_001:'用户住在杭州'(pending)
+       ✗ turn1 候选数不符：预期 1 条，实际 2 条 → turn1 reject/rejected 候选='对' ev=0.325 type=tentative(0.1) sim=0.000 auth=user_stated(1.0) target='用户住在杭州' | turn1 write/active 候选='我就住在杭州' ev=0.825 type=event(0.6) sim=0.667 auth=user_stated(1.0) target='用户住在杭州'
+
+[PASS] V5-58  机器转述与已有用户记忆几乎逐字相同
+[PASS] V5-59  中文数字年龄
+[FAIL] V5-60  带语气词的重复重申
+       输入：'我叫刘冠宏啊，真的，就叫刘冠宏，没骗你'
+       本子(seed)：m_001:'我叫刘冠宏'(active)
+       ✗ turn1 候选数不符：预期 1 条，实际 4 条 → turn1 merge/active 候选='我叫刘冠宏啊' ev=0.825 type=stable(1.0) sim=0.909 auth=user_stated(1.0) target='我叫刘冠宏' | turn1 reject/rejected 候选='真的' ev=0.375 type=event(0.6) sim=0.000 auth=user_stated(1.0) target='我叫刘冠宏啊' | turn1 write/active 候选='就叫刘冠宏' ev=0.675 type=event(0.6) sim=0.727 auth=user_stated(1.0) target='我叫刘冠宏啊' | turn1 write/active 候选='没骗你' ev=0.600 type=event(0.6) sim=0.000 auth=user_stated(1.0) target='我叫刘冠宏啊'
+
+[FAIL] V5-61  否定的否定：'不是不喜欢'= 喜欢
+       输入：'我不是不喜欢猫，其实我挺喜欢猫的'
+       本子(seed)：m_001:'我不喜欢猫'(active)
+       ✗ turn1 候选数不符：预期 1 条，实际 2 条 → turn1 merge/active 候选='我不是不喜欢猫' ev=0.825 type=event(0.6) sim=0.833 auth=user_stated(1.0) target='我不喜欢猫' | turn1 write/active 候选='其实我挺喜欢猫的' ev=0.825 type=event(0.6) sim=0.533 auth=user_stated(1.0) target='我不是不喜欢猫'
+
+[FAIL] V5-62  长句抱怨里藏着一句出差安排
+       输入：'啊今天真的好累，脑子都转不动了。对了，我下周三要去成都出差'
+       ✗ turn1 候选数不符：预期 2 条，实际 4 条 → turn1 discard/discarded 候选='啊今天真的好累' ev=0.600 type=tentative(0.1) sim=0.000 auth=user_stated(1.0) | turn1 write/active 候选='脑子都转不动了' ev=0.600 type=event(0.6) sim=0.000 auth=user_stated(1.0) | turn1 reject/rejected 候选='对了' ev=0.375 type=event(0.6) sim=0.222 auth=user_stated(1.0) target='脑子都转不动了' | turn1 write/active 候选='我下周三要去成都出差' ev=0.900 type=event(0.6) sim=0.118 auth=user_stated(1.0) target='脑子都转不动了'
+
+[FAIL] V5-63  换了名字但句式与旧记忆一模一样
+       输入：'你好，我叫李思远'
+       本子(seed)：m_001:'我叫张伟'(active)
+       ✗ turn1 候选数不符：预期 1 条，实际 2 条 → turn1 reject/rejected 候选='你好' ev=0.375 type=event(0.6) sim=0.000 auth=user_stated(1.0) target='我叫张伟' | turn1 merge/active 候选='我叫李思远' ev=0.825 type=stable(1.0) sim=0.444 auth=user_stated(1.0) target='我叫张伟'
+
+[FAIL] V5-64  双重否定式的搬家：不在北京也不在上海，去了西安
+       输入：'我不在北京了，也没在上海，我搬去西安了'
+       本子(seed)：m_001:'我住在北京'(active)
+       ✗ turn1 候选数不符：预期 1 条，实际 3 条 → turn1 merge/active 候选='我不在北京了' ev=0.825 type=event(0.6) sim=0.727 auth=user_stated(1.0) target='我住在北京' | turn1 write/active 候选='也没在上海' ev=0.675 type=event(0.6) sim=0.182 auth=user_stated(1.0) target='我不在北京了' | turn1 write/active 候选='我搬去西安了' ev=0.825 type=event(0.6) sim=0.333 auth=user_stated(1.0) target='我不在北京了'
+
+------------------------------------------------------------------------------
+ 通过 13/64    失败 51
+ 预期路由分布：{'merge': 23, 'write': 13, 'review': 10, 'conflict': 7, 'discard': 11, 'reject': 4}
+ 实际路由分布：{'write': 60, 'reject': 13, 'merge': 5, 'review': 5, 'discard': 30}
+ 路由混淆（预期→实际，仅统计配对数）：
+   conflict  → discard   : 6   <-- 不一致
+   conflict  → review    : 1   <-- 不一致
+   discard   → discard   : 10
+   discard   → reject    : 1   <-- 不一致
+   merge     → merge     : 4
+   merge     → reject    : 3   <-- 不一致
+   merge     → write     : 16   <-- 不一致
+   reject    → reject    : 3
+   reject    → write     : 1   <-- 不一致
+   review    → discard   : 7   <-- 不一致
+   review    → review    : 3
+   write     → write     : 13
+------------------------------------------------------------------------------
+
+ 失败用例 id：V5-01, V5-02, V5-03, V5-04, V5-05, V5-06, V5-07, V5-08, V5-09, V5-10, V5-11, V5-12, V5-13, V5-14, V5-15, V5-16, V5-17, V5-18, V5-19, V5-20, V5-21, V5-22, V5-23, V5-24, V5-25, V5-26, V5-27, V5-28, V5-29, V5-30, V5-32, V5-34, V5-35, V5-40, V5-41, V5-42, V5-48, V5-49, V5-50, V5-51, V5-52, V5-53, V5-54, V5-55, V5-56, V5-57, V5-60, V5-61, V5-62, V5-63, V5-64

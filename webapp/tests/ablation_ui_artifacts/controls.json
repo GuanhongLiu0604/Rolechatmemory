@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "viewport": "desktop",
+      "presets": 4,
+      "independent_switches": true,
+      "formal_forced_on": true,
+      "layout": {
+        "viewport": 1440,
+        "width": 1440
+      }
+    },
+    {
+      "viewport": "mobile",
+      "presets": 4,
+      "independent_switches": true,
+      "formal_forced_on": true,
+      "layout": {
+        "viewport": 390,
+        "width": 390
+      }
+    }
+  ],
+  "chat_sends": 0,
+  "memory_actions": 0
+}

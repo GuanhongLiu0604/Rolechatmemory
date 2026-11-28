@@ -1,0 +1,479 @@
+--- before/app.py
++++ after/app.py
+@@ -1,6 +1,6 @@
+ """角色聊天：课程版门控决定长期记忆写入，仅召回已生效用户事实。
+ 
+-待审与冲突不注入长期记忆上下文；面板只读展示状态、来源与更新历史摘要。
++待审与冲突不注入长期记忆上下文；面板展示来源，并提供带版本保护的候选审核。
+ """
+ 
+ from __future__ import annotations
+@@ -234,24 +234,6 @@
+         unsafe_allow_html=True,
+     )
+ 
+-    components.html(
+-        """
+-        <script>
+-        const doc = window.parent.document;
+-        let n = 0;
+-        const timer = setInterval(() => {
+-          const wrap = doc.querySelector('.chat-wrap');
+-          let el = wrap;
+-          while (el && !(el.scrollHeight > el.clientHeight + 20 && getComputedStyle(el).overflowY !== 'visible')) el = el.parentElement;
+-          const target = el || doc.scrollingElement;
+-          if (target) target.scrollTop = target.scrollHeight;
+-          if (++n > 120) clearInterval(timer);
+-        }, 300);
+-        </script>
+-        """,
+-        height=0,
+-    )
+-
+     partial = ""
+     user_text = ""
+     audit = None
+@@ -541,27 +523,63 @@
+             )
+     parts.append("</div>")
+ 
+-    st.markdown("".join(parts), unsafe_allow_html=True)
++    with st.container(height=560, key="chat_scroll", border=False):
++        st.markdown("".join(parts), unsafe_allow_html=True)
++        # Keep streaming output in the same bounded transcript, never beside it.
++        stream_slot = st.container()
++
++    st.session_state.setdefault("scroll_session", os.urandom(8).hex())
++    scroll_key = "chat-scroll:" + st.session_state.scroll_session + ":" + hashlib.sha256(character.encode()).hexdigest()[:16]
++    event = sum(m["role"] == "user" for m in st.session_state.chat)
++    components.html(
++        """<script>
++        const doc = window.parent.document;
++        const key = KEY, event = EVENT;
++        let state;
++        try { state = JSON.parse(sessionStorage.getItem(key) || 'null'); } catch (_) {}
++        state = state || {event: null, top: 0, bottom: true};
++        const fresh = state.event !== event;
++        if (fresh) state.bottom = true;
++        state.event = event;
++        let box = null, ticks = 0, lastHeight = -1, setting = false;
++        const save = () => { try { sessionStorage.setItem(key, JSON.stringify(state)); } catch (_) {} };
++        const onScroll = () => {
++          if (!box || setting) return;
++          state.top = box.scrollTop;
++          state.bottom = box.scrollHeight - box.clientHeight - box.scrollTop < 48;
++          save();
++        };
++        const timer = setInterval(() => {
++          // A named root is the only discovery boundary. Never climb to page ancestors.
++          const root = doc.querySelector('.st-key-chat_scroll');
++          const next = root && (/auto|scroll/.test(getComputedStyle(root).overflowY) ? root :
++            root.querySelector('[data-testid="stVerticalBlock"][style*="overflow"]'));
++          if (next && next !== box) {
++            if (box) box.removeEventListener('scroll', onScroll);
++            box = next; lastHeight = -1;
++            setting = true;
++            box.scrollTop = fresh || state.bottom ? box.scrollHeight : state.top;
++            setting = false;
++            box.addEventListener('scroll', onScroll, {passive: true});
++          }
++          if (box && box.scrollHeight !== lastHeight) {
++            setting = true;
++            box.scrollTop = state.bottom ? box.scrollHeight : state.top;
++            setting = false;
++            lastHeight = box.scrollHeight;
++            state.top = box.scrollTop;
++            save();
++          }
++          if (++ticks >= 600) clearInterval(timer);
++        }, 200);
++        window.addEventListener('pagehide', () => { clearInterval(timer); if (box) box.removeEventListener('scroll', onScroll); }, {once:true});
++        </script>""".replace("KEY", json.dumps(scroll_key)).replace("EVENT", str(event)),
++        height=0,
++    )
+ 
+     if st.session_state.get("pending"):
+-        stream_reply(card, character, api_key)
+-
+-    components.html(
+-        """
+-        <script>
+-        const doc = window.parent.document;
+-        doc.documentElement.lang = 'zh-CN';
+-        const wrap = doc.querySelector('.chat-wrap');
+-        if (wrap) {
+-          let el = wrap.parentElement;
+-          while (el && !(el.scrollHeight > el.clientHeight + 20 && getComputedStyle(el).overflowY !== 'visible')) el = el.parentElement;
+-          const target = el || doc.scrollingElement;
+-          if (target) target.scrollTop = target.scrollHeight;
+-        }
+-        </script>
+-        """,
+-        height=0,
+-    )
++        with stream_slot:
++            stream_reply(card, character, api_key)
+ 
+     with st.form("composer", clear_on_submit=True, border=False):
+         input_col, send_col = st.columns([6, 1])
+@@ -582,7 +600,7 @@
+ 
+ 
+ # ---------------------------------------------------------------------------
+-# 记忆面板（只读：门控状态、来源及最近历史摘要）
++# 记忆面板（来源、门控状态及待审候选处理）
+ # ---------------------------------------------------------------------------
+ 
+ if st.session_state.show_memory and mem_col is not None:
+@@ -593,12 +611,13 @@
+             unsafe_allow_html=True,
+         )
+ 
+-        memories = memory_store.load_memories(character)
+-        if not memories:
+-            st.markdown(
+-                '<div class="empty">还没有记忆。聊天后，符合规则的信息会出现在这里。</div>',
+-                unsafe_allow_html=True,
+-            )
+-        else:
+-            memory_view.render_panel(memories)
+-            st.caption("只读视图；待确认/冲突不进入长期召回。明确重述事实可经过门控确认或更正；本版不新增确认按钮。")
++        with st.container(height=560, key="memory_scroll", border=False):
++            memories = memory_store.load_memories(character)
++            if not memories:
++                st.markdown(
++                    '<div class="empty">还没有记忆。聊天后，符合规则的信息会出现在这里。</div>',
++                    unsafe_allow_html=True,
++                )
++            else:
++                memory_view.render_panel(memories, character=character)
++
+--- before/style.css
++++ after/style.css
+@@ -494,21 +494,25 @@
+   margin-top: 2px;
+ }
+ 
+-/* ---------- 聊天滚动条 ---------- */
+-div[data-testid="stVerticalBlock"]:has(.chat-wrap) {
++/* Named Streamlit scroll roots: never size transcript ancestors. */
++.st-key-chat_scroll, .st-key-memory_scroll {
++  height: min(58dvh, 560px) !important;
++  max-height: min(58dvh, 560px) !important;
++  min-height: 0 !important;
++  overflow-y: auto;
++  overflow-x: hidden;
++  overscroll-behavior: contain;
++  overflow-anchor: none;
+   scrollbar-width: thin;
+   scrollbar-color: #cfc7ba transparent;
+ }
+-
+-div[data-testid="stVerticalBlock"]:has(.chat-wrap)::-webkit-scrollbar {
+-  width: 10px;
+-}
+-
+-div[data-testid="stVerticalBlock"]:has(.chat-wrap)::-webkit-scrollbar-thumb {
+-  background: #cfc7ba;
+-  border-radius: 999px;
+-  border: 3px solid var(--canvas);
+-}
++.st-key-chat_scroll *, .st-key-memory_scroll * { min-width: 0; }
++.text, .mem-text, .mem-quote, .mem-note, .mem-src { overflow-wrap: anywhere; }
++.mem-head { flex-wrap: wrap; }
++.chip.conflict { background: #fbf0d3; color: #795510; }
++.mem-details { margin-top: 8px; font-size: 12px; }
++.mem-details summary { cursor: pointer; min-height: 44px; display: list-item; padding-top: 10px; }
++.st-key-memory_scroll [data-testid="stVerticalBlockBorderWrapper"] { padding: 10px 12px; }
+ 
+ /* ---------- 小屏 ---------- */
+ @media (max-width: 640px) {
+@@ -529,9 +533,8 @@
+     padding-right: 12px;
+   }
+ 
+-  div[data-testid="stVerticalBlock"]:has(.chat-wrap) {
+-    height: 420px !important;
+-  }
++  .st-key-chat_scroll { height: 50dvh !important; max-height: 50dvh !important; }
++  .st-key-memory_scroll { height: 320px !important; max-height: 320px !important; }
+ }
+ 
+ 
+--- before/memory_view.py
++++ after/memory_view.py
+@@ -10,6 +10,7 @@
+ from __future__ import annotations
+ 
+ import html
++import hashlib
+ import textwrap
+ 
+ import streamlit as st
+@@ -19,6 +20,7 @@
+     "pending": "待审核",
+     "conflict": "有矛盾",
+     "superseded": "已替代",
++    "deleted": "已删除",
+ }
+ 
+ AUTHORITY_LABEL = {
+@@ -50,7 +52,7 @@
+     return created[:16].replace("T", " ")
+ 
+ 
+-def memory_card(memory: dict) -> str:
++def memory_card(memory: dict, *, compact: bool = False) -> str:
+     """把一条记忆渲染成经过 HTML 转义的卡片。"""
+     raw_status = str(memory.get("status") or "pending")
+     status_class = raw_status if raw_status in STATUS_LABEL else "unknown"
+@@ -68,7 +70,7 @@
+         source_parts.append(created)
+     source_html = html.escape(" · ".join(source_parts))
+ 
+-    text_class = "mem-text strike" if raw_status == "superseded" else "mem-text"
++    text_class = "mem-text strike" if raw_status in {"superseded", "deleted"} else "mem-text"
+     body = html.escape(str(memory.get("text") or ""))
+     quote_value = memory.get("quote")
+     quote = (
+@@ -118,22 +120,87 @@
+         f"""
+         <div class="mem-head"><span class="chip {status_class}">{status_label}</span><span class="mem-src">{source_html}</span></div>
+         <div class="{text_class}">{body}</div>
++        {'<details class="mem-details"><summary>来源与门控详情</summary>' if compact else ''}
+         {quote}
+         {scores_html}
+         {reason_html}
+         {old_text_html}
+         {history_html}
++        {'</details>' if compact else ''}
+         """
+     )
+ 
+ 
+-def render_panel(memories: list[dict]) -> None:
+-    """显示最近 20 条记忆；空列表时显示提示。"""
++def _review(character: str, memory_id: str, action: str, revision: str, notice_key: str) -> None:
++    """Callback args retain the revision the user actually saw, before rerunning."""
++    import memory_store
++    try:
++        result = memory_store.review_memory(character, memory_id, action, expected_revision=revision)
++        ok = bool(result.get("ok", result.get("success", False)))
++        fallback = {"keep": "已保留待审，仍不参与召回。", "confirm": "已确认采用。", "delete": "候选已逻辑删除，审计记录保留。"}
++        errors = {
++            "stale_revision": "记忆已更新，本次未修改。请核对新内容后重试。",
++            "invalid_book": "记忆文件异常，未作修改；请先恢复有效文件。",
++            "not_reviewable": "这条记录已处理，请查看最新状态。",
++            "gate_requires_review": "这条候选仍有歧义，不能直接采用；请在聊天中明确更正事实。",
++            "unsafe_confirmation": "这不是可直接确认的用户事实，请保留待审或删除候选。",
++            "ambiguous_merge": "无法唯一确定要替代哪条记忆，未作修改；请在聊天中明确更正。",
++            "unresolved_slot_conflict": "仍存在相互矛盾的资料，未作修改；请明确更正对应事实。",
++        }
++        error = result.get("error")
++        error_message = (errors.get(error, "处理未完成，请核对最新记录后重试。") + f"（{error}）") if error else None
++        message = result.get("message") or error_message or (fallback[action] if ok else "处理未完成，请刷新后重试。")
++        st.session_state[notice_key] = (ok, str(message))
++    except Exception as error:
++        st.session_state[notice_key] = (False, f"处理失败：{error}。请核对最新候选后重试。")
++
++
++def render_panel(memories: list[dict], *, character: str | None = None) -> None:
++    """Show candidates in place; preserve read-only callers without a character."""
+     items = [memory for memory in memories if isinstance(memory, dict)]
+-    if not items:
+-        st.markdown('<div class="empty">还没有记忆</div>', unsafe_allow_html=True)
+-        return
+-
+-    for memory in reversed(items[-20:]):
++    live = [m for m in items if m.get("status") not in {"deleted", "superseded"}]
++    archived = [m for m in items if m.get("status") in {"deleted", "superseded"}]
++    revision = None
++    scope = hashlib.sha256((character or "readonly").encode()).hexdigest()[:16]
++    notice_key = "memory_review_notice:" + scope
++    if character:
++        import memory_store
++        try:
++            revision = memory_store.book_revision(character)
++        except Exception as error:
++            st.error(f"无法读取审核版本：{error}。审核操作暂不可用。")
++    notice = st.session_state.get(notice_key)
++    if notice:
++        (st.success if notice[0] else st.error)(notice[1])
++    if not live:
++        st.markdown('<div class="empty">还没有待展示的记忆</div>', unsafe_allow_html=True)
++    for memory in reversed(live[-20:]):
+         with st.container(border=True):
+-            st.markdown(memory_card(memory), unsafe_allow_html=True)+            st.markdown(memory_card(memory, compact=True), unsafe_allow_html=True)
++            candidate = memory.get("status", "pending") in {"pending", "conflict"} or memory.get("authority") == "legacy_unreviewed"
++            memory_id = str(memory.get("id") or "")
++            if character and revision is not None and candidate and memory_id:
++                # Character and exact record identity prevent widget state crossing books.
++                key = "review:" + scope + ":" + memory_id
++                with st.expander("处理候选", expanded=False):
++                    st.caption("待审候选不会参与长期召回。确认采用可能替代同字段旧值；有歧义时不会修改。")
++                    st.button("保留待审", key=key + ":keep", on_click=_review,
++                              args=(character, memory_id, "keep", revision, notice_key), use_container_width=True)
++                    st.button("确认采用", key=key + ":confirm", on_click=_review,
++                              args=(character, memory_id, "confirm", revision, notice_key), use_container_width=True)
++                    # First step only reveals confirmation, and never writes the book.
++                    if st.button("删除候选", key=key + ":delete", use_container_width=True):
++                        st.session_state[key + ":deleting"] = revision
++                    delete_revision = st.session_state.get(key + ":deleting")
++                    if delete_revision is not None:
++                        st.warning("删除后不再召回；处理记录仍会保留。确认删除这条候选？")
++                        st.button("确认删除候选", key=key + ":delete-confirm", on_click=_review,
++                                  args=(character, memory_id, "delete", delete_revision, notice_key), use_container_width=True)
++                        if st.button("取消删除", key=key + ":cancel", use_container_width=True):
++                            st.session_state.pop(key + ":deleting", None)
++                            st.rerun()
++    if archived:
++        with st.expander(f"处理记录（{len(archived)}）", expanded=False):
++            for memory in reversed(archived[-20:]):
++                with st.container(border=True):
++                    st.markdown(memory_card(memory, compact=True), unsafe_allow_html=True)
+--- before/memory_store.py
++++ after/memory_store.py
+@@ -2,6 +2,7 @@
+ 
+ from __future__ import annotations
+ 
++import hashlib
+ import json
+ import os
+ import tempfile
+@@ -204,6 +205,135 @@
+     return applied
+ 
+ 
++def book_revision(character: str) -> str:
++    """完整真实 book 字节的确定性指纹；防过期动作，不是跨进程 CAS。
++
++    损坏库不提供可操作版本；缺库与空列表文件的版本不同。
++    """
++    _read_memories(character)
++    try:
++        payload = b"book\0" + _path(character).read_bytes()
++    except FileNotFoundError:
++        payload = b"missing-book\0"
++    return hashlib.sha256(payload).hexdigest()
++
++
++def review_memory(character: str, memory_id: str, action: str,
++                  expected_revision: str) -> dict:
++    """用户显式审查非 active 候选；所有预判在副本中完成，一次原子 save。
++
++    keep 不等于确认；delete 仅改状态。拒绝返回 ok=False/error，字节不变。
++    quote 只能沿用已有来源，不把候选文本伪装成原始消息。
++    单用户原型：版本检查不是跨进程 compare-and-swap。
++    """
++    def refused(error):
++        return {"ok": False, "action": action, "memory_id": memory_id, "error": error}
++
++    if action not in ("keep", "delete", "confirm"):
++        return refused("invalid_action")
++    try:
++        revision = book_revision(character)
++        original = _read_memories(character)
++    except (ValueError, OSError):
++        return refused("invalid_book")
++    if not isinstance(expected_revision, str) or expected_revision != revision:
++        return refused("stale_revision")
++    if not isinstance(memory_id, str) or not memory_id:
++        return refused("missing_id")
++    ids = [m.get("id") for m in original if m.get("id") is not None]
++    if any(not isinstance(i, str) or not i for i in ids) or len(ids) != len(set(ids)):
++        return refused("duplicate_or_invalid_id")
++    matches = [i for i, m in enumerate(original) if m.get("id") == memory_id]
++    if len(matches) != 1:
++        return refused("missing_id")
++    index = matches[0]
++    candidate = deepcopy(original[index])
++    if candidate.get("status") in ("active", "deleted", "superseded"):
++        return refused("not_reviewable")
++    if candidate.get("status") not in (None, "", "pending", "conflict", "legacy"):
++        return refused("not_reviewable")
++    now = datetime.now().astimezone().isoformat(timespec="microseconds")
++    audit = {"action": action, "time": now, "old_status": candidate.get("status"),
++             "old_authority": candidate.get("authority"), "actor": "user",
++             "expected_revision": revision}
++    if "manual_review" in candidate and not isinstance(candidate["manual_review"], list):
++        return refused("invalid_audit")
++    memories = deepcopy(original)
++    target_ids = []
++    if action == "confirm":
++        if gate.is_question(candidate["text"]) or gate.is_non_memory_utterance(candidate["text"]):
++            return refused("unsafe_confirmation")
++        book = _memory_view([m for i, m in enumerate(original) if i != index])
++        decisions = gate.gate(candidate["text"], book, authority="user_confirmed")
++        if not decisions or any(d.route not in ("write", "merge") for d in decisions):
++            return refused("gate_requires_review")
++        # 使用原始副本而非读取视图，绝不顺带迁移未触及的旧记录。
++        working = [m for i, m in enumerate(memories) if i != index]
++        for d in decisions:
++            if d.route == "merge":
++                target = gate.resolve_merge_target(working, d)
++                if target is None or not isinstance(target.get("id"), str) or not target["id"]:
++                    return refused("ambiguous_merge")
++                if target.get("status") in ("deleted", "superseded"):
++                    return refused("retired_merge_target")
++            else:
++                target = deepcopy(candidate)
++                target["id"] = memory_id if not target_ids else f"m_{uuid4().hex}"
++                target["history"] = deepcopy(candidate.get("history", []))
++                working.append(target)
++            if "manual_review" in target and not isinstance(target["manual_review"], list):
++                return refused("invalid_audit")
++            snapshot = deepcopy({k: v for k, v in target.items() if k != "history"})
++            snapshot.update({"changed_at": now, "change_reason": d.reason,
++                             "candidate_id": memory_id, "candidate_text": candidate["text"]})
++            target.setdefault("history", []).append(snapshot)
++            target.setdefault("source", target.get("authority", "legacy_unreviewed"))
++            if d.route == "write" or d.replace_text:
++                target["text"] = d.storage_text if d.storage_text is not None else d.text
++            target.update(status="active", authority="user_confirmed", updated_at=now,
++                          reason=d.reason)
++            # 合并目标保留原 quote/source；候选原始证据在候选及快照中可审计。
++            target.setdefault("manual_review", []).append(deepcopy(audit))
++            if d.superseded_text is not None:
++                target["superseded_text"] = d.superseded_text
++            target_ids.append(target["id"])
++        # 门控若只处理了一个冲突目标，不能遗留另一个基本槽位矛盾。
++        active = [m for m in _memory_view(working) if m.get("status") == "active"
++                  and m.get("authority") in gate.USER_SOURCES]
++        for left in active:
++            if left.get("id") not in target_ids:
++                continue
++            for right in active:
++                if left is not right and gate._subject(left["text"]) == gate._subject(right["text"]) \
++                        and gate._slot_conflicts(left["text"], right["text"]):
++                    return refused("unresolved_slot_conflict")
++        if memory_id in target_ids:
++            # 复用原候选ID；按原位置存回，其他新记录附后。
++            adopted = next(m for m in working if m.get("id") == memory_id)
++            memories[index] = adopted
++        else:
++            candidate.update(status="superseded", superseded_by=target_ids[0],
++                             superseded_by_ids=list(dict.fromkeys(target_ids)), updated_at=now)
++            candidate.setdefault("manual_review", []).append(audit)
++            memories[index] = candidate
++        by_id = {m.get("id"): m for m in working if m.get("id") in target_ids}
++        for i, old in enumerate(memories):
++            if i != index and old.get("id") in by_id:
++                memories[i] = by_id[old["id"]]
++        existing = {m.get("id") for m in memories}
++        memories.extend(m for m in working if m.get("id") in target_ids and m.get("id") not in existing)
++    else:
++        candidate.setdefault("manual_review", []).append(audit)
++        candidate["updated_at"] = now
++        if action == "delete":
++            candidate["status"] = "deleted"
++        memories[index] = candidate
++    save_memories(character, memories)
++    return {"ok": True, "action": action, "memory_id": memory_id,
++            "status": memories[index].get("status"),
++            "target_ids": list(dict.fromkeys(target_ids)), "revision": book_revision(character)}
++
++
+ def add_memory(character: str, text: str, turn: int,
+                authority: str = "user_stated") -> list[gate.Decision]:
+     """兼容旧入口名称/参数；返回判决列表，不再无条件返回原文记录。"""

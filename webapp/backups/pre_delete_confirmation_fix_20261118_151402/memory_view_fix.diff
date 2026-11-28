@@ -1,0 +1,49 @@
+--- before/memory_view.py
++++ after/memory_view.py
+@@ -150,9 +150,14 @@
+         error = result.get("error")
+         error_message = (errors.get(error, "处理未完成，请核对最新记录后重试。") + f"（{error}）") if error else None
+         message = result.get("message") or error_message or (fallback[action] if ok else "处理未完成，请刷新后重试。")
+-        st.session_state[notice_key] = (ok, str(message))
+     except Exception as error:
+-        st.session_state[notice_key] = (False, f"处理失败：{error}。请核对最新候选后重试。")
++        ok, message = False, f"处理失败：{error}。请核对最新候选后重试。"
++    st.session_state[notice_key] = (ok, str(message))
++    scope = hashlib.sha256(character.encode()).hexdigest()[:16]
++    record_key = "review:" + scope + ":" + memory_id
++    st.session_state[record_key + ":notice"] = (ok, str(message))
++    # 成功或拒绝都结束这次确认，不能拿着旧版本反复点击、永久失败。
++    st.session_state.pop(record_key + ":deleting", None)
+ 
+ 
+ def render_panel(memories: list[dict], *, character: str | None = None) -> None:
+@@ -184,15 +189,21 @@
+                 key = "review:" + scope + ":" + memory_id
+                 with st.expander("处理候选", expanded=False):
+                     st.caption("待审候选不会参与长期召回。确认采用可能替代同字段旧值；有歧义时不会修改。")
+-                    st.button("保留待审", key=key + ":keep", on_click=_review,
+-                              args=(character, memory_id, "keep", revision, notice_key), use_container_width=True)
+-                    st.button("确认采用", key=key + ":confirm", on_click=_review,
+-                              args=(character, memory_id, "confirm", revision, notice_key), use_container_width=True)
+-                    # First step only reveals confirmation, and never writes the book.
+-                    if st.button("删除候选", key=key + ":delete", use_container_width=True):
+-                        st.session_state[key + ":deleting"] = revision
++                    local_notice = st.session_state.get(key + ":notice")
++                    if local_notice and not local_notice[0]:
++                        st.error(local_notice[1])
+                     delete_revision = st.session_state.get(key + ":deleting")
+-                    if delete_revision is not None:
++                    if delete_revision is None:
++                        st.button("保留待审", key=key + ":keep", on_click=_review,
++                                  args=(character, memory_id, "keep", revision, notice_key), use_container_width=True)
++                        st.button("确认采用", key=key + ":confirm", on_click=_review,
++                                  args=(character, memory_id, "confirm", revision, notice_key), use_container_width=True)
++                        # 确认期间不允许同时保留/采用本条，防止自己使确认版本过期。
++                        if st.button("删除候选", key=key + ":delete", use_container_width=True):
++                            st.session_state[key + ":deleting"] = revision
++                            st.session_state.pop(key + ":notice", None)
++                            st.rerun()
++                    else:
+                         st.warning("删除后不再召回；处理记录仍会保留。确认删除这条候选？")
+                         st.button("确认删除候选", key=key + ":delete-confirm", on_click=_review,
+                                   args=(character, memory_id, "delete", delete_revision, notice_key), use_container_width=True)

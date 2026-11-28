@@ -1,0 +1,31 @@
+{
+  "timestamp": "2026-11-18T15:17:13.573722+08:00",
+  "passed": true,
+  "unit_and_app_tests": 73,
+  "previous_renderer_new_regressions": "2 expected failures retained in delete_confirmation_before_fix.log",
+  "real_browser": {
+    "ok": true,
+    "fixture": "synthetic temporary book",
+    "checks": [
+      "first_arm_byte_identical",
+      "first_deleted_archive_only_others_unchanged",
+      "stale_refused_byte_identical_inline_error_disarmed",
+      "fresh_retry_deleted_archive_only_others_unchanged"
+    ],
+    "model_calls": 0,
+    "screenshots": 0,
+    "server_reaped": true,
+    "listener_closed": true,
+    "browser_closed": true,
+    "final_statuses": {
+      "fixture_legacy_a": "deleted",
+      "fixture_legacy_b": "deleted",
+      "fixture_active": "active"
+    }
+  },
+  "real_data_unchanged": true,
+  "no_manual_live_deletion": true,
+  "service_health": 200,
+  "fix": "End each confirmation attempt and discard stale deletion snapshot; hide competing primary actions while armed; show errors inline on affected card. Stale protection remains enabled.",
+  "scope": "Real Chromium clicks against the same memory_view/store with synthetic temporary records, not a delete call against the live user book."
+}

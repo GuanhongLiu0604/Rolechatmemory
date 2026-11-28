@@ -1,0 +1,107 @@
+{
+  "scope": "8条已知人工演示输入；同输入、同角色、同排序与8条召回预算、各组空库启动。",
+  "limits": "不是未见测试集，不调用模型，不测问答准确率，不证明来源标签能提高正确率；字节数含时间/随机ID/历史结构，不是性能基准。",
+  "source_scope": "关闭来源证据记录与展示，不关闭门控内部authority策略。",
+  "model_calls": 0,
+  "live_data_written": false,
+  "inputs": [
+    "你好",
+    "你叫什么名字？",
+    "我叫林舟",
+    "我今年25岁",
+    "我住在深圳",
+    "我现在住在广州",
+    "我喜欢咖啡",
+    "我喜欢咖啡"
+  ],
+  "groups": [
+    {
+      "config": {
+        "experiment": true,
+        "group": "g0p0",
+        "label": "基线（全关）",
+        "gate_enabled": false,
+        "provenance_enabled": false,
+        "source_ablation_scope": "来源证据记录与展示；门控内部authority规则不移除"
+      },
+      "inputs": 8,
+      "stored_records": 8,
+      "active_records": 8,
+      "known_noise_stored": 2,
+      "known_noise_recalled": 2,
+      "original_quote_available": 0,
+      "quote_denominator": 8,
+      "stored_bytes": 3457,
+      "routes": {
+        "write": 8
+      }
+    },
+    {
+      "config": {
+        "experiment": true,
+        "group": "g1p0",
+        "label": "仅门控",
+        "gate_enabled": true,
+        "provenance_enabled": false,
+        "source_ablation_scope": "来源证据记录与展示；门控内部authority规则不移除"
+      },
+      "inputs": 8,
+      "stored_records": 4,
+      "active_records": 4,
+      "known_noise_stored": 0,
+      "known_noise_recalled": 0,
+      "original_quote_available": 0,
+      "quote_denominator": 4,
+      "stored_bytes": 3418,
+      "routes": {
+        "reject": 2,
+        "write": 4,
+        "merge": 2
+      }
+    },
+    {
+      "config": {
+        "experiment": true,
+        "group": "g0p1",
+        "label": "仅来源",
+        "gate_enabled": false,
+        "provenance_enabled": true,
+        "source_ablation_scope": "来源证据记录与展示；门控内部authority规则不移除"
+      },
+      "inputs": 8,
+      "stored_records": 8,
+      "active_records": 8,
+      "known_noise_stored": 2,
+      "known_noise_recalled": 2,
+      "original_quote_available": 8,
+      "quote_denominator": 8,
+      "stored_bytes": 3944,
+      "routes": {
+        "write": 8
+      }
+    },
+    {
+      "config": {
+        "experiment": true,
+        "group": "g1p1",
+        "label": "完整系统",
+        "gate_enabled": true,
+        "provenance_enabled": true,
+        "source_ablation_scope": "来源证据记录与展示；门控内部authority规则不移除"
+      },
+      "inputs": 8,
+      "stored_records": 4,
+      "active_records": 4,
+      "known_noise_stored": 0,
+      "known_noise_recalled": 0,
+      "original_quote_available": 4,
+      "quote_denominator": 4,
+      "stored_bytes": 4550,
+      "routes": {
+        "reject": 2,
+        "write": 4,
+        "merge": 2
+      }
+    }
+  ]
+}

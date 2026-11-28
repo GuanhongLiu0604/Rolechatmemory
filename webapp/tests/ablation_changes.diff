@@ -1,0 +1,351 @@
+--- before/app.py
++++ after/app.py
+@@ -21,6 +21,7 @@
+ 
+ import memory_store
+ import memory_view
++from ablation_config import make_config
+ from chat_context import bind_world, build_request_context, resolve_world
+ 
+ BASE = Path(__file__).resolve().parent.parent
+@@ -226,7 +227,9 @@
+     )
+ 
+ 
+-def stream_reply(card: dict, character: str, api_key: str) -> None:
++def stream_reply(card: dict, character: str, api_key: str, *, config=None) -> None:
++    config = config or make_config()
++    book = config.book_key(character)
+     avatar = card["name"][0] if card["name"] else "角"
+     placeholder = st.empty()
+     placeholder.markdown(
+@@ -239,7 +242,8 @@
+     audit = None
+     st.session_state.pop("last_request_context", None)
+     try:
+-        memories = memory_store.get_active_memories(character, limit=8)
++        memories = (memory_store.get_active_memories(book, limit=8, gate_enabled=config.gate_enabled)
++                    if config.experiment else memory_store.get_active_memories(character, limit=8))
+         history = [
+             {"role": m["role"], "content": m["content"]}
+             for m in st.session_state.chat
+@@ -255,6 +259,8 @@
+             "model": MODEL, "temperature": 0.85, "top_p": 0.95,
+             "max_tokens": 800, "stream": True,
+         }
++        if config.experiment:
++            audit["ablation"] = config.as_dict()
+         audit["request_state"] = "requesting"
+         st.session_state.last_request_context = audit
+         stream = get_client(api_key).chat.completions.create(
+@@ -283,7 +289,11 @@
+         st.session_state.chat.append({"role": "assistant", "content": reply})
+         st.session_state.turn = st.session_state.get("turn", 0) + 1
+         if user_text:
+-            memory_store.process_message(character, user_text, st.session_state.turn, authority="user_stated")
++            if config.experiment:
++                memory_store.process_message(book, user_text, st.session_state.turn, authority="user_stated",
++                                             gate_enabled=config.gate_enabled, provenance_enabled=config.provenance_enabled)
++            else:
++                memory_store.process_message(character, user_text, st.session_state.turn, authority="user_stated")
+     except Exception as error:  # noqa: BLE001
+         if audit is not None:
+             audit["request_state"] = "failed"
+@@ -301,6 +311,12 @@
+         st.rerun()
+ 
+ 
++def _select_ablation(gate: bool, provenance: bool) -> None:
++    st.session_state.ablation_experiment = True
++    st.session_state.ablation_gate = gate
++    st.session_state.ablation_provenance = provenance
++
++
+ api_key = get_api_key()
+ st.session_state.setdefault("show_memory", True)
+ st.session_state.setdefault("pending", False)
+@@ -349,11 +365,38 @@
+     character = st.selectbox("角色", options, key="character")
+     card = CUSTOM_CARD if character == CUSTOM_LABEL else load_card(CHARACTERS[character])
+ 
+-    if st.session_state.get("chat_character") != character:
++    with st.expander("消融实验", expanded=False):
++        st.session_state.setdefault("ablation_experiment", False)
++        st.session_state.setdefault("ablation_gate", True)
++        st.session_state.setdefault("ablation_provenance", True)
++        experiment = st.toggle("实验模式", key="ablation_experiment")
++        if not experiment:
++            st.session_state.ablation_gate = True
++            st.session_state.ablation_provenance = True
++        gate = st.toggle("门控", key="ablation_gate", disabled=not experiment)
++        provenance = st.toggle("来源证据", key="ablation_provenance", disabled=not experiment)
++        left, right = st.columns(2)
++        for column, label, g, p in (
++            (left, "全关基线", False, False), (right, "仅门控", True, False),
++            (left, "仅来源", False, True), (right, "完整系统", True, True),
++        ):
++            column.button(label, key=f"ablation_{int(g)}{int(p)}", on_click=_select_ablation,
++                          args=(g, p), use_container_width=True)
++        config = make_config(experiment=experiment, gate_enabled=gate, provenance_enabled=provenance)
++        st.caption(f"当前：{config.label} · {config.code}" if experiment else "当前：正式模式 · 两模块全开")
++        st.caption("来源开关控制证据记录与展示，不改变门控内部权威规则。只评价可追溯性，不代表回答更准确。")
++        st.caption("切组重置短期对话，各组长期记忆独立保留")
++
++    book = config.book_key(character)
++    context = (character, config.experiment, config.code)
++    if st.session_state.get("chat_context") != context:
+         st.session_state.chat = [{"role": "assistant", "content": card["greeting"]}]
+         st.session_state.chat_character = character
++        st.session_state.chat_context = context
+         st.session_state.turn = 0
++        st.session_state.pending = False
+         st.session_state.pop("last_request_context", None)
++        st.session_state.scroll_session = os.urandom(8).hex()
+ 
+     st.markdown(
+         f'<div class="cond-pill">{MODEL}</div>'
+@@ -361,7 +404,7 @@
+         unsafe_allow_html=True,
+     )
+ 
+-    memories = memory_store.load_memories(character)
++    memories = memory_store.load_memories(book)
+     st.markdown(
+         f'<div class="stat-grid" style="margin-top:12px">'
+         f'<div class="stat"><div class="num">{len(memories)}</div><div class="label">长期记忆</div></div>'
+@@ -452,17 +495,20 @@
+             st.rerun()
+ 
+     with st.popover("清空记忆", use_container_width=True):
+-        st.caption("删除这个角色的全部长期记忆，不可恢复。")
++        st.caption(f"删除当前{config.label if config.experiment else '正式'}记忆组的全部长期记忆，不可恢复；不影响其他组。")
+         if st.button("确认清空记忆", key="confirm_clear_memory", use_container_width=True):
+-            memory_store.clear_memories(character)
++            memory_store.clear_memories(book)
+             st.rerun()
+ 
+-    st.markdown(
+-        '<div class="cond-note" style="margin-top:18px">'
+-        '课程版记忆门控已接入：仅已生效用户事实参与长期召回。<br>'
+-        '旧版未审核记忆显示为待确认，不自动生效。</div>',
+-        unsafe_allow_html=True,
+-    )
++    if config.experiment:
++        st.caption(f"实验组：{config.label} · 独立长期记忆；门控{'开启' if config.gate_enabled else '关闭'}。不展示未测量的效果指标。")
++    else:
++        st.markdown(
++            '<div class="cond-note" style="margin-top:18px">'
++            '课程版记忆门控已接入：仅已生效用户事实参与长期召回。<br>'
++            '旧版未审核记忆显示为待确认，不自动生效。</div>',
++            unsafe_allow_html=True,
++        )
+ 
+ if not api_key:
+     st.warning(
+@@ -579,7 +625,7 @@
+ 
+     if st.session_state.get("pending"):
+         with stream_slot:
+-            stream_reply(card, character, api_key)
++            stream_reply(card, character, api_key, config=config)
+ 
+     with st.form("composer", clear_on_submit=True, border=False):
+         input_col, send_col = st.columns([6, 1])
+@@ -605,19 +651,28 @@
+ 
+ if st.session_state.show_memory and mem_col is not None:
+     with mem_col:
+-        st.markdown('<h2 class="section-title">长期记忆</h2>', unsafe_allow_html=True)
+-        st.markdown(
+-            '<div class="section-sub">门控写入 · 仅生效记忆召回 · 状态与来源可查</div>',
+-            unsafe_allow_html=True,
+-        )
++        st.markdown(f'<h2 class="section-title">长期记忆{ " · " + html_lib.escape(config.label) if config.experiment else ""}</h2>', unsafe_allow_html=True)
++        if config.experiment:
++            st.caption(f"实验记忆组：{config.label}（{config.code}）；读取独立实验账本，不是正式记忆。")
++            st.caption("实验组只读，避免人工审核影响对照；可清空本组重新演示")
++        panel_description = (
++            f"门控{'开启' if config.gate_enabled else '关闭'} · 来源证据{'开启' if config.provenance_enabled else '关闭'}"
++            if config.experiment else "门控写入 · 仅生效记忆召回 · 状态与来源可查"
++        )
++        st.markdown(f'<div class="section-sub">{panel_description}</div>', unsafe_allow_html=True)
++        if config.experiment and not config.provenance_enabled and not memories:
++            st.caption("来源证据记录/展示已关闭，门控仍按配置执行")
+ 
+         with st.container(height=560, key="memory_scroll", border=False):
+-            memories = memory_store.load_memories(character)
++            memories = memory_store.load_memories(book)
+             if not memories:
+                 st.markdown(
+                     '<div class="empty">还没有记忆。聊天后，符合规则的信息会出现在这里。</div>',
+                     unsafe_allow_html=True,
+                 )
+             else:
+-                memory_view.render_panel(memories, character=character)
+-
++                if config.experiment:
++                    memory_view.render_panel(memories, character=None, show_provenance=config.provenance_enabled)
++                else:
++                    memory_view.render_panel(memories, character=character)
++
+--- before/memory_view.py
++++ after/memory_view.py
+@@ -52,7 +52,7 @@
+     return created[:16].replace("T", " ")
+ 
+ 
+-def memory_card(memory: dict, *, compact: bool = False) -> str:
++def memory_card(memory: dict, *, compact: bool = False, show_provenance: bool = True) -> str:
+     """把一条记忆渲染成经过 HTML 转义的卡片。"""
+     raw_status = str(memory.get("status") or "pending")
+     status_class = raw_status if raw_status in STATUS_LABEL else "unknown"
+@@ -116,17 +116,21 @@
+             f'（共 {len(history)} 次更新）</div>'
+         )
+ 
++    if not show_provenance:
++        source_html = quote = scores_html = history_html = reason_html = ""
++    source_tag = f'<span class="mem-src">{source_html}</span>' if show_provenance else ""
++    details = compact and show_provenance
+     return textwrap.dedent(
+         f"""
+-        <div class="mem-head"><span class="chip {status_class}">{status_label}</span><span class="mem-src">{source_html}</span></div>
++        <div class="mem-head"><span class="chip {status_class}">{status_label}</span>{source_tag}</div>
+         <div class="{text_class}">{body}</div>
+-        {'<details class="mem-details"><summary>来源与门控详情</summary>' if compact else ''}
++        {'<details class="mem-details"><summary>来源与门控详情</summary>' if details else ''}
+         {quote}
+         {scores_html}
+         {reason_html}
+         {old_text_html}
+         {history_html}
+-        {'</details>' if compact else ''}
++        {'</details>' if details else ''}
+         """
+     )
+ 
+@@ -160,8 +164,10 @@
+     st.session_state.pop(record_key + ":deleting", None)
+ 
+ 
+-def render_panel(memories: list[dict], *, character: str | None = None) -> None:
++def render_panel(memories: list[dict], *, character: str | None = None, show_provenance: bool = True) -> None:
+     """Show candidates in place; preserve read-only callers without a character."""
++    if not show_provenance:
++        st.caption("来源证据记录/展示已关闭，门控仍按配置执行")
+     items = [memory for memory in memories if isinstance(memory, dict)]
+     live = [m for m in items if m.get("status") not in {"deleted", "superseded"}]
+     archived = [m for m in items if m.get("status") in {"deleted", "superseded"}]
+@@ -181,7 +187,7 @@
+         st.markdown('<div class="empty">还没有待展示的记忆</div>', unsafe_allow_html=True)
+     for memory in reversed(live[-20:]):
+         with st.container(border=True):
+-            st.markdown(memory_card(memory, compact=True), unsafe_allow_html=True)
++            st.markdown(memory_card(memory, compact=True, show_provenance=show_provenance), unsafe_allow_html=True)
+             candidate = memory.get("status", "pending") in {"pending", "conflict"} or memory.get("authority") == "legacy_unreviewed"
+             memory_id = str(memory.get("id") or "")
+             if character and revision is not None and candidate and memory_id:
+@@ -214,4 +220,4 @@
+         with st.expander(f"处理记录（{len(archived)}）", expanded=False):
+             for memory in reversed(archived[-20:]):
+                 with st.container(border=True):
+-                    st.markdown(memory_card(memory, compact=True), unsafe_allow_html=True)
++                    st.markdown(memory_card(memory, compact=True, show_provenance=show_provenance), unsafe_allow_html=True)
+--- before/memory_store.py
++++ after/memory_store.py
+@@ -100,7 +100,8 @@
+                 target.unlink(missing_ok=True)
+ 
+ 
+-def get_active_memories(character: str, limit: int = 8) -> list[dict]:
++def get_active_memories(character: str, limit: int = 8, *,
++                        gate_enabled: bool = True) -> list[dict]:
+     """本人基础槽位、偏好、其他长期资料、事件依次召回；不改写旧库。"""
+     if limit <= 0:
+         return []
+@@ -129,15 +130,46 @@
+ 
+     active = [(i, m) for i, m in enumerate(load_memories(character))
+               if m.get("status") == "active" and m.get("authority") in gate.USER_SOURCES
+-              and not gate.is_non_memory_utterance(m["text"])]
++              and (not gate_enabled or not gate.is_non_memory_utterance(m["text"]))]
+     return [m for _, m in sorted(active, key=rank)[:limit]]
+ 
+ 
+ def process_message(character: str, text: str, turn: int,
+-                    authority: str = "user_stated") -> list[gate.Decision]:
+-    """逐条应用 gate 判决；拒绝/丢弃不持久化，合并失败明确降为待审。"""
++                    authority: str = "user_stated", *, gate_enabled: bool = True,
++                    provenance_enabled: bool = True) -> list[gate.Decision]:
++    """应用门控，或为消融完全绕过写入筛选/分类/合并。
++
++    provenance 是来源审计（quote/scores/source），不等于 authority 策略。
++    authority 仍是内部可信输入标识；关闭审计不删除既有证据或语义历史。
++    调用方用独立 character 键隔离实验，本函数不切换 DATA_DIR。
++    """
+     original = _read_memories(character)
++    if not gate_enabled:
++        # 不调用 gate、分类、相似度或冲突解析；一条输入就是一条原文记录。
++        # Decision 默认分数不是测量值，必须显式置空，不冒充已通过门控。
++        reason = "ablation bypass：门控关闭，原文直接 active；未经门控评估"
++        decision = gate.Decision(
++            text=text, route="write", status="active", reason=reason,
++            authority_key=authority, authority_score=None, ctype=None,
++            type_score=None, evidence=None, structure=None, grounding=None,
++            similarity=None, novelty=None, storage_text=text,
++        )
++        now = datetime.now().astimezone().isoformat(timespec="microseconds")
++        record = {"id": f"m_{uuid4().hex}", "text": text, "turn": turn,
++                  "status": "active", "authority": authority, "reason": reason,
++                  "created_at": now, "updated_at": now, "history": [],
++                  "superseded_text": None, "superseded_by": None}
++        if provenance_enabled:
++            record.update(quote=text, source=authority)  # 原文可审计；没有评分。
++        save_memories(character, [*original, record])
++        return [decision]
+     memories = _memory_view(original)
++    if not provenance_enabled:
++        # 读取视图的空证据占位不是收集到的证据，不能写入新快照/旧记录。
++        for raw, memory in zip(original, memories):
++            for key in ("quote", "scores", "source"):
++                if key not in raw:
++                    memory.pop(key, None)
+     initial = deepcopy(memories)
+     decisions = gate.gate(text, memories, authority=authority)
+     applied = []
+@@ -152,7 +184,7 @@
+             "quote": text,
+             "scores": {"evidence": decision.evidence, "type": decision.type_score,
+                        "novelty": decision.novelty, "authority": decision.authority_score},
+-        }
++        } if provenance_enabled else {}
+         if decision.route == "merge":
+             target = gate.resolve_merge_target(memories, decision)
+             if target is None:
+@@ -163,12 +195,15 @@
+                                    replace_text=False, superseded_text=None)
+             else:
+                 # 快照不嵌套历史，避免历史指数增长；包括来源、时间与原状态。
+-                snapshot = deepcopy({k: v for k, v in target.items() if k != "history"})
++                snapshot = deepcopy({k: v for k, v in target.items()
++                                     if k != "history" and (provenance_enabled or
++                                                            k not in {"quote", "scores", "source"})})
+                 snapshot.update({"changed_at": now, "candidate_text": decision.text,
+                                  "candidate_authority": decision.authority_key,
+                                  "change_reason": decision.reason})
+                 target.setdefault("history", []).append(snapshot)
+-                target.setdefault("source", target.get("authority", "legacy_unreviewed"))
++                if provenance_enabled:
++                    target.setdefault("source", target.get("authority", "legacy_unreviewed"))
+                 if decision.replace_text:
+                     target["text"] = decision.storage_text if decision.storage_text is not None else decision.text
+                 target["status"] = decision.status_after or decision.status
+@@ -191,7 +226,7 @@
+             "turn": turn,
+             "status": decision.status,
+             "authority": decision.authority_key,
+-            "source": decision.authority_key,
++            **({"source": decision.authority_key} if provenance_enabled else {}),
+             "reason": decision.reason,
+             "created_at": now,
+             "updated_at": now,

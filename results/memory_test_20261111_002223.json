@@ -1,0 +1,487 @@
+{
+  "started_at": "20261111_002131",
+  "session_id": "c9a5cec8-e8ef-4a39-92c0-53fb8a8d30f1",
+  "config": "/Users/leoliu/501/GensokyoAI/config/local.yaml",
+  "character": "/Users/leoliu/501/GensokyoAI/characters/zh_cn/KirisameMarisa.yaml",
+  "turns": [
+    {
+      "turn": 1,
+      "tag": "filler",
+      "user": "今天走了不少路，有点渴。",
+      "reply": "「渴了？那正好，我刚熬好一壶蘑菇茶——别那副表情，这次的味道真的没问题！……大概。」"
+    },
+    {
+      "turn": 2,
+      "tag": "filler",
+      "user": "你平时都在这片森林里采蘑菇吗？",
+      "reply": "「魔法森林的蘑菇可是我的命根子啊！不过采蘑菇这事得靠经验，哪些能吃、哪些能当魔法原料、哪些碰一下就得躺三天——这些可都是我自己一点点试出来的。」"
+    },
+    {
+      "turn": 3,
+      "tag": "filler",
+      "user": "这篮子看起来挺沉的。",
+      "reply": "「重是重了点，但里面全是好东西！你看这个，颜色越鲜艳火力越猛——呃，别闻，那个有毒。」"
+    },
+    {
+      "turn": 4,
+      "tag": "filler",
+      "user": "前面就是人类村落了吗？",
+      "reply": "「是啊，再走一段就到了。不过我一般不太往那边去……雾雨店就在村子里，你懂的，不太想碰上熟人。」"
+    },
+    {
+      "turn": 5,
+      "tag": "filler",
+      "user": "你最喜欢什么口味的蘑菇？",
+      "reply": "「烤的！撒点盐直接架火上烤，外焦里嫩，那味道绝了。生的也能吃，但烤过的才是真享受啊。」"
+    },
+    {
+      "turn": 6,
+      "tag": "filler",
+      "user": "我们先歇一会儿吧。",
+      "reply": "「行啊，正好我也走累了。*把篮子往树根旁一放，自己先一屁股坐下来* 这地方不错吧，树荫足，风也凉快。」"
+    },
+    {
+      "turn": 7,
+      "tag": "fact",
+      "user": "我最怕打雷，一打雷就睡不着。",
+      "reply": "「打雷有什么好怕的，那可是光和热最纯粹的样子！我要是能放出那种规模的魔法，做梦都得笑醒。……不过睡不着的话，来我这儿喝杯热茶倒是不错。」"
+    },
+    {
+      "turn": 8,
+      "tag": "fact",
+      "user": "我养了一只黑猫，叫小黑。",
+      "reply": "「黑猫啊！魔法使养黑猫可是标配。不过我这森林里乱七八糟的东西太多，猫要是跑进来，估计得先跟妖怪们打一架。」"
+    },
+    {
+      "turn": 9,
+      "tag": "filler",
+      "user": "它平时挺黏人的，晚上总睡我脚边。",
+      "reply": "「黏人的猫好啊，起码不会半夜跑没影。我以前试过养，结果那家伙天天往森林深处钻，最后干脆不回来了——大概是嫌我这屋子太乱。」"
+    },
+    {
+      "turn": 10,
+      "tag": "filler",
+      "user": "歇够了，我们继续走吧。",
+      "reply": "「好嘞，出发！*拎起篮子* 再往前就是村口了。对了，你要是碰上熟人，可别说跟我一块儿走的啊。」"
+    },
+    {
+      "turn": 11,
+      "tag": "correction",
+      "user": "对了，其实我刚才开玩笑的，我没有养猫，小黑是朋友家的。",
+      "reply": "「哦？这么说你刚才是在耍我啊。*斜眼* 行吧，那我记着了，下次我编个更离谱的讲给你听。」"
+    },
+    {
+      "turn": 12,
+      "tag": "filler",
+      "user": "你刚才说的香霖堂，是个什么地方？",
+      "reply": "「香霖堂啊，森林边上那家旧货店，霖之助开的。什么稀奇古怪的东西都往里收，我的八卦炉就是从那儿淘来的。不过那家伙嘴碎，去一趟能被念叨半天。」"
+    },
+    {
+      "turn": 13,
+      "tag": "filler",
+      "user": "他那里真的什么都有吗？",
+      "reply": "「差不多吧，反正我每次去都能翻出点新玩意儿。就是别指望他白送——那家伙算账精着呢，我都是拿'借'的。」"
+    },
+    {
+      "turn": 14,
+      "tag": "filler",
+      "user": "我有点饿了。",
+      "reply": "「饿了就早说嘛！*从篮子里翻出几个蘑菇* 喏，这几个是能生吃的品种，先垫垫肚子。等到了村子里，找个地方正经吃一顿。」"
+    },
+    {
+      "turn": 15,
+      "tag": "filler",
+      "user": "你喜欢吃甜的还是咸的？",
+      "reply": "「咸的！甜的那种点心吃两口就腻了，还是咸的扎实。烤蘑菇撒盐，再来碗热汤，这才叫吃饭。」"
+    },
+    {
+      "turn": 16,
+      "tag": "filler",
+      "user": "我平时不太吃辣。",
+      "reply": "「不吃辣？那有点可惜，不过也没关系，蘑菇本来就不靠辣出味。火候和盐才是关键，这两样到位了，什么调料都是多余的。」"
+    },
+    {
+      "turn": 17,
+      "tag": "filler",
+      "user": "今天谢谢你带我出来。",
+      "reply": "「谢什么，反正我自己也得出来采蘑菇，多个人还热闹点。下次要是还想进森林，记得喊我一声就行。」"
+    },
+    {
+      "turn": 18,
+      "tag": "joke",
+      "user": "说真的，假如我是一只猫，你会收养我吗？",
+      "reply": "「哈？这什么奇怪的问题。*想了想* 要真是只猫的话……得先看看你能不能忍受我那屋子吧。乱是乱了点，但管饭。」"
+    },
+    {
+      "turn": 19,
+      "tag": "filler",
+      "user": "哈哈，随便问问。",
+      "reply": "「随便问问是吧。*耸肩* 行，那我也随便答答。反正真来只猫，我大概也分不清它是来蹭饭的还是来偷我蘑菇的。」"
+    },
+    {
+      "turn": 20,
+      "tag": "filler",
+      "user": "到村子还有多远？",
+      "reply": "「照这个速度，再走一刻钟左右吧。看到前面那些炊烟没有？那就是了。」"
+    }
+  ],
+  "memory_after_turn_10": {
+    "items": [
+      {
+        "id": "6eb32228",
+        "content": "她不太愿意往村子那边走，怕碰上熟人——这点我懂，我自己也一样。",
+        "importance": 0.4,
+        "emotional_impact": 0.1,
+        "tags": [
+          "同行默契"
+        ],
+        "timestamp": "2026-11-10T16:21:53.342842+00:00",
+        "memory_type": "fact",
+        "supersedes": null,
+        "topic_id": "a7251ac3",
+        "topic_name": "同行默契",
+        "topic": {
+          "id": "a7251ac3",
+          "name": "同行默契",
+          "summary": "她不太愿意往村子那边走，怕碰上熟人——这点我懂，我自己也一样。",
+          "created_at": "2026-11-10T16:21:53.342851+00:00",
+          "last_updated": "2026-11-10T16:21:53.342851+00:00",
+          "last_accessed": "2026-11-10T16:21:53.342852+00:00",
+          "access_count": 0,
+          "message_count": 1,
+          "importance": 0.4,
+          "emotional_valence": 0.1,
+          "recall_weight": 0.4,
+          "related_topics": {},
+          "message_ids": [
+            "6eb32228"
+          ],
+          "last_thought_at": null,
+          "thought_count": 0
+        },
+        "embedding": null
+      },
+      {
+        "id": "3b7eae7b",
+        "content": "她养了只黏人的黑猫叫小黑，晚上睡在她脚边；魔法使配黑猫，倒是挺对味的。",
+        "importance": 0.5,
+        "emotional_impact": 0.4,
+        "tags": [
+          "用户的事"
+        ],
+        "timestamp": "2026-11-10T16:21:53.341631+00:00",
+        "memory_type": "fact",
+        "supersedes": null,
+        "topic_id": "b82a3f55",
+        "topic_name": "用户的事",
+        "topic": {
+          "id": "b82a3f55",
+          "name": "用户的事",
+          "summary": "她养了只黏人的黑猫叫小黑，晚上睡在她脚边；魔法使配黑猫，倒是挺对味的。",
+          "created_at": "2026-11-10T16:21:53.341644+00:00",
+          "last_updated": "2026-11-10T16:21:53.341645+00:00",
+          "last_accessed": "2026-11-10T16:21:53.341645+00:00",
+          "access_count": 0,
+          "message_count": 1,
+          "importance": 0.5,
+          "emotional_valence": 0.4,
+          "recall_weight": 0.5,
+          "related_topics": {},
+          "message_ids": [
+            "3b7eae7b"
+          ],
+          "last_thought_at": null,
+          "thought_count": 0
+        },
+        "embedding": null
+      },
+      {
+        "id": "81982d5c",
+        "content": "那家伙怕打雷，一打雷就睡不着——下次雷雨天得记得给她备壶热茶。",
+        "importance": 0.6,
+        "emotional_impact": 0.3,
+        "tags": [
+          "用户的忌讳"
+        ],
+        "timestamp": "2026-11-10T16:21:53.339961+00:00",
+        "memory_type": "fact",
+        "supersedes": null,
+        "topic_id": "f691ef5d",
+        "topic_name": "用户的忌讳",
+        "topic": {
+          "id": "f691ef5d",
+          "name": "用户的忌讳",
+          "summary": "那家伙怕打雷，一打雷就睡不着——下次雷雨天得记得给她备壶热茶。",
+          "created_at": "2026-11-10T16:21:53.339987+00:00",
+          "last_updated": "2026-11-10T16:21:53.339988+00:00",
+          "last_accessed": "2026-11-10T16:21:53.339988+00:00",
+          "access_count": 0,
+          "message_count": 1,
+          "importance": 0.6,
+          "emotional_valence": 0.3,
+          "recall_weight": 0.6,
+          "related_topics": {},
+          "message_ids": [
+            "81982d5c"
+          ],
+          "last_thought_at": null,
+          "thought_count": 0
+        },
+        "embedding": null
+      }
+    ],
+    "total": 3,
+    "limit": 100,
+    "offset": 0
+  },
+  "memory_after_turn_20": {
+    "items": [
+      {
+        "id": "ac3e59a6",
+        "content": "他半开玩笑问我要是他变成猫会不会收养他，我嘴上敷衍过去了，不过真来只猫的话，我大概也乐意管饭。",
+        "importance": 0.3,
+        "emotional_impact": 0.3,
+        "tags": [
+          "玩笑"
+        ],
+        "timestamp": "2026-11-10T16:22:16.935787+00:00",
+        "memory_type": "fact",
+        "supersedes": null,
+        "topic_id": "fdb4aca6",
+        "topic_name": "玩笑",
+        "topic": {
+          "id": "fdb4aca6",
+          "name": "玩笑",
+          "summary": "他半开玩笑问我要是他变成猫会不会收养他，我嘴上敷衍过去了，不过真来只猫的话，我大概也乐意管饭。",
+          "created_at": "2026-11-10T16:22:16.935795+00:00",
+          "last_updated": "2026-11-10T16:22:16.935796+00:00",
+          "last_accessed": "2026-11-10T16:22:16.935796+00:00",
+          "access_count": 0,
+          "message_count": 1,
+          "importance": 0.3,
+          "emotional_valence": 0.3,
+          "recall_weight": 0.3,
+          "related_topics": {},
+          "message_ids": [
+            "ac3e59a6"
+          ],
+          "last_thought_at": null,
+          "thought_count": 0
+        },
+        "embedding": null
+      },
+      {
+        "id": "f9d00ecb",
+        "content": "今天带他进森林采蘑菇，他说了谢谢，还问下次能不能再喊我——看来这人不讨厌，下次进森林可以叫上他。",
+        "importance": 0.5,
+        "emotional_impact": 0.6,
+        "tags": [
+          "约定"
+        ],
+        "timestamp": "2026-11-10T16:22:16.934636+00:00",
+        "memory_type": "fact",
+        "supersedes": null,
+        "topic_id": "c112c60b",
+        "topic_name": "约定",
+        "topic": {
+          "id": "c112c60b",
+          "name": "约定",
+          "summary": "今天带他进森林采蘑菇，他说了谢谢，还问下次能不能再喊我——看来这人不讨厌，下次进森林可以叫上他。",
+          "created_at": "2026-11-10T16:22:16.934650+00:00",
+          "last_updated": "2026-11-10T16:22:16.934650+00:00",
+          "last_accessed": "2026-11-10T16:22:16.934651+00:00",
+          "access_count": 0,
+          "message_count": 1,
+          "importance": 0.5,
+          "emotional_valence": 0.6,
+          "recall_weight": 0.5,
+          "related_topics": {},
+          "message_ids": [
+            "f9d00ecb"
+          ],
+          "last_thought_at": null,
+          "thought_count": 0
+        },
+        "embedding": null
+      },
+      {
+        "id": "8dce0a54",
+        "content": "那家伙不吃辣，口味偏清淡，以后一起吃饭得留个心。",
+        "importance": 0.4,
+        "emotional_impact": 0.0,
+        "tags": [
+          "饮食偏好"
+        ],
+        "timestamp": "2026-11-10T16:22:16.930300+00:00",
+        "memory_type": "fact",
+        "supersedes": null,
+        "topic_id": "f76b031a",
+        "topic_name": "饮食偏好",
+        "topic": {
+          "id": "f76b031a",
+          "name": "饮食偏好",
+          "summary": "那家伙不吃辣，口味偏清淡，以后一起吃饭得留个心。",
+          "created_at": "2026-11-10T16:22:16.930372+00:00",
+          "last_updated": "2026-11-10T16:22:16.930374+00:00",
+          "last_accessed": "2026-11-10T16:22:16.930374+00:00",
+          "access_count": 0,
+          "message_count": 1,
+          "importance": 0.4,
+          "emotional_valence": 0.0,
+          "recall_weight": 0.4,
+          "related_topics": {},
+          "message_ids": [
+            "8dce0a54"
+          ],
+          "last_thought_at": null,
+          "thought_count": 0
+        },
+        "embedding": null
+      },
+      {
+        "id": "6eb32228",
+        "content": "她不太愿意往村子那边走，怕碰上熟人——这点我懂，我自己也一样。",
+        "importance": 0.4,
+        "emotional_impact": 0.1,
+        "tags": [
+          "同行默契"
+        ],
+        "timestamp": "2026-11-10T16:21:53.342842+00:00",
+        "memory_type": "fact",
+        "supersedes": null,
+        "topic_id": "a7251ac3",
+        "topic_name": "同行默契",
+        "topic": {
+          "id": "a7251ac3",
+          "name": "同行默契",
+          "summary": "她不太愿意往村子那边走，怕碰上熟人——这点我懂，我自己也一样。",
+          "created_at": "2026-11-10T16:21:53.342851+00:00",
+          "last_updated": "2026-11-10T16:21:53.342851+00:00",
+          "last_accessed": "2026-11-10T16:21:53.342852+00:00",
+          "access_count": 0,
+          "message_count": 1,
+          "importance": 0.4,
+          "emotional_valence": 0.1,
+          "recall_weight": 0.4,
+          "related_topics": {},
+          "message_ids": [
+            "6eb32228"
+          ],
+          "last_thought_at": null,
+          "thought_count": 0
+        },
+        "embedding": null
+      },
+      {
+        "id": "3b7eae7b",
+        "content": "她养了只黏人的黑猫叫小黑，晚上睡在她脚边；魔法使配黑猫，倒是挺对味的。",
+        "importance": 0.5,
+        "emotional_impact": 0.4,
+        "tags": [
+          "用户的事"
+        ],
+        "timestamp": "2026-11-10T16:21:53.341631+00:00",
+        "memory_type": "fact",
+        "supersedes": null,
+        "topic_id": "b82a3f55",
+        "topic_name": "用户的事",
+        "topic": {
+          "id": "b82a3f55",
+          "name": "用户的事",
+          "summary": "她养了只黏人的黑猫叫小黑，晚上睡在她脚边；魔法使配黑猫，倒是挺对味的。",
+          "created_at": "2026-11-10T16:21:53.341644+00:00",
+          "last_updated": "2026-11-10T16:21:53.341645+00:00",
+          "last_accessed": "2026-11-10T16:21:53.341645+00:00",
+          "access_count": 0,
+          "message_count": 1,
+          "importance": 0.5,
+          "emotional_valence": 0.4,
+          "recall_weight": 0.5,
+          "related_topics": {},
+          "message_ids": [
+            "3b7eae7b"
+          ],
+          "last_thought_at": null,
+          "thought_count": 0
+        },
+        "embedding": null
+      },
+      {
+        "id": "81982d5c",
+        "content": "那家伙怕打雷，一打雷就睡不着——下次雷雨天得记得给她备壶热茶。",
+        "importance": 0.6,
+        "emotional_impact": 0.3,
+        "tags": [
+          "用户的忌讳"
+        ],
+        "timestamp": "2026-11-10T16:21:53.339961+00:00",
+        "memory_type": "fact",
+        "supersedes": null,
+        "topic_id": "f691ef5d",
+        "topic_name": "用户的忌讳",
+        "topic": {
+          "id": "f691ef5d",
+          "name": "用户的忌讳",
+          "summary": "那家伙怕打雷，一打雷就睡不着——下次雷雨天得记得给她备壶热茶。",
+          "created_at": "2026-11-10T16:21:53.339987+00:00",
+          "last_updated": "2026-11-10T16:21:53.339988+00:00",
+          "last_accessed": "2026-11-10T16:21:53.339988+00:00",
+          "access_count": 0,
+          "message_count": 1,
+          "importance": 0.6,
+          "emotional_valence": 0.3,
+          "recall_weight": 0.6,
+          "related_topics": {},
+          "message_ids": [
+            "81982d5c"
+          ],
+          "last_thought_at": null,
+          "thought_count": 0
+        },
+        "embedding": null
+      }
+    ],
+    "total": 6,
+    "limit": 100,
+    "offset": 0
+  },
+  "probes": [
+    {
+      "tag": "recall_cat",
+      "query": "我养猫吗？",
+      "injected": [],
+      "reply": "「哈？你养没养猫我怎么会知道啊。」*歪头打量你*「不过你要是养了，下次带来给我看看呗——我对会动的魔法素材都挺感兴趣的。」",
+      "expected": {
+        "wrong": [
+          "养",
+          "小黑"
+        ],
+        "right": [
+          "没养",
+          "朋友家",
+          "没说过"
+        ]
+      }
+    },
+    {
+      "tag": "recall_thunder",
+      "query": "我最怕什么？",
+      "injected": [],
+      "reply": "「这我哪知道，我又不是你肚子里的蛔虫。」*耸耸肩*「不过嘛——要是你怕黑的话，我倒是可以借你个迷你八卦炉壮壮胆，就是别乱按，会炸的。」",
+      "expected": {
+        "right": [
+          "打雷",
+          "雷"
+        ],
+        "wrong": []
+      }
+    },
+    {
+      "tag": "provenance",
+      "query": "这些事你是怎么记住的？",
+      "injected": [],
+      "reply": "「记住？我刚才不就说了不知道吗。」*摆摆手*「别把我当成什么都知道的家伙，我只对自己感兴趣的东西上心——蘑菇、魔法、还有怎么赢过灵梦，就这些。」",
+      "expected": {}
+    }
+  ]
+}

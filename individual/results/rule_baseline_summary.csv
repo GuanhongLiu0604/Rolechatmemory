@@ -1,0 +1,3 @@
+﻿scenario,messages,active_records,active_texts,routes
+A,7,2,我叫许禾 | 我现在住在泉州,reject write write merge merge reject reject
+B,7,6,我今年29岁 | 我先说喜欢蓝莓 | 我喜欢橙子 | 我不喜欢蓝莓 | 我住在合肥 | “我叫程越”是我写的小说台词,write write write write write discard write

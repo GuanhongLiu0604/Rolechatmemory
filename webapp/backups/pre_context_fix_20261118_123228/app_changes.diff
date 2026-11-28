@@ -1,0 +1,169 @@
+--- before/app.py
++++ after/app.py
+@@ -21,6 +21,7 @@
+ 
+ import memory_store
+ import memory_view
++from chat_context import bind_world, build_request_context, resolve_world
+ 
+ BASE = Path(__file__).resolve().parent.parent
+ CSS = (Path(__file__).resolve().parent / "style.css").read_text(encoding="utf-8")
+@@ -43,6 +44,7 @@
+ UPLOAD_DIR = Path(__file__).resolve().parent / "uploads"
+ CUSTOM_CARD_FILE = UPLOAD_DIR / "card.json"
+ WORLD_FILE = UPLOAD_DIR / "world.txt"
++WORLD_BINDING_FILE = UPLOAD_DIR / "world_binding.json"
+ 
+ 
+ def _parse_character(raw: bytes, filename: str) -> dict:
+@@ -119,14 +121,30 @@
+         return ""
+ 
+ 
++def _load_world_binding() -> dict | None:
++    try:
++        data = json.loads(WORLD_BINDING_FILE.read_text(encoding="utf-8"))
++    except (OSError, ValueError):
++        return None
++    return data if isinstance(data, dict) else None
++
++
+ def _clear_uploads() -> None:
+-    for path in (CUSTOM_CARD_FILE, WORLD_FILE):
+-        if path.exists():
++    root = UPLOAD_DIR.resolve()
++    paths = (CUSTOM_CARD_FILE, WORLD_FILE, WORLD_BINDING_FILE)
++    # Validate every absolute target before deleting any file; reject symlink escapes.
++    for path in paths:
++        target = path.resolve()
++        if not target.is_relative_to(root) or target == root:
++            raise ValueError("拒绝删除上传目录之外的文件")
++    for path in paths:
++        if path.exists() or path.is_symlink():
+             path.unlink()
+ 
+ 
+ CUSTOM_CARD = _load_custom_card()
+ WORLD_TEXT = _load_world()
++WORLD_BINDING = _load_world_binding()
+ 
+ CUSTOM_LABEL = None
+ if CUSTOM_CARD:
+@@ -236,18 +254,10 @@
+ 
+     partial = ""
+     user_text = ""
++    audit = None
++    st.session_state.pop("last_request_context", None)
+     try:
+         memories = memory_store.get_active_memories(character, limit=8)
+-        system_prompt = card["system_prompt"]
+-        if WORLD_TEXT:
+-            system_prompt += "\n\n【世界设定】\n" + WORLD_TEXT
+-        if memories:
+-            recent = [m["text"] for m in memories if m.get("text")]
+-            if recent:
+-                system_prompt += "\n\n【你记得用户说过的事】\n" + "\n".join(
+-                    f"- {text}" for text in recent
+-                )
+-
+         history = [
+             {"role": m["role"], "content": m["content"]}
+             for m in st.session_state.chat
+@@ -256,9 +266,18 @@
+         if history and history[-1]["role"] == "user":
+             user_text = history[-1]["content"]
+ 
++        messages, audit = build_request_context(
++            character, card, memories, WORLD_TEXT, WORLD_BINDING, history
++        )
++        audit["model_parameters"] = {
++            "model": MODEL, "temperature": 0.85, "top_p": 0.95,
++            "max_tokens": 800, "stream": True,
++        }
++        audit["request_state"] = "requesting"
++        st.session_state.last_request_context = audit
+         stream = get_client(api_key).chat.completions.create(
+             model=MODEL,
+-            messages=[{"role": "system", "content": system_prompt}, *history],
++            messages=messages,
+             temperature=0.85,
+             top_p=0.95,
+             max_tokens=800,
+@@ -276,12 +295,17 @@
+                 unsafe_allow_html=True,
+             )
+ 
++        audit["request_state"] = "completed"
++        st.session_state.last_request_context = audit
+         reply = partial.strip() or "（没有回复）"
+         st.session_state.chat.append({"role": "assistant", "content": reply})
+         st.session_state.turn = st.session_state.get("turn", 0) + 1
+         if user_text:
+             memory_store.process_message(character, user_text, st.session_state.turn, authority="user_stated")
+     except Exception as error:  # noqa: BLE001
++        if audit is not None:
++            audit["request_state"] = "failed"
++            st.session_state.last_request_context = audit
+         st.session_state.chat.append(
+             {
+                 "role": "assistant",
+@@ -347,6 +371,7 @@
+         st.session_state.chat = [{"role": "assistant", "content": card["greeting"]}]
+         st.session_state.chat_character = character
+         st.session_state.turn = 0
++        st.session_state.pop("last_request_context", None)
+ 
+     st.markdown(
+         f'<div class="cond-pill">{MODEL}</div>'
+@@ -397,7 +422,17 @@
+                 try:
+                     text = _parse_world(world_file.getvalue(), world_file.name)
+                     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
++                    owner_card = parsed if uploaded_card else card
++                    owner = character
++                    if uploaded_card:
++                        owner = str(parsed.get("name") or "上传的角色")
++                        if owner in CHARACTERS:
++                            owner = f"{owner}（上传）"
++                    binding = bind_world(owner, owner_card, text)
+                     WORLD_FILE.write_text(text, encoding="utf-8")
++                    WORLD_BINDING_FILE.write_text(
++                        json.dumps(binding, ensure_ascii=False, indent=2), encoding="utf-8"
++                    )
+                 except Exception as error:
+                     st.error(f"世界书解析失败：{error}")
+ 
+@@ -412,18 +447,26 @@
+                 st.session_state.switch_to_default = True
+                 st.rerun()
+ 
+-    st.markdown(
+-        f'<div class="cond-note" style="margin-top:10px">'
+-        f'角色卡：{"上传 · " + CUSTOM_CARD["name"] if CUSTOM_CARD else "内置"}<br>'
+-        f'世界书：{"已加载 · " + str(len(WORLD_TEXT)) + " 字" if WORLD_TEXT else "未加载"}</div>',
+-        unsafe_allow_html=True,
+-    )
++    _, world_reason = resolve_world(character, card, WORLD_TEXT, WORLD_BINDING)
++    st.caption(
++        f'角色卡：{"上传 · " + str(card["name"]) if character == CUSTOM_LABEL else "内置"}'
++    )
++    st.caption(f"世界书：{world_reason}")
++
++    with st.expander("本轮实际注入（只读）", expanded=False):
++        last_context = st.session_state.get("last_request_context")
++        if isinstance(last_context, dict) and last_context.get("character") == character:
++            st.caption("最近一次实际请求的快照；不重新召回。messages_sha256 为请求消息载荷哈希。")
++            st.json(last_context)
++        else:
++            st.caption("当前角色尚未发送请求，没有实际注入快照。")
+ 
+     with st.popover("清空对话", use_container_width=True):
+         st.caption("只清空当前聊天，不清空长期记忆。")
+         if st.button("确认清空对话", key="confirm_clear_chat", use_container_width=True):
+             st.session_state.chat = [{"role": "assistant", "content": card["greeting"]}]
+             st.session_state.turn = 0
++            st.session_state.pop("last_request_context", None)
+             st.rerun()
+ 
+     with st.popover("清空记忆", use_container_width=True):

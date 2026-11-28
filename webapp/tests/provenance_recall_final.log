@@ -1,0 +1,197 @@
+Course check: 41; passed=True; peer originals unchanged=True; live memories unchanged=True
+/Users/leoliu/501/GensokyoAI/webapp/tests/course_gate_check_result.json
+
+test_age_correction (tests.test_course_gate.CourseGateTests.test_age_correction) ... ok
+test_ambiguous_idless_target_fails_closed (tests.test_course_gate.CourseGateTests.test_ambiguous_idless_target_fails_closed) ... ok
+test_exact_duplicate_merges (tests.test_course_gate.CourseGateTests.test_exact_duplicate_merges) ... ok
+test_exact_user_confirmation_updates_pending_source (tests.test_course_gate.CourseGateTests.test_exact_user_confirmation_updates_pending_source) ... ok
+test_filler_and_question_do_not_write (tests.test_course_gate.CourseGateTests.test_filler_and_question_do_not_write) ... ok
+test_friend_home_does_not_replace_self_home (tests.test_course_gate.CourseGateTests.test_friend_home_does_not_replace_self_home) ... ok
+test_gate_does_not_mutate_caller_book (tests.test_course_gate.CourseGateTests.test_gate_does_not_mutate_caller_book) ... ok
+test_home_correction (tests.test_course_gate.CourseGateTests.test_home_correction) ... ok
+test_hypothetical_comma_scope_does_not_activate (tests.test_course_gate.CourseGateTests.test_hypothetical_comma_scope_does_not_activate) ... ok
+test_machine_sources_never_activate (tests.test_course_gate.CourseGateTests.test_machine_sources_never_activate) ... ok
+test_meta_clarification_keeps_original_facts (tests.test_course_gate.CourseGateTests.test_meta_clarification_keeps_original_facts) ... ok
+test_name_correction_has_history (tests.test_course_gate.CourseGateTests.test_name_correction_has_history) ... ok
+test_one_coffee_episode_keeps_habit (tests.test_course_gate.CourseGateTests.test_one_coffee_episode_keeps_habit) ... ok
+test_partial_profile_update_keeps_name_and_age (tests.test_course_gate.CourseGateTests.test_partial_profile_update_keeps_name_and_age) ... ok
+test_same_turn_duplicate_resolves_temporary_target (tests.test_course_gate.CourseGateTests.test_same_turn_duplicate_resolves_temporary_target) ... ok
+test_user_fact_and_name_not_age (tests.test_course_gate.CourseGateTests.test_user_fact_and_name_not_age) ... ok
+test_ambiguous_storage_merge_downgrades (tests.test_memory_integration.StorageIntegrationTests.test_ambiguous_storage_merge_downgrades) ... ok
+test_character_isolation (tests.test_memory_integration.StorageIntegrationTests.test_character_isolation) ... ok
+test_corrupt_file_not_overwritten (tests.test_memory_integration.StorageIntegrationTests.test_corrupt_file_not_overwritten) ... ok
+test_discard_and_reject_do_not_write (tests.test_memory_integration.StorageIntegrationTests.test_discard_and_reject_do_not_write) ... ok
+test_legacy_isolated_without_migration (tests.test_memory_integration.StorageIntegrationTests.test_legacy_isolated_without_migration) ... ok
+test_pending_conflict_not_recalled_and_confirmation_source (tests.test_memory_integration.StorageIntegrationTests.test_pending_conflict_not_recalled_and_confirmation_source) ... ok
+test_same_turn_temporary_id_merge (tests.test_memory_integration.StorageIntegrationTests.test_same_turn_temporary_id_merge) ... ok
+test_write_merge_history_persist_and_recall (tests.test_memory_integration.StorageIntegrationTests.test_write_merge_history_persist_and_recall) ... ok
+test_offline_chat_flow_and_filtered_prompt (tests.test_memory_integration.StreamlitIntegrationTests.test_offline_chat_flow_and_filtered_prompt) ... 2026-11-18 03:35:43.100 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-18 03:35:43.100 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-18 03:35:43.218 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.233 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.235 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.238 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.252 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.254 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.256 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.269 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.272 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.277 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+ok
+test_existing_history_is_visible (tests.test_provenance_merge.ProvenanceMergeTests.test_existing_history_is_visible) ... ok
+test_full_message_quote_and_real_decision_scores (tests.test_provenance_merge.ProvenanceMergeTests.test_full_message_quote_and_real_decision_scores) ... ok
+test_merge_keeps_previous_quote_and_latest_quote (tests.test_provenance_merge.ProvenanceMergeTests.test_merge_keeps_previous_quote_and_latest_quote) ... ok
+test_missing_source_not_claimed_as_user (tests.test_provenance_merge.ProvenanceMergeTests.test_missing_source_not_claimed_as_user) ... ok
+test_old_quote_not_invented_or_migrated (tests.test_provenance_merge.ProvenanceMergeTests.test_old_quote_not_invented_or_migrated) ... ok
+test_peer_authority_labels_reused (tests.test_provenance_merge.ProvenanceMergeTests.test_peer_authority_labels_reused) ... ok
+test_untrusted_fields_are_html_escaped (tests.test_provenance_merge.ProvenanceMergeTests.test_untrusted_fields_are_html_escaped) ... ok
+test_user_confirmation_preserves_original_source (tests.test_provenance_merge.ProvenanceMergeTests.test_user_confirmation_preserves_original_source) ... ok
+test_ten_turns_clear_chat_then_two_memory_questions (tests.test_recall_regression.FreshChatPromptRegressionTests.test_ten_turns_clear_chat_then_two_memory_questions) ... 2026-11-18 03:35:43.283 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-18 03:35:43.283 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-18 03:35:43.364 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.376 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.378 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.381 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.395 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.397 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.400 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.413 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.416 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.419 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.432 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.434 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.437 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.451 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.454 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.459 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.473 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.477 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.481 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.496 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.498 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.501 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.514 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.516 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.520 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.533 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.536 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.540 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.556 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.558 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.562 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.577 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.589 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.592 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.596 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.609 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.611 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-11-18 03:35:43.615 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+ok
+test_core_facts_not_misclassified_as_chatter (tests.test_recall_regression.RecallRegressionTests.test_core_facts_not_misclassified_as_chatter) ... ok
+test_early_core_facts_survive_twenty_recent_events (tests.test_recall_regression.RecallRegressionTests.test_early_core_facts_survive_twenty_recent_events) ... ok
+test_high_priority_machine_or_pending_never_recalled (tests.test_recall_regression.RecallRegressionTests.test_high_priority_machine_or_pending_never_recalled) ... ok
+test_obvious_chatter_questions_requests_do_not_write (tests.test_recall_regression.RecallRegressionTests.test_obvious_chatter_questions_requests_do_not_write) ... ok
+test_old_chatter_filtered_without_deleting_or_migrating (tests.test_recall_regression.RecallRegressionTests.test_old_chatter_filtered_without_deleting_or_migrating) ... ok
+test_preference_is_not_reversed_by_one_coffee_episode (tests.test_recall_regression.RecallRegressionTests.test_preference_is_not_reversed_by_one_coffee_episode) ... ok
+test_updated_home_in_original_position_is_recalled (tests.test_recall_regression.RecallRegressionTests.test_updated_home_in_original_position_is_recalled) ... ok
+
+----------------------------------------------------------------------
+Ran 41 tests in 0.809s
+
+OK

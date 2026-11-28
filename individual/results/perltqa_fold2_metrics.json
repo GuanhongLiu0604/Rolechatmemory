@@ -1,0 +1,13 @@
+{
+  "fold": 2,
+  "train_queries": 287,
+  "test_queries": 58,
+  "epochs": 2,
+  "metrics": {
+    "recall@8": 1.0,
+    "precision@8": 0.125,
+    "mrr": 0.915948275862069,
+    "ndcg@8": 0.9366607039957076
+  },
+  "seed": 42
+}

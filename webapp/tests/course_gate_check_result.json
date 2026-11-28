@@ -1,0 +1,43 @@
+{
+  "timestamp": "2026-11-18T16:04:10.618242+08:00",
+  "scope": "先来源合并33项、召回修复41项，再加世界书隔离与实际请求快照49项，再加14项人工审核与10项滚动/审核界面，共86项（含13项消融存储/界面回归）；模型回复为模拟，仅验证真实构建prompt包含事实，非真实模型回答正确率或完整课程评分",
+  "total": 86,
+  "passed": true,
+  "failures": [],
+  "errors": [],
+  "protected_fixtures_and_previous_tests_unchanged": {
+    "tests/gate_cases_v4.json": true,
+    "tests/gate_cases_v5.json": true,
+    "tests/gate_cases_policy_v1_reviewed.json": true,
+    "tests/test_course_gate.py": true,
+    "tests/test_memory_integration.py": true
+  },
+  "peer_original_sources_unchanged": true,
+  "live_memory_files_unchanged_during_tests": true,
+  "live_memory_files_unchanged_since_merge": false,
+  "stage1": {
+    "total": 33,
+    "passed": true
+  },
+  "source_hashes": {
+    "gate.py": "1a703daf9ac02e3f124427e23b387f92ef4dfb55ba91c1eabfd49812360188a4",
+    "memory_store.py": "9c025492787d19fd13a8b615b1f25966c00b95e1c33db7f5e5baa6d06f553a8e",
+    "memory_view.py": "ef1ddeff73687646ae317ffdee2d6f27654f3670edbd5eba4718ddd3a7df76a4",
+    "app.py": "cea96946263343d23f695f7d2ab6093e893b858a298a55800f5ad6dd4b508775",
+    "check_course_gate.py": "2a190c96b411b6a11388f37b710fb147000de46f6e4bbe7cbdca7e31811912ca",
+    "tests/run_cases.py": "9ce33c88a4c90f15c4267ab1c748a4b444e5074416d06e3021957e163bcba989",
+    "tests/test_course_gate.py": "191c8af29e2eb0f25a783c42b312bfc9e7584692879427d1b907095c4a3c5585",
+    "tests/test_memory_integration.py": "b76df493006cd68ed1d2b697c41ac89597f620eaecccb9e95038f77e89530157",
+    "tests/test_provenance_merge.py": "eedc572d77ba92db72a0cae34c2c234e5177a41a8e12d258963334c699c0c713",
+    "tests/test_recall_regression.py": "34ef4158b02822b8f3f4a912f8221572df8b24b96dcb0ef6316d42d1f26beab1",
+    "chat_context.py": "14c57927202eab9b1b254994645f707c51233f065803a831ee2557f10a58c097",
+    "tests/test_chat_context.py": "29451a39cde0dd8a72596a4f028a9fe2bbcfc83b91be2f21dd99b1a109b45d09",
+    "tests/test_memory_review.py": "fb641dbc3975affab09a48ca29720b2c572a1c4833fedc6aea73dc0c00a14dcb",
+    "tests/test_scroll_review_ui.py": "43b99c5c09d13e98b605392025c7243809b505109b197f85e7a306de1883726f",
+    "style.css": "e5f2a8b700aab3ef3cf6775ad669b157c9d6032e61f53f2986256d24571d1f6f",
+    "ablation_config.py": "5e66b8d9e3319c57da0a01066e54a8557bf67180354f6e3412342d9f1a9d1e06",
+    "check_ablation.py": "d40487e7950bcce48f0bb667898234453bd5b1ad5260a1c03855f0be803a4c72",
+    "tests/test_ablation_store.py": "57fde5cf4d6f07a0586e89270150485d320faf32deb844c655cc53210dcf1b4f",
+    "tests/test_ablation_ui.py": "c3d5715a50ad9c2265b0ec9beef584d42a6dd8de0b0827577572d649618d7e5d"
+  }
+}

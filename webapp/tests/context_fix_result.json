@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "total": 49,
+  "scope": "离线API与Streamlit实际请求载荷/界面快照检查；未调用真实DeepSeek",
+  "protected_memory_and_uploads_unchanged": true,
+  "source_hashes": {
+    "gate.py": "1a703daf9ac02e3f124427e23b387f92ef4dfb55ba91c1eabfd49812360188a4",
+    "memory_store.py": "a290fe049748578c87919906c8caff83fd8af3d1c717931d8d3bcf9775aad243",
+    "memory_view.py": "5b074fbffc9579bb0f8cc1b55b9a17a7a029ae8d7f88a21376de24a0d6a58107",
+    "app.py": "905fdc4de2954e4701a50f2a94f427f9c56d54d4f03a62b2aab985aed129ffdf",
+    "check_course_gate.py": "318e35f68b5f5dfb7a2eba01fc13795c2504a4f7eacbcf8ad2eaa93a3ec46ae0",
+    "tests/run_cases.py": "9ce33c88a4c90f15c4267ab1c748a4b444e5074416d06e3021957e163bcba989",
+    "tests/test_course_gate.py": "191c8af29e2eb0f25a783c42b312bfc9e7584692879427d1b907095c4a3c5585",
+    "tests/test_memory_integration.py": "b76df493006cd68ed1d2b697c41ac89597f620eaecccb9e95038f77e89530157",
+    "tests/test_provenance_merge.py": "eedc572d77ba92db72a0cae34c2c234e5177a41a8e12d258963334c699c0c713",
+    "tests/test_recall_regression.py": "34ef4158b02822b8f3f4a912f8221572df8b24b96dcb0ef6316d42d1f26beab1",
+    "chat_context.py": "14c57927202eab9b1b254994645f707c51233f065803a831ee2557f10a58c097",
+    "tests/test_chat_context.py": "29451a39cde0dd8a72596a4f028a9fe2bbcfc83b91be2f21dd99b1a109b45d09"
+  }
+}

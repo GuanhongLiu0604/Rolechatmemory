@@ -1,0 +1,31 @@
+{
+  "timestamp": "2026-11-18T02:19:07.627597+08:00",
+  "scope": "专项回归与原题/主程序未修改校验，不表示多轮原始严格题全过",
+  "source_hashes": {
+    "gate.py": "88f0d164d89e56811ad454c690315d41941e734323465ad5d00260feea4c6b33",
+    "semantic_support.py": "eae0aa385eac692348d685ce29b2bb17f1dd4ac804bf2ecf088342921606351b",
+    "assertion_relations.py": "aa32abef7876aa9705b298fd9f7844f41fecfa578f561ff39705a4e565d34e2a",
+    "tests/run_cases.py": "9ce33c88a4c90f15c4267ab1c748a4b444e5074416d06e3021957e163bcba989",
+    "tests/validate_multiturn.py": "c9e7d2563d4fd1c2c32c513c6014a6428607d5533c9793f1b790b28ea9fcf5e8",
+    "tests/validate_multiturn_regressions.py": "ac7c90f2559aaef626f1fb389568d6896e45096fba5431066a1913dd7ea9e5cd",
+    "tests/test_gate_repairs.py": "0eb0313c1016db7f470729af0a8bd5f4a88a25bb4d6b5effdcd67950baa4a876",
+    "tests/test_multiturn_checker.py": "847e03facb1529a823e0f01f51863acb2ee3aaffd19077a7afe3775606fecc8a",
+    "tests/test_multiturn_repairs.py": "bf599843a14d84e1c8f9ad711449ca2b8c513fed7eddbb35a1dc94900e5b0a25",
+    "tests/test_assertion_relations.py": "727a87d98a53ef704e435cf0c72dbc93ffb82563d03eeb9e01f2e8ab98f15a20",
+    "tests/gate_multiturn_scenarios_v1.json": "96aacd608187f4cd5ea8b66dae0ac34c547f4afb2ee804db925628486a0a1783"
+  },
+  "total": 135,
+  "failures": [],
+  "errors": [],
+  "skipped": [],
+  "protected_files_unchanged": {
+    "semantic_support.py": true,
+    "app.py": true,
+    "memory_store.py": true,
+    "tests/gate_cases_v4.json": true,
+    "tests/gate_cases_v5.json": true,
+    "tests/gate_cases_policy_v1_reviewed.json": true,
+    "tests/gate_multiturn_scenarios_v1.json": true
+  },
+  "passed": true
+}

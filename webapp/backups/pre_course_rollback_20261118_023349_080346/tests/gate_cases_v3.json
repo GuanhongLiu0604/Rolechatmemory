@@ -1,0 +1,2728 @@
+{
+  "version": "v3",
+  "target": "webapp/gate.py",
+  "note": "v3 = v2 的 56 条原样保留 + 49 条新增（v2 新规则覆盖）。新增 case 的 expected 按 v2 文档规则独立推导，未依据运行结果调整。",
+  "audit_notes": [
+    "v2 的 4 条修订（R03/B01/B04/MT08）已审核：修订方向正确，但它们的 rationale 字段仍描述 v1 行为，与修订后的 expected 矛盾；具体见 report_v2.md 任务一。",
+    "v2 顶层 spec_snapshot 的 route_order 仍是 v1 顺序（conflict→merge→review），未包含 v2 的 authority 前置、reaffirm、status_after 契约。本文件顶层 spec_snapshot 已按 gate.py v2 更新，但 cases 中 4 条修订的 rationale 保持原样（未擅自改写）。",
+    "新增 case 的 group 字段用于报告中的规则分类。"
+  ],
+  "spec_snapshot": {
+    "AUTHORITY": {
+      "user_stated": 1.0,
+      "user_confirmed": 1.0,
+      "system_summary": 0.7,
+      "model_inferred": 0.4
+    },
+    "CONTENT_TYPE": {
+      "stable": 1.0,
+      "preference": 0.9,
+      "event": 0.6,
+      "tentative": 0.1
+    },
+    "thresholds": {
+      "EVIDENCE_MIN": 0.6,
+      "TYPE_MIN": 0.5,
+      "AUTHORITY_MIN": 0.6,
+      "MERGE_SIM": 0.85,
+      "CONFLICT_SIM": 0.6,
+      "OBJECT_SIM": 0.5
+    },
+    "route_order_v2": [
+      "reject(证据不足)",
+      "discard(类型太弱)",
+      "review(权威<0.6，先于合并)",
+      "merge(重申：active 且 sim>=0.85 且不矛盾)",
+      "conflict(所有 sim>=0.6 的旧记忆里存在矛盾)",
+      "merge(sim>=0.85；目标 conflict → review/pending；目标 pending 且用户权威 → 转正 active)",
+      "write"
+    ],
+    "status_contract": "merge 时 Decision.status_after 是调用方更新目标状态的唯一依据；review/conflict 的 status_after 为 None。"
+  },
+  "cases": [
+    {
+      "id": "W01",
+      "描述": "最基本的长期身份写入：名字",
+      "messages": [
+        {
+          "text": "我叫刘冠宏",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        }
+      ],
+      "rationale": "结构分 0.40+0.15(n>=5)+0.15(含我)+0.15(含叫)=0.85，支撑 0.65+0.15=0.80，证据 0.825>=0.6；『我叫』命中 stable(1.0)>=0.5；无本子；权威 1.0>=0.6，五问全过 → write/active。"
+    },
+    {
+      "id": "W02",
+      "描述": "长期设定写入：住址",
+      "messages": [
+        {
+          "text": "我住在东京都练马区",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        }
+      ],
+      "rationale": "『我住』命中 stable(1.0)；n=9 时结构 0.85、支撑 0.80、证据 0.825 → write。"
+    },
+    {
+      "id": "W03",
+      "描述": "event 类型只要过 0.5 就应该写入（不是只有 stable/preference 才写）",
+      "messages": [
+        {
+          "text": "我昨天去了秋叶原",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        }
+      ],
+      "rationale": "『昨天』命中 event(0.6)>=TYPE_MIN 0.5；证据 0.825；无本子；权威 1.0 → write。用来确认 event 不会被误判成 discard。"
+    },
+    {
+      "id": "W04",
+      "描述": "基本偏好写入",
+      "messages": [
+        {
+          "text": "我喜欢喝无糖乌龙茶",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        }
+      ],
+      "rationale": "『我喜欢』命中 preference(0.9)；证据 0.825；无本子 → write/active。"
+    },
+    {
+      "id": "W05",
+      "描述": "system_summary(0.7) 高于 AUTHORITY_MIN 0.6，应该正常写入而不是 review",
+      "messages": [
+        {
+          "text": "用户喜欢喝无糖乌龙茶",
+          "authority": "system_summary"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        }
+      ],
+      "rationale": "证据 0.825>=0.6；无偏好线索命中（『用户喜欢』不含『我喜欢』），兜底 event 0.6>=0.5；权威 0.7>=0.6 → write。这条测 0.6 与 0.7 之间的边距。"
+    },
+    {
+      "id": "W06",
+      "描述": "user_confirmed 与 user_stated 同为 1.0，应 write",
+      "messages": [
+        {
+          "text": "我养了一只猫叫年糕",
+          "authority": "user_confirmed"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        }
+      ],
+      "rationale": "『我养』命中 stable(1.0)；证据 0.825；权威 user_confirmed=1.0 → write。"
+    },
+    {
+      "id": "W07",
+      "描述": "顿号『、』不是拆句符，一句话只应产出一条候选",
+      "messages": [
+        {
+          "text": "我喜欢猫、狗和兔子",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        }
+      ],
+      "rationale": "_SPLIT_PATTERN 只切 。！？；，\\n，不切『、』，因此只有 1 条候选；preference 0.9、证据 0.825 → write。若实现改动拆句规则，轮内候选数会变化并被脚本的计数校验抓住。"
+    },
+    {
+      "id": "W08",
+      "描述": "开头连接词剥离后仍应正确判型（剥『对了』后是『我不喜欢吃香菜』）",
+      "messages": [
+        {
+          "text": "对了我不喜欢吃香菜",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        }
+      ],
+      "rationale": "extract_candidates 剥掉开头『对了』，候选为『我不喜欢吃香菜』，preference 0.9、证据 0.825、无本子 → write。"
+    },
+    {
+      "id": "W09",
+      "描述": "一句话含三个候选（长句），其中『今年二十五岁』证据恰好压在 0.60 边界上",
+      "messages": [
+        {
+          "text": "我叫刘冠宏，今年二十五岁，我不喜欢吃香菜。",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        },
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        },
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        }
+      ],
+      "rationale": "按『，』『。』切成 3 条。第 2 条『今年二十五岁』：结构 0.55（n=6，无我/你/他，无动词表词）、支撑 0.65，证据 = 0.5*0.55+0.5*0.65 = 0.6000000000000001，因浮点表示恰好 >=0.6 而通过问题一；类型兜底 event 0.6 → write。这是精确边界，属最脆弱的一类测试。"
+    },
+    {
+      "id": "W10",
+      "描述": "假否定词『不错』不应导致拒绝或冲突，而是正常写入",
+      "messages": [
+        {
+          "text": "我觉得这个不错",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        }
+      ],
+      "rationale": "结构 0.85、支撑 0.80（以『我』开头，不吃『这/那』指代扣分）、证据 0.825；类型兜底 event 0.6；_polarity 先剥『不错』→ 无否定标记（0），无本子 → write。测假否定表在极性判断里生效。"
+    },
+    {
+      "id": "W11",
+      "描述": "无任何线索词的兜底句：一过证据门槛就按 event 写入（宁多勿漏的兜底策略）",
+      "messages": [
+        {
+          "text": "最近天气转凉",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        }
+      ],
+      "rationale": "无任何 type 线索 → 兜底 event(0.6)>=0.5；结构 n=6 → 0.55，无我/他 → 支撑 0.65，证据 0.60（同样贴边）；权威 1.0 → write。记录：兜底会把大量无主语短句当 event。"
+    },
+    {
+      "id": "M01",
+      "描述": "原样重复：应 merge 到已有条目，不新增",
+      "messages": [
+        {
+          "text": "我叫刘冠宏",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我叫刘冠宏",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "merge",
+          "status": "active"
+        }
+      ],
+      "rationale": "_clean 后完全相同，相似度 1.0>=MERGE_SIM 0.85；极性同为 0 不触发问题三；问题四命中 → merge，target_id=m_001，status=active。"
+    },
+    {
+      "id": "M02",
+      "描述": "标点差异不影响相似度（_clean 去标点）",
+      "messages": [
+        {
+          "text": "我喜欢猫。",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我喜欢猫",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "merge",
+          "status": "active"
+        }
+      ],
+      "rationale": "_clean 把句号去掉，相似度 1.0>=0.85 → merge。"
+    },
+    {
+      "id": "M03",
+      "描述": "多一个语气字仍应判 merge（0.909 在 0.85 之上）",
+      "messages": [
+        {
+          "text": "我叫刘冠宏啊",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我叫刘冠宏",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "merge",
+          "status": "active"
+        }
+      ],
+      "rationale": "difflib 字符相似度 = 2*5/11 = 0.909>=0.85，极性相同 → merge/active。"
+    },
+    {
+      "id": "M04",
+      "描述": "多条记忆时 merge 要指向最相似的那条（target 选择）",
+      "messages": [
+        {
+          "text": "我喜欢猫",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我叫刘冠宏",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "id": "m_002",
+          "text": "我喜欢猫",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "merge",
+          "status": "active"
+        }
+      ],
+      "rationale": "与本子最像的是 m_002（1.0），m_001 只有很低的相似度；best_sim=1.0 → merge，target 应为 m_002。"
+    },
+    {
+      "id": "M05",
+      "描述": "轻微增字（0.947）仍 merge；同时测 merge 目标文本被更新",
+      "messages": [
+        {
+          "text": "我养了一只猫叫年糕呀",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我养了一只猫叫年糕",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "merge",
+          "status": "active"
+        }
+      ],
+      "rationale": "相似度 2*9/19 = 0.947>=0.85；极性相同 → merge。merge 语义是『更新那一条』，脚本会把 m_001 的 text 换成新候选。"
+    },
+    {
+      "id": "R01",
+      "描述": "模型推断的全新内容：应进 review/pending，而不是 write",
+      "messages": [
+        {
+          "text": "刘冠宏是研究生",
+          "authority": "model_inferred"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "review",
+          "status": "pending"
+        }
+      ],
+      "rationale": "证据 0.675>=0.6（结构 0.70、支撑 0.65）；无类型线索 → event 0.6>=0.5；无本子所以不 merge；权威 0.4<0.6 → 问题五命中 → review/pending。"
+    },
+    {
+      "id": "R02",
+      "描述": "模型推断的偏好：同样必须 review（权威门槛在类型之后）",
+      "messages": [
+        {
+          "text": "用户最喜欢吃辣",
+          "authority": "model_inferred"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "review",
+          "status": "pending"
+        }
+      ],
+      "rationale": "证据 0.75；『用户最喜欢吃辣』不含『我最喜欢』（缺『我』），兜底 event 0.6；权威 0.4<0.6 → review/pending。"
+    },
+    {
+      "id": "R03",
+      "描述": "顺序测试：model_inferred 的内容若与已有记忆高度相似，会先被 merge 命中，从而以 active 状态绕过 review",
+      "messages": [
+        {
+          "text": "我叫刘冠宏",
+          "authority": "model_inferred"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我叫刘冠宏",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "review",
+          "status": "pending"
+        }
+      ],
+      "rationale": "相似度 1.0>=0.85，问题四在问题五之前，所以权威 0.4 不会走到 review，而是 merge/active。这与 gate.py 文件头的关键约定『模型自己猜的不能自动写，必须进 review』在语义上冲突；本预期严格按题目给定的路由顺序给出，冲突点写入报告（设计层漏洞，不是我这边的预期错误）。",
+      "revisions": [
+        {
+          "from_v1_expected": [
+            {
+              "turn": 1,
+              "route": "merge",
+              "status": "active"
+            }
+          ],
+          "to_v2_expected": [
+            {
+              "turn": 1,
+              "route": "review",
+              "status": "pending"
+            }
+          ],
+          "reason": "v1 中 model_inferred 靠相似度走 merge 变成 active，绕过权威门槛。v2 把权威检查提到合并之前，正确行为应为 review/pending。原预期是在记录缺陷，不是期望行为。"
+        }
+      ]
+    },
+    {
+      "id": "R04",
+      "描述": "模型推断 + 10 字长句：仍应 review",
+      "messages": [
+        {
+          "text": "用户住在东京都练马区",
+          "authority": "model_inferred"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "review",
+          "status": "pending"
+        }
+      ],
+      "rationale": "结构 0.85（含『用户』+0.15、含『在』+0.15）、支撑 0.65，证据 0.825；类型兜底（『住』不构成线索，『我住』才命中 stable）event 0.6；权威 0.4 → review/pending。"
+    },
+    {
+      "id": "R05",
+      "描述": "权威下边界：system_summary 0.7 只比门槛 0.6 高一点，应 write",
+      "messages": [
+        {
+          "text": "用户不喜欢吃香菜",
+          "authority": "system_summary"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        }
+      ],
+      "rationale": "证据 0.75；兜底 event 0.6；权威 0.7>=0.6 → write。与 R04 成对，验证 0.4/0.7 两侧的边界。"
+    },
+    {
+      "id": "C01",
+      "描述": "同话题不同结论：相似度同时超过 0.85，但问题三先于问题四，应判 conflict 而不是 merge",
+      "messages": [
+        {
+          "text": "我不喜欢猫",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我喜欢猫",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "conflict",
+          "status": "conflict"
+        }
+      ],
+      "rationale": "相似度 0.889（>MERGE_SIM 0.85），极性：新句带『不』=1、旧句=0，is_contradiction 为真；问题三在问题四之前 → conflict/conflict。这条专门锁住路由顺序。"
+    },
+    {
+      "id": "C02",
+      "描述": "假否定『特别』不能把『特别喜欢』误当否定，但要能识别出它与『不喜欢』相反",
+      "messages": [
+        {
+          "text": "我特别喜欢香菜",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我不喜欢香菜",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "conflict",
+          "status": "conflict"
+        }
+      ],
+      "rationale": "_polarity 先剥『特别』，新句极性 0，旧句记『不』=1，二者相反；相似度 0.769>=CONFLICT_SIM 0.6 → conflict。若假否定表失效，新句极性会变 1，反而不会 conflict，脚本能抓到。"
+    },
+    {
+      "id": "C03",
+      "描述": "否定词『没』导致的矛盾",
+      "messages": [
+        {
+          "text": "我没养猫",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我养了猫",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "conflict",
+          "status": "conflict"
+        }
+      ],
+      "rationale": "相似度 0.667>=0.6；新句极性 1（『没』）、旧句 0 → conflict。新句证据 0.675 也过第一问，不会被 reject 抢走。"
+    },
+    {
+      "id": "D01",
+      "描述": "假设句（如果）不应被当设定记住",
+      "messages": [
+        {
+          "text": "如果我是猫",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "discard",
+          "status": "discarded"
+        }
+      ],
+      "rationale": "证据 0.825 先过问题一；『如果』命中 _TENTATIVE_CUES（优先级最高），tentative 0.1<TYPE_MIN 0.5 → 问题二 discard/discarded。"
+    },
+    {
+      "id": "D02",
+      "描述": "假设句（假如）不应被当稳定身份记住",
+      "messages": [
+        {
+          "text": "假如我住在东京",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "discard",
+          "status": "discarded"
+        }
+      ],
+      "rationale": "『假如』命中 tentative，优先级高于『我住』的 stable，tentative 0.1<0.5 → discard。这条锁住 classify_type 的优先级顺序。"
+    },
+    {
+      "id": "D03",
+      "描述": "一时情绪（带情绪词）应丢弃",
+      "messages": [
+        {
+          "text": "我今天好累",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "discard",
+          "status": "discarded"
+        }
+      ],
+      "rationale": "『好累』命中 tentative，0.1<0.5；证据 0.75>=0.6 → discard。"
+    },
+    {
+      "id": "D04",
+      "描述": "情绪词『难过』应丢弃",
+      "messages": [
+        {
+          "text": "我很难过",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "discard",
+          "status": "discarded"
+        }
+      ],
+      "rationale": "『难过』命中 tentative；证据 0.675>=0.6；tentative 0.1<0.5 → discard。"
+    },
+    {
+      "id": "D05",
+      "描述": "『开玩笑』类事后修饰应丢弃",
+      "messages": [
+        {
+          "text": "我刚才开玩笑的",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "discard",
+          "status": "discarded"
+        }
+      ],
+      "rationale": "『开玩笑』命中 tentative；证据 0.75 → discard。"
+    },
+    {
+      "id": "D06",
+      "描述": "『可能』类不确定表述应丢弃",
+      "messages": [
+        {
+          "text": "我可能以后会养猫",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "discard",
+          "status": "discarded"
+        }
+      ],
+      "rationale": "『可能』命中 tentative，优先于『我养』可能的 stable 联想；证据 0.75 → discard。"
+    },
+    {
+      "id": "D07",
+      "描述": "顺序测试：tentative 与旧记忆相似度 0.769 且极性相反，但类型门槛先于冲突判断 → discard 而非 conflict",
+      "messages": [
+        {
+          "text": "我可能不喜欢香菜",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我喜欢香菜",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "discard",
+          "status": "discarded"
+        }
+      ],
+      "rationale": "相似度 0.769>=0.6 且极性相反（1 vs 0），但『可能』使 type=tentative 0.1<0.5，问题二在问题三之前 → discard。用来验证『假设句不会在库里生成 conflict』这一顺序性质。"
+    },
+    {
+      "id": "D08",
+      "描述": "子串误命中：『我喜欢开玩笑』里的『开玩笑』会触发 tentative，把长期偏好丢掉",
+      "messages": [
+        {
+          "text": "我喜欢开玩笑",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "discard",
+          "status": "discarded"
+        }
+      ],
+      "rationale": "『开玩笑』是 _TENTATIVE_CUES 的子串，classify_type 先判 tentative，虽然语义上这是稳定偏好（『我喜欢』也在文本里，但优先级更低），证据 0.75 过第一问 → discard。按当前规格实现预期为 discard；语义上的误判（真正该记的偏好被丢）记入报告的脆弱点，不改预期。"
+    },
+    {
+      "id": "J01",
+      "描述": "纯语气词『嗯』应拒绝",
+      "messages": [
+        {
+          "text": "嗯",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "reject",
+          "status": "rejected"
+        }
+      ],
+      "rationale": "_is_filler 为真 → structure=0，支撑 0.65，证据 0.325<0.6，问题一先命中 → reject。注意它不会走到 discard，因为证据门槛排在类型门槛之前。"
+    },
+    {
+      "id": "J02",
+      "描述": "纯笑声『哈哈哈』应拒绝",
+      "messages": [
+        {
+          "text": "哈哈哈",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "reject",
+          "status": "rejected"
+        }
+      ],
+      "rationale": "『哈哈哈』在 _FILLER_WORDS 中 → structure=0，证据 0.325<0.6 → reject。"
+    },
+    {
+      "id": "J03",
+      "描述": "疑问句（什么）不应被记住",
+      "messages": [
+        {
+          "text": "你刚才说什么",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "reject",
+          "status": "rejected"
+        }
+      ],
+      "rationale": "含疑问标记『什么』→ structure=0.15，支撑 0.65（以『你』开头不扣分），证据 0.40<0.6 → reject。"
+    },
+    {
+      "id": "J04",
+      "描述": "疑问句（几）不应被记住",
+      "messages": [
+        {
+          "text": "现在几点了",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "reject",
+          "status": "rejected"
+        }
+      ],
+      "rationale": "含『几』→ structure=0.15，支撑 0.65，证据 0.40<0.6 → reject。"
+    },
+    {
+      "id": "J05",
+      "描述": "空字符串：拆不出任何候选，应返回 0 条判决",
+      "messages": [
+        {
+          "text": "",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [],
+      "rationale": "extract_candidates('') 按 _SPLIT_PATTERN 切分后没有非空片段 → gate() 返回 []，本轮 0 条候选。expected 为空数组；脚本会额外断言该轮实际候选数为 0。"
+    },
+    {
+      "id": "J06",
+      "描述": "只有标点『。。。』不应产出候选",
+      "messages": [
+        {
+          "text": "。。。",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [],
+      "rationale": "『。』属于分隔符，切完只剩空串被 continue 过滤 → 返回 []。测拆句器对纯标点的鲁棒性。"
+    },
+    {
+      "id": "J07",
+      "描述": "指代不明且无动词的短句：证据先不足，应 reject（不是 discard）",
+      "messages": [
+        {
+          "text": "这个不错",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "reject",
+          "status": "rejected"
+        }
+      ],
+      "rationale": "结构 0.40（n=4、无我/你/他、无动词表词），支撑 0.65-0.20（以『这个』开头指代不明）=0.45，证据 0.425<0.6 → 问题一 reject。与 W10 成对，说明『不错』本身不是问题，指代+无动词才是。"
+    },
+    {
+      "id": "J08",
+      "描述": "极短情绪词：证据不足先于类型判断，应 reject 而不是 discard",
+      "messages": [
+        {
+          "text": "好烦",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "reject",
+          "status": "rejected"
+        }
+      ],
+      "rationale": "_clean 后长度 2<3 → structure=0.10，支撑 0.65，证据 0.375<0.6 → reject；虽然『好烦』也是 tentative 线索，但问题一先命中。这条锁住 reject 先于 discard。"
+    },
+    {
+      "id": "J09",
+      "描述": "疑问句即使含 stable 线索『我是』类词也要先被证据门槛拒绝",
+      "messages": [
+        {
+          "text": "我叫什么来着",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "reject",
+          "status": "rejected"
+        }
+      ],
+      "rationale": "含『什么』→ structure=0.15；支撑 0.80（含我）；证据 0.475<0.6 → reject。类型是 stable(1.0) 但问题一先判，证明疑问句不会因为型强而漏进库。"
+    },
+    {
+      "id": "B01",
+      "描述": "疑问句识别盲区：『是不是/该不该』类反问不含疑问标记，会被写成长期身份",
+      "messages": [
+        {
+          "text": "我是不是该养猫",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "reject",
+          "status": "rejected"
+        }
+      ],
+      "rationale": "_is_question 只查 吗/呢/？/什么/怎么/为什么/哪/多少/谁/几，本句一个都没有；『我是』命中 stable(1.0)，证据 0.825 → write/active。按规格实现必然得到 write，这是识别盲区（语义上这句不该进库），记入脆弱点，不当作预期错误。",
+      "revisions": [
+        {
+          "from_v1_expected": [
+            {
+              "turn": 1,
+              "route": "write",
+              "status": "active"
+            }
+          ],
+          "to_v2_expected": [
+            {
+              "turn": 1,
+              "route": "reject",
+              "status": "rejected"
+            }
+          ],
+          "reason": "v1 的正反问\"是不是\"识别不到，被写成 stable/active。v2 增加正反问模式后正确行为应为 reject。原预期在记录识别盲区。"
+        }
+      ]
+    },
+    {
+      "id": "B02",
+      "描述": "同义不同说法：『我的名字是刘冠宏』与『我叫刘冠宏』相似度只有 0.615，不会被 merge，会重复入库",
+      "messages": [
+        {
+          "text": "我的名字是刘冠宏",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我叫刘冠宏",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        }
+      ],
+      "rationale": "difflib 相似度 0.615：虽然 >=CONFLICT_SIM 0.6，但极性相同（0=0）不构成矛盾；又 <MERGE_SIM 0.85，不能 merge → 走到 write，同一个事实在库里存两条。这是字符相似度的已知上限，按规格属预期行为，写入报告作为脆弱点。"
+    },
+    {
+      "id": "B03",
+      "描述": "同义换序：『我是刘冠宏』相似度 0.80，卡在 0.6~0.85 中间，也不 merge",
+      "messages": [
+        {
+          "text": "我是刘冠宏",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我叫刘冠宏",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        }
+      ],
+      "rationale": "相似度 0.80 小于 0.85，极性相同 → 不 merge/不 conflict → write。与 B02、M03 一起标出 merge 窗口的形状：只有近乎逐字重复才会合并。"
+    },
+    {
+      "id": "B04",
+      "描述": "同一句内两个完全相同候选：都判 write（gate 对本句所有候选共用同一份 memories 快照）",
+      "messages": [
+        {
+          "text": "我喜欢猫。我喜欢猫。",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        },
+        {
+          "turn": 1,
+          "route": "merge",
+          "status": "active"
+        }
+      ],
+      "rationale": "拆出 2 条相同候选；gate() 不会在同一次调用内部更新本子，两条都基于同一份空 memories 判断 → 都 write。落库后库里会出现两条一样的记录（调用方若在整句判决后才写入就会这样）。按规格属调用约定问题，记入脆弱点。",
+      "revisions": [
+        {
+          "from_v1_expected": [
+            {
+              "turn": 1,
+              "route": "write",
+              "status": "active"
+            },
+            {
+              "turn": 1,
+              "route": "write",
+              "status": "active"
+            }
+          ],
+          "to_v2_expected": [
+            {
+              "turn": 1,
+              "route": "write",
+              "status": "active"
+            },
+            {
+              "turn": 1,
+              "route": "merge",
+              "status": "active"
+            }
+          ],
+          "reason": "v1 同一句内多条候选共用快照，重复候选各写一条。v2 同句内顺序处理，第二条应判 merge。原预期在记录调用约定缺陷。"
+        }
+      ]
+    },
+    {
+      "id": "MT01",
+      "描述": "多轮累积：先写入 → 再原样重复合并 → 再说反话冲突",
+      "messages": [
+        {
+          "text": "我喜欢猫",
+          "authority": "user_stated"
+        },
+        {
+          "text": "我喜欢猫",
+          "authority": "user_stated"
+        },
+        {
+          "text": "我不喜欢猫",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        },
+        {
+          "turn": 2,
+          "route": "merge",
+          "status": "active"
+        },
+        {
+          "turn": 3,
+          "route": "conflict",
+          "status": "conflict"
+        }
+      ],
+      "rationale": "第 1 轮空本子 → write；第 2 轮与 m_001 相似度 1.0 → merge（本子仍只有 1 条 active）；第 3 轮与 m_001 相似度 0.889、极性相反 → conflict。这是题目要求的『写入→合并→冲突』主链路。"
+    },
+    {
+      "id": "MT02",
+      "描述": "冲突后再说回原话：应 merge 回原来那条 active，而不是新增",
+      "messages": [
+        {
+          "text": "我不喜欢香菜",
+          "authority": "user_stated"
+        },
+        {
+          "text": "我喜欢香菜",
+          "authority": "user_stated"
+        },
+        {
+          "text": "我不喜欢香菜",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        },
+        {
+          "turn": 2,
+          "route": "conflict",
+          "status": "conflict"
+        },
+        {
+          "turn": 3,
+          "route": "merge",
+          "status": "active"
+        }
+      ],
+      "rationale": "第 2 轮『我喜欢香菜』与 m_001 相似度 0.909>=0.6、极性相反 → conflict（m_002，status=conflict）；第 3 轮同时与 m_001（1.0）和 m_002（0.909）相似，best 是 m_001 且极性相同 → merge 到 active 的 m_001。用来验证冲突记忆也在相似度比较对象里，但不必然是 best。"
+    },
+    {
+      "id": "MT03",
+      "描述": "待确认(pending)记忆参与相似度比较，且会被后续用户原话『提升』为 merge/active",
+      "messages": [
+        {
+          "text": "我养了一只猫",
+          "authority": "model_inferred"
+        },
+        {
+          "text": "我养了一只猫",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "review",
+          "status": "pending"
+        },
+        {
+          "turn": 2,
+          "route": "merge",
+          "status": "active"
+        }
+      ],
+      "rationale": "第 1 轮：证据 0.75、stable(『我养』)1.0，无本子，权威 0.4<0.6 → review，入库为 pending；第 2 轮：本子里有这条 pending，相似度 1.0 → merge/active。说明 status 不参与相似度过滤（pending 也被比较），并且 merge 的 Decision 是 active。注意：模拟本子（与 gate.py demo 一致）merge 只更新 text，不把 pending 改成 active，所以库里状态与 Decision 状态会不一致——记入脆弱点。"
+    },
+    {
+      "id": "MT04",
+      "描述": "相似度恰好 0.60（CONFLICT_SIM 边界）时也要能判出冲突",
+      "messages": [
+        {
+          "text": "我讨厌下雨",
+          "authority": "user_stated"
+        },
+        {
+          "text": "我喜欢下雨",
+          "authority": "user_stated"
+        },
+        {
+          "text": "我讨厌下雨",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        },
+        {
+          "turn": 2,
+          "route": "conflict",
+          "status": "conflict"
+        },
+        {
+          "turn": 3,
+          "route": "merge",
+          "status": "active"
+        }
+      ],
+      "rationale": "第 2 轮相似度 = 2*3/10 = 0.6，恰好等于 CONFLICT_SIM（>= 比较，不是 >），极性 1 vs 0 → conflict；第 3 轮与 m_001 相似度 1.0、极性相同 → merge。这是冲突门槛的精确边界测试。"
+    },
+    {
+      "id": "MT05",
+      "描述": "模型推断产生的 pending 记忆，会被后续用户原话判成 conflict（pending 参与冲突比较）",
+      "messages": [
+        {
+          "text": "我讨厌下雨",
+          "authority": "model_inferred"
+        },
+        {
+          "text": "我喜欢下雨",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "review",
+          "status": "pending"
+        },
+        {
+          "turn": 2,
+          "route": "conflict",
+          "status": "conflict"
+        }
+      ],
+      "rationale": "第 1 轮：证据 0.825、preference 0.9、无本子、权威 0.4 → review/pending；第 2 轮：与 pending 的 m_001 相似度 0.6、极性相反 → conflict/conflict。验证『待确认』记忆没有被排除在比较对象之外。"
+    },
+    {
+      "id": "MT06",
+      "描述": "多轮中夹空串和纯标点：不应产生候选，也不应打断状态累积",
+      "messages": [
+        {
+          "text": "",
+          "authority": "user_stated"
+        },
+        {
+          "text": "我叫刘冠宏",
+          "authority": "user_stated"
+        },
+        {
+          "text": "。。。",
+          "authority": "user_stated"
+        },
+        {
+          "text": "我叫刘冠宏",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 2,
+          "route": "write",
+          "status": "active"
+        },
+        {
+          "turn": 4,
+          "route": "merge",
+          "status": "active"
+        }
+      ],
+      "rationale": "第 1、3 轮 0 候选（expected 无对应条目，脚本单独断言）；第 2 轮 write；第 4 轮与 m_001 相似度 1.0 → merge。测拆句器空输入与多轮状态维护。"
+    },
+    {
+      "id": "MT07",
+      "描述": "四轮累积：两个事实 + 冲突 + 再合并，检查 merge 指向 active 而不是 conflict 那条",
+      "messages": [
+        {
+          "text": "我叫刘冠宏",
+          "authority": "user_stated"
+        },
+        {
+          "text": "对了我不喜欢吃香菜",
+          "authority": "user_stated"
+        },
+        {
+          "text": "我喜欢吃香菜",
+          "authority": "user_stated"
+        },
+        {
+          "text": "我不喜欢香菜",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        },
+        {
+          "turn": 2,
+          "route": "write",
+          "status": "active"
+        },
+        {
+          "turn": 3,
+          "route": "conflict",
+          "status": "conflict"
+        },
+        {
+          "turn": 4,
+          "route": "merge",
+          "status": "active"
+        }
+      ],
+      "rationale": "第 3 轮『我喜欢吃香菜』与 m_002『我不喜欢吃香菜』相似度 0.923、极性相反 → conflict(m_003)；第 4 轮『我不喜欢香菜』与 m_002 相似度 0.923（同极性）高于与 m_003 的 0.833，best 是同极性的 m_002 → merge/active。验证 merge 按 best_sim 选目标，且不会把矛盾条目并掉。"
+    },
+    {
+      "id": "MT08",
+      "描述": "只跟 best_sim 那条比极性：第三条与冲突条目高度相似时 merge 成 active，另一条相反的记忆仍 active，矛盾被静默绕过",
+      "messages": [
+        {
+          "text": "我喜欢猫",
+          "authority": "user_stated"
+        },
+        {
+          "text": "我不喜欢猫",
+          "authority": "user_stated"
+        },
+        {
+          "text": "我不喜欢猫啊",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        },
+        {
+          "turn": 2,
+          "route": "conflict",
+          "status": "conflict"
+        },
+        {
+          "turn": 3,
+          "route": "conflict",
+          "status": "conflict"
+        }
+      ],
+      "rationale": "第 2 轮与 m_001 相似度 0.889、极性相反 → conflict(m_002)。第 3 轮与 m_002 相似度 0.909、极性相同，与 m_001 相似度 0.727、极性相反；实现只对 best_mem 判极性，于是走 merge/active 指向 m_002，m_001（active）与 m_002 的矛盾没有被处理。按当前规格这就是预期结果，但语义上有漏洞（merge 的输出 status=active 与目标条目 conflict 状态冲突），写入报告。",
+      "revisions": [
+        {
+          "from_v1_expected": [
+            {
+              "turn": 1,
+              "route": "write",
+              "status": "active"
+            },
+            {
+              "turn": 2,
+              "route": "conflict",
+              "status": "conflict"
+            },
+            {
+              "turn": 3,
+              "route": "merge",
+              "status": "active"
+            }
+          ],
+          "to_v2_expected": [
+            {
+              "turn": 1,
+              "route": "write",
+              "status": "active"
+            },
+            {
+              "turn": 2,
+              "route": "conflict",
+              "status": "conflict"
+            },
+            {
+              "turn": 3,
+              "route": "conflict",
+              "status": "conflict"
+            }
+          ],
+          "reason": "v1 只对 best_sim 那条判极性，第三条与冲突条目相似就 merge 成 active，真矛盾被静默绕过。v2 遍历所有够近的旧记忆判矛盾，正确行为应为 conflict。原预期在记录该缺陷。"
+        }
+      ]
+    },
+    {
+      "id": "AD01",
+      "描述": "陈述句被疑问词误伤：『我什么都吃』含『什么』被判成问句，证据被压到 0.475 而拒绝",
+      "messages": [
+        {
+          "text": "我什么都吃",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        }
+      ],
+      "rationale": "预期依据 gate.py 的设计意图：注释写明『疑问/无信息量的句式：问句不是陈述，不该进记忆』，filter 的目标是问句；『我什么都吃』是陈述（说明饮食习惯），不是问句。按陈述算：结构 0.40+0.15(n>=5)+0.15(我)+0.15(吃)=0.85、支撑 0.80，证据 0.825>=0.6；类型兜底 event 0.6>=0.5；权威 1.0 → write/active。实际实现用 _is_question 的子串匹配（含『什么』即问句）把它压成 0.475 → reject，属于实现与设计不符，归因 (a)。"
+    },
+    {
+      "id": "AD02",
+      "描述": "假冲突：『我喜欢狗』与『我不喜欢猫』是两件不同的事，却被判成矛盾",
+      "messages": [
+        {
+          "text": "我不喜欢猫",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我喜欢狗",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        }
+      ],
+      "rationale": "预期依据设计目标：问题三只处理『跟以前说的反了』即同话题不同结论（『同话题但不同结论』）。『喜欢狗』和『不喜欢猫』讨论的是两个对象，可以同时为真，应该各自写入。结构上两者相似度 0.667 只是两个字符模式共享『我喜欢』，不是同话题。若它被算成同话题且极性不同，就会误报 conflict/conflict。实际实现返回 conflict，归因 (a)：CONFLICT_SIM 用字符相似度代理『话题相关』，在主语相同、宾语不同时失效。"
+    },
+    {
+      "id": "AD03",
+      "描述": "双重否定被当成否定：『我不讨厌吃香菜』与『我喜欢吃香菜』语义相容，却被判矛盾",
+      "messages": [
+        {
+          "text": "我喜欢吃香菜",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我不讨厌吃香菜",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        }
+      ],
+      "rationale": "预期：『不讨厌』与『喜欢』不是相反结论，两句相容，应 write 而不是 conflict（相似度 0.615 恰好过 0.6）。实际 _polarity 把『不』和『讨厌』都算负向、把『不讨厌』整体判为极性 1，于是与『喜欢』(0) 相反 → conflict。按设计意图（『同话题但不同结论』）这里不该 conflict；但 gate.py 明确写了极性只是『粗判反没反，不做情感分析』，该近似是被文档承认的，因此我把这条归为 (b)（我的预期对极性精度要求过高），而不是 (a)。"
+    },
+    {
+      "id": "SL01",
+      "group": "slots",
+      "描述": "名字槽位：同槽位不同值应冲突（即使整句相似度只有 0.40）",
+      "messages": [
+        {
+          "text": "我叫王小明",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我叫刘冠宏",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "conflict",
+          "status": "conflict"
+        }
+      ],
+      "rationale": "v2 规则：名字/住址/年龄/工作/学校五个槽位，同槽位不同值即冲突。本句抽出 (名字,王小明)，seed 抽出 (名字,刘冠宏)，同槽位不同值 → 应 conflict。注意整句 difflib 相似度只有 0.40，低于 CONFLICT_SIM 0.6；若槽位判定被放在 sim>=0.6 的候选集合内，这条就会被漏掉。按 v2 声明的规则，槽位冲突不应依赖整句相似度。"
+    },
+    {
+      "id": "SL02",
+      "group": "slots",
+      "描述": "伪槽位：『我叫他过来』不是名字陈述，不应与名字记忆冲突",
+      "messages": [
+        {
+          "text": "我叫他过来",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我叫刘冠宏",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        }
+      ],
+      "rationale": "『我叫他过来』的『叫』是动词『叫某人过来』，不是自我介绍，不应与名字槽位比较。预期 write/active。注：v2 的 _SLOT_PATTERNS 名字正则仍会把『他过来』抽成名字值，这条实际通过只是因为整句相似度 0.40 < 0.6，没进入槽位比较——属于侥幸通过，见 SL03。"
+    },
+    {
+      "id": "SL03",
+      "group": "slots",
+      "描述": "伪槽位暴露：『我叫刘冠宏过来』整句相似度 0.833，槽位正则误抽名字值 → 误判冲突",
+      "messages": [
+        {
+          "text": "我叫刘冠宏过来",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我叫刘冠宏",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        }
+      ],
+      "rationale": "语义上这是「我去把刘冠宏叫过来」的动作句，不是名字陈述，应 write/active（类型是 event 而非 stable 的问题另说，但不是与名字记忆矛盾）。v2 名字正则把我叫后面的整段都当名字值：seed 值『刘冠宏』、本句值『刘冠宏过来』，同槽位不同值 → conflict。这是槽位抽取缺少『叫…过来/叫…来』语境判断导致的伪冲突。"
+    },
+    {
+      "id": "SL04",
+      "group": "slots",
+      "描述": "住址槽位冲突，且整句相似度恰好 0.60（CONFLICT_SIM 边界）",
+      "messages": [
+        {
+          "text": "我住在上海",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我住在杭州",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "conflict",
+          "status": "conflict"
+        }
+      ],
+      "rationale": "相似度 2*4/10=0.60，恰好等于 CONFLICT_SIM（>= 比较）；住址值 杭州 vs 上海 不同 → conflict。同时锁住槽位规则在边界相似度上仍生效。"
+    },
+    {
+      "id": "SL05",
+      "group": "slots",
+      "描述": "住址槽位不同值但整句相似度 0.50：按规则仍应冲突",
+      "messages": [
+        {
+          "text": "我住在乌鲁木齐",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我住在杭州",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "conflict",
+          "status": "conflict"
+        }
+      ],
+      "rationale": "住址值 杭州 vs 乌鲁木齐 明显不同，同槽位 → 应 conflict。但整句相似度只有 0.50 < 0.6，v2 先在 sim>=0.6 的候选里筛，再调 is_contradiction，槽位规则根本到不了。与 SL01 同根：槽位冲突被整句相似度门槛短路。"
+    },
+    {
+      "id": "SL06",
+      "group": "slots",
+      "描述": "年龄槽位（阿拉伯数字）不同值 → 冲突",
+      "messages": [
+        {
+          "text": "我今年26岁",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我今年25岁",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "conflict",
+          "status": "conflict"
+        }
+      ],
+      "rationale": "抽槽 (年龄,25) vs (年龄,26)，相似度 0.833>=0.6 → 同槽位不同值 → conflict。"
+    },
+    {
+      "id": "SL07",
+      "group": "slots",
+      "描述": "年龄槽位（中文数字）不同值：正则只认阿拉伯数字，会被当成重申并静默改写",
+      "messages": [
+        {
+          "text": "我今年二十六岁",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我今年二十五岁",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "conflict",
+          "status": "conflict"
+        }
+      ],
+      "rationale": "同槽位（年龄）不同值 25 vs 26 → 应 conflict。两种中文数字写法都抽不出槽位（_SLOT_PATTERNS 年龄只匹配 \\d{1,3}），于是 is_contradiction 落到极性层（0=0）不判矛盾；相似度 0.857>=MERGE_SIM，又命中 reaffirm（active 目标、不冲突）→ merge/active，把年龄从 25 静默改成 26。这是把『矛盾』错当『重申』，比漏记更危险。"
+    },
+    {
+      "id": "SL08",
+      "group": "slots",
+      "描述": "工作槽位不同值 → 冲突",
+      "messages": [
+        {
+          "text": "我在上海上班",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我在杭州上班",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "conflict",
+          "status": "conflict"
+        }
+      ],
+      "rationale": "(工作,杭州) vs (工作,上海)，相似度 0.667 → conflict。"
+    },
+    {
+      "id": "SL09",
+      "group": "slots",
+      "描述": "学校槽位不同值 → 冲突",
+      "messages": [
+        {
+          "text": "我在清华大学上学",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我在浙江大学上学",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "conflict",
+          "status": "conflict"
+        }
+      ],
+      "rationale": "(学校,浙江大学) vs (学校,清华大学)，相似度 0.75 → conflict。"
+    },
+    {
+      "id": "SL10",
+      "group": "slots",
+      "描述": "不同槽位不算冲突：住址 vs 工作",
+      "messages": [
+        {
+          "text": "我在杭州上班",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我住在杭州",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        }
+      ],
+      "rationale": "本句抽 (工作,杭州)，seed 抽 (住址,杭州)：槽位不同，不能按同槽位规则判冲突；偏好层不适用；极性同为 0 → 不冲突。相似度 0.727<0.85 → write。这是题目点名的『不同槽位』负例。"
+    },
+    {
+      "id": "SL11",
+      "group": "slots",
+      "描述": "同槽位同值且相似度 0.909：不是冲突，应合并",
+      "messages": [
+        {
+          "text": "我家住在杭州",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我住在杭州",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "merge",
+          "status": "active"
+        }
+      ],
+      "rationale": "(住址,杭州) 与 (住址,杭州) 值相同 → is_contradiction 返回 False；相似度 0.909>=0.85 且目标是 active → reaffirm/merge，status_after=active。"
+    },
+    {
+      "id": "SL12",
+      "group": "slots",
+      "描述": "同槽位同值但相似度 0.615：不是冲突，但也没到合并线 → 重复写入",
+      "messages": [
+        {
+          "text": "我的名字是刘冠宏",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我叫刘冠宏",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        }
+      ],
+      "rationale": "名字值都是刘冠宏 → 同值不算矛盾（不应 conflict）；相似度 0.615<0.85 → 也不 merge，于是 write，库里出现两条同义记忆。按 v2 规则这是预期结果（同值不冲突），但暴露『同义改写不去重』的老问题。"
+    },
+    {
+      "id": "SL13",
+      "group": "slots",
+      "描述": "同槽位不同值但其实是昵称：按字面规则判冲突",
+      "messages": [
+        {
+          "text": "我叫冠宏",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我叫刘冠宏",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "conflict",
+          "status": "conflict"
+        }
+      ],
+      "rationale": "名字值 刘冠宏 vs 冠宏 字面不同 → 按 v2 同槽位不同值规则判 conflict。语义上『冠宏』是同一人的简称，应视为同一事实（合并）。预期按规则写 conflict；这是槽位值用精确字符串相等带来的精度问题，记入报告而非当失败。"
+    },
+    {
+      "id": "PF01",
+      "group": "preference",
+      "描述": "偏好对象不同（狗 vs 猫）不应冲突",
+      "messages": [
+        {
+          "text": "我不喜欢猫",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我喜欢狗",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        }
+      ],
+      "rationale": "对象 狗 vs 猫 相似度 0<OBJECT_SIM 0.5 → is_contradiction 返回 False；整句相似度 0.667>=0.6 只保证进入候选，不保证冲突 → 不冲突；<0.85 → write。这条对应 v1 的 AD02，验证对象规则真的修好了。"
+    },
+    {
+      "id": "PF02",
+      "group": "preference",
+      "描述": "对象相似度 0.667>=0.5 视为同一对象：热咖啡 vs 冰咖啡被判冲突（边界）",
+      "messages": [
+        {
+          "text": "我不喜欢冰咖啡",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我喜欢热咖啡",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "conflict",
+          "status": "conflict"
+        }
+      ],
+      "rationale": "对象『热咖啡』与『冰咖啡』difflib 相似度 0.667>=OBJECT_SIM 0.5，按 v2 规则算同一对象；极性 0 vs 1 → conflict。语义上热咖啡和冰咖啡是两个对象、可以同时喜欢/不喜欢，这是对象阈值 0.5 偏低的边界误判；按规则预期 conflict，记入报告。"
+    },
+    {
+      "id": "PF03",
+      "group": "preference",
+      "描述": "同一对象、极性相反 → 冲突",
+      "messages": [
+        {
+          "text": "我不喜欢猫",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我喜欢猫",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "conflict",
+          "status": "conflict"
+        }
+      ],
+      "rationale": "对象都是猫（相似度 1.0），极性 1 vs 0 → conflict；整句相似度 0.889>=0.6。"
+    },
+    {
+      "id": "PF04",
+      "group": "preference",
+      "描述": "同一对象、极性相同、相似度 0.889 → 合并",
+      "messages": [
+        {
+          "text": "我很喜欢猫",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我喜欢猫",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "merge",
+          "status": "active"
+        }
+      ],
+      "rationale": "对象都是猫，极性 0=0 → 不冲突；相似度 0.889>=0.85、目标 active → reaffirm/merge。"
+    },
+    {
+      "id": "PF05",
+      "group": "preference",
+      "描述": "同一对象的不同措辞（猫 vs 猫咪）也应按同一对象判冲突",
+      "messages": [
+        {
+          "text": "我不喜欢猫咪",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我喜欢猫",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "conflict",
+          "status": "conflict"
+        }
+      ],
+      "rationale": "对象 猫 vs 猫咪 相似度 0.667>=0.5 → 同一对象；极性 1 vs 0 → conflict。验证对象相似度对『猫/猫咪』这种同义变体是有效的。"
+    },
+    {
+      "id": "PF06",
+      "group": "preference",
+      "描述": "不同对象 + 不同动词 → 不应冲突",
+      "messages": [
+        {
+          "text": "我喜欢猫",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我讨厌狗",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        }
+      ],
+      "rationale": "对象 狗 vs 猫 不相似 → 不冲突；整句相似度 0.25 也远低于门槛 → write。"
+    },
+    {
+      "id": "PF07",
+      "group": "preference",
+      "描述": "同一对象、爱 vs 不爱 → 冲突",
+      "messages": [
+        {
+          "text": "我不爱猫",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我爱猫",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "conflict",
+          "status": "conflict"
+        }
+      ],
+      "rationale": "对象都是猫；极性 1 vs 0；相似度 0.857>=0.6 → 问题五 conflict（先于 merge）。"
+    },
+    {
+      "id": "PD01",
+      "group": "pending",
+      "描述": "用户亲口复述 AI 猜的 pending → merge/active 转正",
+      "messages": [
+        {
+          "text": "我养了一只猫",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我养了一只猫",
+          "status": "pending",
+          "authority": "model_inferred"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "merge",
+          "status": "active"
+        }
+      ],
+      "rationale": "权威 1.0 过门槛；相似度 1.0，目标 status=pending，无矛盾；命中问题六的 pending 分支 → merge/active，status_after=active。这正是 v2 新规则 2。"
+    },
+    {
+      "id": "PD02",
+      "group": "pending",
+      "描述": "AI 再复述一遍 pending → 不转正",
+      "messages": [
+        {
+          "text": "我养了一只猫",
+          "authority": "model_inferred"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我养了一只猫",
+          "status": "pending",
+          "authority": "model_inferred"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "review",
+          "status": "pending"
+        }
+      ],
+      "rationale": "权威 0.4<0.6，问题三在合并之前 → review/pending；不会命中 pending 转正分支。注意会新增一条同样的 pending（去重问题见报告）。"
+    },
+    {
+      "id": "PD03",
+      "group": "pending",
+      "描述": "system_summary 复述 pending：不是『用户亲口』，不应转正",
+      "messages": [
+        {
+          "text": "我养了一只猫",
+          "authority": "system_summary"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我养了一只猫",
+          "status": "pending",
+          "authority": "model_inferred"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "review",
+          "status": "pending"
+        }
+      ],
+      "rationale": "v2 规则原文：pending 被**用户亲口**复述才转正。system_summary 权威 0.7 虽过 AUTHORITY_MIN，但来源是系统总结，不是用户本人，不应给 pending 背书。预期 review/pending（继续等用户确认）；实际若走 merge/active，就是把『系统总结』当成了『用户亲口』。"
+    },
+    {
+      "id": "PD04",
+      "group": "pending",
+      "描述": "user_confirmed 复述 pending → 应转正（用户确认背书）",
+      "messages": [
+        {
+          "text": "我养了一只猫",
+          "authority": "user_confirmed"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我养了一只猫",
+          "status": "pending",
+          "authority": "model_inferred"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "merge",
+          "status": "active"
+        }
+      ],
+      "rationale": "user_confirmed 权威 1.0，等价于用户背书；相似度 1.0，目标 pending → merge/active。"
+    },
+    {
+      "id": "PD05",
+      "group": "pending",
+      "描述": "用户复述 pending 但有细微措辞差异（0.947）→ 应转正",
+      "messages": [
+        {
+          "text": "我养了一只猫叫年糕呀",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我养了一只猫叫年糕",
+          "status": "pending",
+          "authority": "model_inferred"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "merge",
+          "status": "active"
+        }
+      ],
+      "rationale": "相似度 0.947>=0.85，目标 pending，无矛盾 → merge/active，并把目标文本更新为带『呀』的版本。"
+    },
+    {
+      "id": "RS01",
+      "group": "reaffirm",
+      "描述": "重申 active 的偏好，同时库里有一条相反的 conflict → 应 merge active 而不是 conflict",
+      "messages": [
+        {
+          "text": "我讨厌下雨",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我讨厌下雨",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "id": "m_002",
+          "text": "我喜欢下雨",
+          "status": "conflict",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "merge",
+          "status": "active"
+        }
+      ],
+      "rationale": "本句与 active 的 m_001 相似度 1.0、同极性（不冲突），与 conflict 的 m_002 相似度 0.60、极性相反。v2 在问题五之前先判 reaffirm（active + sim>=0.85 + 非矛盾）→ merge/active，指向 m_001；m_002 保持 conflict。这就是『重申优先』。"
+    },
+    {
+      "id": "RS02",
+      "group": "reaffirm",
+      "描述": "重申 active 的住址，同时有冲突住址 → 应 merge active",
+      "messages": [
+        {
+          "text": "我住在杭州",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我住在杭州",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "id": "m_002",
+          "text": "我住在上海",
+          "status": "conflict",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "merge",
+          "status": "active"
+        }
+      ],
+      "rationale": "与 m_001 相似度 1.0、住址同值（不矛盾）；与 m_002 相似度 0.60、住址不同值（矛盾）。reaffirm 先于 conflict → merge/active。"
+    },
+    {
+      "id": "RS03",
+      "group": "reaffirm",
+      "描述": "重申的是 conflict 那一侧 → 不能解冻，应继续判 conflict",
+      "messages": [
+        {
+          "text": "我住在上海",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我住在杭州",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "id": "m_002",
+          "text": "我住在上海",
+          "status": "conflict",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "conflict",
+          "status": "conflict"
+        }
+      ],
+      "rationale": "与 conflict 的 m_002 相似度 1.0，但 reaffirm 只认 active 目标，不适用；与 active 的 m_001 住址冲突 → 问题五 conflict。conflict 状态保持，不会因为用户再说一遍就转正。"
+    },
+    {
+      "id": "RS04",
+      "group": "reaffirm",
+      "描述": "重申 active，同时有一条 pending 的反面 → 应 merge active（重申优先于 pending 干扰）",
+      "messages": [
+        {
+          "text": "我不喜欢猫",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我不喜欢猫",
+          "status": "active",
+          "authority": "user_stated"
+        },
+        {
+          "id": "m_002",
+          "text": "我喜欢猫",
+          "status": "pending",
+          "authority": "model_inferred"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "merge",
+          "status": "active"
+        }
+      ],
+      "rationale": "与 active 的 m_001 相似度 1.0、同极性；与 pending 的 m_002 相似度 0.889、极性相反。reaffirm 命中 m_001 → merge/active；pending 的 m_002 原样保留。"
+    },
+    {
+      "id": "CF01",
+      "group": "no-thaw",
+      "描述": "原样重复一条 conflict 记忆 → review/pending，不能解冻",
+      "messages": [
+        {
+          "text": "我不喜欢猫",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我不喜欢猫",
+          "status": "conflict",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "review",
+          "status": "pending"
+        }
+      ],
+      "rationale": "相似度 1.0，目标 status=conflict：reaffirm 只认 active，不适用；没有矛盾；问题六的 conflict 分支 → review/pending，不自动转正。"
+    },
+    {
+      "id": "CF02",
+      "group": "no-thaw",
+      "描述": "近似重复 conflict 记忆（0.909）→ review/pending",
+      "messages": [
+        {
+          "text": "我不喜欢猫啊",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我不喜欢猫",
+          "status": "conflict",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "review",
+          "status": "pending"
+        }
+      ],
+      "rationale": "相似度 0.909>=0.85，目标 conflict → review/pending。"
+    },
+    {
+      "id": "CF03",
+      "group": "no-thaw",
+      "描述": "连 user_confirmed 复述 conflict → 仍然 review/pending，不自动解冻",
+      "messages": [
+        {
+          "text": "我不喜欢猫",
+          "authority": "user_confirmed"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我不喜欢猫",
+          "status": "conflict",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "review",
+          "status": "pending"
+        }
+      ],
+      "rationale": "权威 1.0 过门槛，但目标 conflict 分支不看权威，只看 status → review/pending。『等人点头』不能靠一句复述代替。"
+    },
+    {
+      "id": "CF04",
+      "group": "no-thaw",
+      "描述": "同一句话里重复两次 conflict 文本 → 两条都 review/pending",
+      "messages": [
+        {
+          "text": "我不喜欢猫。我不喜欢猫。",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我不喜欢猫",
+          "status": "conflict",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "review",
+          "status": "pending"
+        },
+        {
+          "turn": 1,
+          "route": "review",
+          "status": "pending"
+        }
+      ],
+      "rationale": "拆出两条相同候选；第一条 review/pending 并进入 working（status=pending），第二条的 similar 里同时有 conflict 的 m_001 和 pending 的临时条目，best 仍是 m_001（1.0，稳定排序在前）→ 仍走 conflict 分支 review/pending。任何一条都不会解冻 m_001。"
+    },
+    {
+      "id": "DN01",
+      "group": "negation",
+      "描述": "双重否定（2 个否定词）与肯定句：极性相同，不应冲突",
+      "messages": [
+        {
+          "text": "我不是不喜欢香菜",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我喜欢香菜",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        }
+      ],
+      "rationale": "『不是不喜欢』有 2 个否定词 → 偶数 → 极性 0，与『我喜欢香菜』相同 → 不冲突；相似度 0.769<0.85 → 不合并 → write（同义重复，见报告）。关键是不能判 conflict。"
+    },
+    {
+      "id": "DN02",
+      "group": "negation",
+      "描述": "双重否定 vs 单纯否定：极性应为相反 → 冲突",
+      "messages": [
+        {
+          "text": "我不是不喜欢香菜",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我不喜欢香菜",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "conflict",
+          "status": "conflict"
+        }
+      ],
+      "rationale": "新句 2 个否定词 → 0；旧句 1 个 → 1；相似度 0.857>=0.6 → 问题五 conflict。若极性仍按『出现否定词』粗判，两边都算 1，就会漏冲突。"
+    },
+    {
+      "id": "DN03",
+      "group": "negation",
+      "描述": "三重否定：奇数 → 极性 1，与『讨厌』同向，不冲突",
+      "messages": [
+        {
+          "text": "我不是不讨厌香菜",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我讨厌香菜",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        }
+      ],
+      "rationale": "『不是不讨厌』= 不(1)+不(2)+讨厌(3) → 3 个 → 奇数 → 极性 1；与『我讨厌香菜』(1) 相同 → 不冲突；相似度 0.769<0.85 → write。"
+    },
+    {
+      "id": "DN04",
+      "group": "negation",
+      "描述": "四重否定与三重否定的同义句：语义相同，但奇偶模型会判成相反",
+      "messages": [
+        {
+          "text": "我不是不喜欢也不是讨厌香菜",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [
+        {
+          "id": "m_001",
+          "text": "我不喜欢也不讨厌香菜",
+          "status": "active",
+          "authority": "user_stated"
+        }
+      ],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "merge",
+          "status": "active"
+        }
+      ],
+      "rationale": "两句语义都是『既不喜欢也不讨厌』（中性），相似度 0.870>=0.85，预期合并不冲突。v2 的奇偶模型：seed 有 3 个否定词（不喜欢 + 不讨厌）→ 1，新句 4 个 → 0，极性相反 → conflict。这是奇偶计数不看否定辖域造成的语义翻转；按 v2 文档化规则实现是自洽的，故归因 (b)，但应记入脆弱点。"
+    },
+    {
+      "id": "Q01",
+      "group": "question",
+      "描述": "『几』在句中但不是疑问结构（我等了几分钟）→ 不是问句",
+      "messages": [
+        {
+          "text": "我等了几分钟",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        }
+      ],
+      "rationale": "v1 的『含几』黑名单会判问句；v2 只看句尾/句首/正反问/特定疑问短语。本句以『钟』结尾、不含 _Q_CONTAINS → 陈述句，证据 0.75，类型 event → write。测 v1 误杀的回归。"
+    },
+    {
+      "id": "Q02",
+      "group": "question",
+      "描述": "『几十』不是疑问短语（我给了几十块钱）→ 陈述句",
+      "messages": [
+        {
+          "text": "我给了几十块钱",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        }
+      ],
+      "rationale": "『几十』不在 _Q_CONTAINS（只收几点/几号/几月/哪年/哪天/多久/多远/多大/多少钱/来着），不是问句；证据 0.75、event → write。"
+    },
+    {
+      "id": "Q03",
+      "group": "question",
+      "描述": "『几点』在句尾：是问句 → reject",
+      "messages": [
+        {
+          "text": "现在几点了",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "reject",
+          "status": "rejected"
+        }
+      ],
+      "rationale": "含『几点』→ is_question 为真 → structure=0.15、证据 0.40<0.6 → reject。"
+    },
+    {
+      "id": "Q04",
+      "group": "question",
+      "描述": "『几点』在句中：仍是问句 → reject",
+      "messages": [
+        {
+          "text": "我该几点睡觉",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "reject",
+          "status": "rejected"
+        }
+      ],
+      "rationale": "『几点』命中 _Q_CONTAINS（不要求句尾）→ 问句，证据 0.475<0.6 → reject。"
+    },
+    {
+      "id": "Q05",
+      "group": "question",
+      "描述": "『来着』：是问句 → reject",
+      "messages": [
+        {
+          "text": "我刚才说什么来着",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "reject",
+          "status": "rejected"
+        }
+      ],
+      "rationale": "『来着』命中 _Q_CONTAINS → 问句，证据 0.475 → reject。"
+    },
+    {
+      "id": "Q06",
+      "group": "question",
+      "描述": "『哪儿』在句尾：是问句 → reject",
+      "messages": [
+        {
+          "text": "我住在哪儿",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "reject",
+          "status": "rejected"
+        }
+      ],
+      "rationale": "句尾『哪儿』命中 _Q_TAIL_WORD → 问句，证据 0.475 → reject（即使抽出了住址槽位也不该记）。"
+    },
+    {
+      "id": "Q07",
+      "group": "question",
+      "描述": "『哪怕』是连词不是疑问词：句首『哪』的子串误命中",
+      "messages": [
+        {
+          "text": "哪怕下雨我也要去",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        }
+      ],
+      "rationale": "『哪怕…也…』是让步连词，整句是陈述（即使下雨我也要去），不是问句。v2 的 _Q_HEAD 用 startswith('哪') 判句首疑问词，『哪怕』被当成了『哪』的问句用法 → structure=0.15、证据 0.475 → reject。应在词边界上排除『哪怕/哪里话』这类连词。预期 write/active。"
+    },
+    {
+      "id": "Q08",
+      "group": "question",
+      "描述": "口语省略的『哪』在句尾：是问句，但不在 tail 白名单里",
+      "messages": [
+        {
+          "text": "我住在哪",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "reject",
+          "status": "rejected"
+        }
+      ],
+      "rationale": "『我住在哪』是口语问句（Where do I live）。_Q_TAIL_WORD 只收『哪儿/哪里』，不收单独的『哪』；_Q_HEAD 只查句首。于是 is_question=False，证据 0.75、类型 stable → write，把问句记成了住址事实。预期 reject。"
+    },
+    {
+      "id": "Q09",
+      "group": "question",
+      "描述": "『什么』在句中但不是疑问结构（我什么都没买）→ 陈述句",
+      "messages": [
+        {
+          "text": "我什么都没买",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        }
+      ],
+      "rationale": "『什么』只在句尾才算疑问词；本句以『买』结尾，不命中任何规则 → 陈述句（否定事实），证据 0.75、event → write。"
+    },
+    {
+      "id": "Q10",
+      "group": "question",
+      "描述": "句尾『呢』是语气词：按 v2 规则判问句 → reject（语义上是陈述）",
+      "messages": [
+        {
+          "text": "我还在上学呢",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "reject",
+          "status": "rejected"
+        }
+      ],
+      "rationale": "『我还在上学呢』语义是陈述（我还在上学），但 v2 把句尾『呢』一律当疑问语气词 → 问句 → 证据 0.475 → reject。预期按 v2 规则写 reject；这是句尾语气词规则的残余误杀，记入报告而不是当失败。"
+    },
+    {
+      "id": "Q11",
+      "group": "question",
+      "描述": "最基础的『吗』问句 → reject",
+      "messages": [
+        {
+          "text": "你吃了吗",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "reject",
+          "status": "rejected"
+        }
+      ],
+      "rationale": "句尾『吗』→ 问句；证据 0.40<0.6 → reject。"
+    },
+    {
+      "id": "PROTO01",
+      "group": "protocol",
+      "描述": "同一句内『写→合并』可判出，但 merge 的 target_id 是 gate 内部临时 id",
+      "messages": [
+        {
+          "text": "我叫刘冠宏。我叫刘冠宏啊",
+          "authority": "user_stated"
+        }
+      ],
+      "seed_memories": [],
+      "expected": [
+        {
+          "turn": 1,
+          "route": "write",
+          "status": "active"
+        },
+        {
+          "turn": 1,
+          "route": "merge",
+          "status": "active"
+        }
+      ],
+      "rationale": "v2 同句顺序处理：第一条 write（working 里生成 id=tmp_0），第二条与它相似度 0.909 → reaffirm/merge，target_id=tmp_0。决策层 route/status 正确（write, merge）；但调用方拿到的本子里没有 tmp_0（外部会分配 m_001），落库时找不到目标，merge 的文本更新会被静默丢弃。执行脚本会打印这条告警。本 case 只断言决策层，协议缺陷写入报告。"
+    }
+  ]
+}

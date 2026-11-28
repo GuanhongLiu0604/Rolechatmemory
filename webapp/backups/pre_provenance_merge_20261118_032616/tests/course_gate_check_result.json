@@ -1,0 +1,24 @@
+{
+  "timestamp": "2026-11-18T02:56:14.225302+08:00",
+  "scope": "16项课程能力+8项隔离存储+1项离线Streamlit接入；模型响应为模拟，非真实API/浏览器视觉验收/完整作业评分",
+  "total": 25,
+  "passed": true,
+  "failures": [],
+  "errors": [],
+  "protected_fixtures_unchanged": {
+    "tests/gate_cases_v4.json": true,
+    "tests/gate_cases_v5.json": true,
+    "tests/gate_cases_policy_v1_reviewed.json": true
+  },
+  "gate_rules_unchanged_except_module_description": true,
+  "live_memory_files_unchanged": true,
+  "source_hashes": {
+    "gate.py": "66f2772a1d8122adefbc35f935921bc776d382d8c8c1b01ac3ff6ce5a7f6fd28",
+    "tests/run_cases.py": "9ce33c88a4c90f15c4267ab1c748a4b444e5074416d06e3021957e163bcba989",
+    "tests/test_course_gate.py": "191c8af29e2eb0f25a783c42b312bfc9e7584692879427d1b907095c4a3c5585",
+    "tests/test_memory_integration.py": "b76df493006cd68ed1d2b697c41ac89597f620eaecccb9e95038f77e89530157",
+    "check_course_gate.py": "155c408358b4f45505e85378bfedc84f6d8cca72faa74da33a47c9e04f0c4a29",
+    "app.py": "a5e611c657a8480cb636ab01dee701731f19d60f42e761829a1477170b2e4751",
+    "memory_store.py": "a8300812b6d25a5fcd9178f3aa43b7c224f82da4f084121a7862a0853829d31c"
+  }
+}

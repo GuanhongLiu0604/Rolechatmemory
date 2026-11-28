@@ -1,0 +1,221 @@
+"""course_v1 门控记忆存储；旧记录仅在读取视图中隔离，不自动迁移。"""
+
+from __future__ import annotations
+
+import json
+import os
+import tempfile
+import warnings
+from copy import deepcopy
+from dataclasses import replace
+from datetime import datetime
+from pathlib import Path
+from uuid import uuid4
+
+import gate
+
+DATA_DIR = Path(__file__).resolve().parent / "data"
+
+
+def _path(character: str) -> Path:
+    # 读取不存在的记忆不应产生目录。
+    safe = "".join(ch for ch in character if ch.isalnum() or ch in "_-") or "character"
+    return Path(DATA_DIR) / f"memory_{safe}.json"
+
+
+def _read_memories(character: str) -> list[dict]:
+    path = _path(character)
+    try:
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return []
+    except UnicodeError as exc:
+        raise ValueError(f"记忆文件不是有效 UTF-8，拒绝覆盖：{path}") from exc
+    try:
+        data = json.loads(text)
+    except (ValueError, UnicodeError) as exc:
+        raise ValueError(f"记忆 JSON 损坏，拒绝覆盖：{path}") from exc
+    if not isinstance(data, list) or any(
+        not isinstance(m, dict) or not isinstance(m.get("text"), str)
+        or ("history" in m and not isinstance(m["history"], list))
+        for m in data
+    ):
+        raise ValueError(f"记忆 JSON 结构无效（应为含 text 的对象列表），拒绝覆盖：{path}")
+    return data
+
+
+def _memory_view(memories: list[dict]) -> list[dict]:
+    view = deepcopy(memories)
+    for memory in view:
+        # 兼容组员来源面板 schema：只在读取视图补空，不猜原文、评分或替代关系。
+        for key in ("quote", "scores", "superseded_text", "superseded_by", "updated_at"):
+            memory.setdefault(key, None)
+        if not memory.get("status") or not memory.get("authority"):
+            memory["status"] = "pending"
+            memory["authority"] = "legacy_unreviewed"
+            old_reason = memory.get("reason", "")
+            memory["reason"] = (f"{old_reason}；" if old_reason else "") + "旧记录缺少 status/authority，尚未经门控确认"
+    return view
+
+
+def load_memories(character: str) -> list[dict]:
+    """返回安全视图；无来源/状态的旧记录不生效，且不回写文件。"""
+    return _memory_view(_read_memories(character))
+
+
+def save_memories(character: str, memories: list[dict]) -> None:
+    """全量保留历史并原子替换；已有损坏文件必须由调用方人工处理。"""
+    _read_memories(character)  # 即使被直接调用，也不把损坏库当作空库覆盖。
+    if not isinstance(memories, list) or any(
+        not isinstance(m, dict) or not isinstance(m.get("text"), str)
+        or ("history" in m and not isinstance(m["history"], list))
+        for m in memories
+    ):
+        raise ValueError("memories 必须是含 text 的对象列表，history 必须为列表")
+    payload = json.dumps(memories, ensure_ascii=False, indent=2)
+    path = _path(character)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,
+                                         prefix=f".{path.name}.", suffix=".tmp", delete=False) as stream:
+            temporary = Path(stream.name)
+            stream.write(payload)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+        temporary = None
+    finally:
+        if temporary is not None:
+            # 只清理由本次 NamedTemporaryFile 产生、位于目标目录的文件。
+            target = temporary.resolve()
+            if target.parent == path.parent.resolve() and target.name.startswith(f".{path.name}."):
+                target.unlink(missing_ok=True)
+
+
+def get_active_memories(character: str, limit: int = 8) -> list[dict]:
+    """本人基础槽位、偏好、其他长期资料、事件依次召回；不改写旧库。"""
+    if limit <= 0:
+        return []
+
+    def rank(item):
+        index, memory = item
+        text = memory["text"]
+        ctype = gate.classify_type(text)[0]
+        if gate._subject(text) == "self" and gate._extract_slots(text):
+            priority = 0
+        elif ctype == "preference":
+            priority = 1
+        elif ctype == "stable":
+            priority = 2
+        else:
+            priority = 3
+        # 缺失/无效时间不猜测；同级同时间以存储位置较新者优先。
+        recency = 0.0
+        for field in ("updated_at", "created_at"):
+            try:
+                recency = datetime.fromisoformat(memory.get(field) or "").timestamp()
+                break
+            except (ValueError, TypeError, OverflowError, OSError):
+                continue
+        return priority, -recency, -index
+
+    active = [(i, m) for i, m in enumerate(load_memories(character))
+              if m.get("status") == "active" and m.get("authority") in gate.USER_SOURCES
+              and not gate.is_non_memory_utterance(m["text"])]
+    return [m for _, m in sorted(active, key=rank)[:limit]]
+
+
+def process_message(character: str, text: str, turn: int,
+                    authority: str = "user_stated") -> list[gate.Decision]:
+    """逐条应用 gate 判决；拒绝/丢弃不持久化，合并失败明确降为待审。"""
+    original = _read_memories(character)
+    memories = _memory_view(original)
+    initial = deepcopy(memories)
+    decisions = gate.gate(text, memories, authority=authority)
+    applied = []
+    changed = False
+    for decision in decisions:
+        if decision.route in ("reject", "discard"):
+            applied.append(decision)
+            continue
+        now = datetime.now().astimezone().isoformat(timespec="microseconds")
+        # 引用真实输入消息，不以规范化候选/存储文本伪充原文；评分直接来自判决。
+        provenance = {
+            "quote": text,
+            "scores": {"evidence": decision.evidence, "type": decision.type_score,
+                       "novelty": decision.novelty, "authority": decision.authority_score},
+        }
+        if decision.route == "merge":
+            target = gate.resolve_merge_target(memories, decision)
+            if target is None:
+                reason = f"{decision.reason}；存储合并目标缺失或有歧义，降为待确认，未改旧记录"
+                warnings.warn(reason, RuntimeWarning, stacklevel=2)
+                decision = replace(decision, route="review", status="pending", reason=reason,
+                                   status_after=None, authority_after=None,
+                                   replace_text=False, superseded_text=None)
+            else:
+                # 快照不嵌套历史，避免历史指数增长；包括来源、时间与原状态。
+                snapshot = deepcopy({k: v for k, v in target.items() if k != "history"})
+                snapshot.update({"changed_at": now, "candidate_text": decision.text,
+                                 "candidate_authority": decision.authority_key,
+                                 "change_reason": decision.reason})
+                target.setdefault("history", []).append(snapshot)
+                target.setdefault("source", target.get("authority", "legacy_unreviewed"))
+                if decision.replace_text:
+                    target["text"] = decision.storage_text if decision.storage_text is not None else decision.text
+                target["status"] = decision.status_after or decision.status
+                target["authority"] = decision.authority_after or decision.authority_key
+                target.update({"reason": decision.reason, "turn": turn, "updated_at": now,
+                               **provenance})
+                if decision.superseded_text is not None:
+                    target["superseded_text"] = decision.superseded_text
+                target.setdefault("superseded_by", None)
+                # 已知旧记录没有创建时间时，不虚构其原始时间。
+                target.setdefault("created_at", None)
+                applied.append(decision)
+                changed = True
+                continue
+        if decision.route not in ("write", "review", "conflict"):
+            raise ValueError(f"未知门控路由：{decision.route!r}")
+        memories.append({
+            "id": f"m_{uuid4().hex}",
+            "text": decision.storage_text if decision.storage_text is not None else decision.text,
+            "turn": turn,
+            "status": decision.status,
+            "authority": decision.authority_key,
+            "source": decision.authority_key,
+            "reason": decision.reason,
+            "created_at": now,
+            "updated_at": now,
+            "history": [],
+            "superseded_text": decision.superseded_text,
+            "superseded_by": None,
+            **provenance,
+        })
+        applied.append(decision)
+        changed = True
+    if changed:
+        # 未触及的旧记录保持原始字段，不因另一次消息顺便迁移。
+        for index, before in enumerate(initial):
+            if memories[index] == before:
+                memories[index] = original[index]
+        save_memories(character, memories)
+    return applied
+
+
+def add_memory(character: str, text: str, turn: int,
+               authority: str = "user_stated") -> list[gate.Decision]:
+    """兼容旧入口名称/参数；返回判决列表，不再无条件返回原文记录。"""
+    return process_message(character, text, turn, authority=authority)
+
+
+def clear_memories(character: str) -> None:
+    """仅供用户明确清空操作调用；不被 load/save/process 自动调用。"""
+    directory = Path(DATA_DIR).resolve()
+    path = _path(character)
+    target = path.resolve()
+    # 同时拒绝符号链接到目录外的文件，先校验绝对目标再 unlink。
+    if target.parent != directory or target.name != path.name:
+        raise ValueError(f"拒绝清空目录外的记忆目标：{target}")
+    target.unlink(missing_ok=True)

@@ -1,0 +1,28 @@
+test_delete_confirmation_hides_conflicting_primary_actions (tests.test_scroll_review_ui.ReviewUITests.test_delete_confirmation_hides_conflicting_primary_actions) ... 2026-11-18 15:16:03.020 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+FAIL
+test_stale_delete_refuses_inline_then_fresh_retry_succeeds (tests.test_scroll_review_ui.RealReviewIntegrationTests.test_stale_delete_refuses_inline_then_fresh_retry_succeeds) ... 2026-11-18 15:16:03.092 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+FAIL
+
+======================================================================
+FAIL: test_delete_confirmation_hides_conflicting_primary_actions (tests.test_scroll_review_ui.ReviewUITests.test_delete_confirmation_hides_conflicting_primary_actions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/leoliu/501/GensokyoAI/webapp/tests/test_scroll_review_ui.py", line 68, in test_delete_confirmation_hides_conflicting_primary_actions
+    self.assertNotIn(label, labels)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+AssertionError: '保留待审' unexpectedly found in ['保留待审', '确认采用', '删除候选', '确认删除候选', '取消删除']
+
+======================================================================
+FAIL: test_stale_delete_refuses_inline_then_fresh_retry_succeeds (tests.test_scroll_review_ui.RealReviewIntegrationTests.test_stale_delete_refuses_inline_then_fresh_retry_succeeds)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/leoliu/501/GensokyoAI/webapp/tests/test_scroll_review_ui.py", line 95, in test_stale_delete_refuses_inline_then_fresh_retry_succeeds
+    self.assertNotIn('确认删除候选', [b.label for b in app.button])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '确认删除候选' unexpectedly found in ['保留待审', '确认采用', '删除候选', '确认删除候选', '取消删除']
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.118s
+
+FAILED (failures=2)
+Both regressions fail against old renderer as expected; all data temporary.

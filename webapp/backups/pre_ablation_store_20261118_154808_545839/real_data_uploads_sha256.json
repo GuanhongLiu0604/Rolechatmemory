@@ -1,0 +1,17 @@
+{
+  "data": {
+    "exists": true,
+    "files": {
+      "data/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "data/memory_式波明日香.json": "fe24dd3c479e31f7803e1f49fd5b57cee2ed24dbd3d48e3910e29279ae08aa21",
+      "data/memory_雾雨魔理沙.json": "4bd638b33b971ae120b14b5639e0ff5d5f24ea820d5c2629f31de4e7b156d282"
+    }
+  },
+  "uploads": {
+    "exists": true,
+    "files": {
+      "uploads/card.json": "968dcd56938de9854685812a0ef02bd7b987723e9469ddb64cada0fe9d80a9bf",
+      "uploads/world.txt": "e4269409da27773c5c0786144a97592df08ea61cab17c0346d55a2c24d952965"
+    }
+  }
+}
